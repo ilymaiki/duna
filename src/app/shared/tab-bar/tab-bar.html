@@ -1,0 +1,46 @@
+<nav class="tab-bar" aria-label="Navegación principal">
+  <a
+    class="tab-bar__tab"
+    routerLink="/"
+    routerLinkActive="tab-bar__tab--active"
+    ariaCurrentWhenActive="page"
+    [routerLinkActiveOptions]="{ exact: true }"
+  >
+    <dn-icon name="home" />
+    <span class="tab-bar__label">Inicio</span>
+  </a>
+  <a
+    class="tab-bar__tab"
+    routerLink="/categories"
+    routerLinkActive="tab-bar__tab--active"
+    ariaCurrentWhenActive="page"
+  >
+    <dn-icon name="categories" />
+    <span class="tab-bar__label">Categorías</span>
+  </a>
+  <span class="tab-bar__slot">
+    @if (store.status() === 'ready') {
+      <a class="tab-bar__add" routerLink="/expenses/new" aria-label="Añadir gasto">
+        <dn-icon name="add" />
+      </a>
+    }
+  </span>
+  <a
+    class="tab-bar__tab"
+    routerLink="/history"
+    routerLinkActive="tab-bar__tab--active"
+    ariaCurrentWhenActive="page"
+  >
+    <dn-icon name="calendar" />
+    <span class="tab-bar__label">Historial</span>
+  </a>
+  <a
+    class="tab-bar__tab"
+    routerLink="/settings"
+    routerLinkActive="tab-bar__tab--active"
+    ariaCurrentWhenActive="page"
+  >
+    <dn-icon name="settings" />
+    <span class="tab-bar__label">Ajustes</span>
+  </a>
+</nav>

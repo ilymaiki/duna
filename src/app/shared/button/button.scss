@@ -1,0 +1,71 @@
+.button {
+  --button-block-size: var(--dn-sys-size-touch);
+  --button-inline-size: auto;
+  --button-padding-inline: var(--dn-sys-space-5);
+  --button-radius: var(--dn-sys-radius-button);
+  --button-font-weight: var(--dn-sys-font-weight-semibold);
+  --button-background: var(--dn-sys-color-accent);
+  --button-color: var(--dn-sys-color-on-accent);
+  --button-background-pressed: var(--dn-sys-color-accent-pressed);
+  --button-scale-pressed: var(--dn-sys-scale-pressed);
+  --button-focus-color: var(--dn-sys-color-accent);
+  --button-focus-width: var(--dn-sys-space-1);
+  --button-opacity-disabled: var(--dn-sys-opacity-disabled);
+  --button-text-color: var(--dn-sys-color-text-secondary);
+  --button-icon-color: var(--dn-sys-color-text);
+  --button-icon-inline-size: var(--dn-sys-size-touch);
+  --button-font-size: var(--dn-sys-font-size-md);
+
+  --button-privateState-background: var(--button-background);
+  --button-privateState-background-pressed: var(--button-background-pressed);
+  --button-privateState-color: var(--button-color);
+  --button-privateState-padding-inline: var(--button-padding-inline);
+  --button-privateState-inline-size: var(--button-inline-size);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--button-privateState-inline-size);
+  block-size: var(--button-block-size);
+  padding-inline: var(--button-privateState-padding-inline);
+  border: 0;
+  border-radius: var(--button-radius);
+  background: var(--button-privateState-background);
+  color: var(--button-privateState-color);
+  font-family: inherit;
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  text-decoration: none;
+  cursor: pointer;
+
+  &--text {
+    --button-privateState-background: transparent;
+    --button-privateState-background-pressed: transparent;
+    --button-privateState-color: var(--button-text-color);
+  }
+
+  &--icon {
+    --button-privateState-background: transparent;
+    --button-privateState-background-pressed: transparent;
+    --button-privateState-color: var(--button-icon-color);
+    --button-privateState-padding-inline: 0;
+    --button-privateState-inline-size: var(--button-icon-inline-size);
+  }
+
+  &:active {
+    background: var(--button-privateState-background-pressed);
+    transform: scale(var(--button-scale-pressed));
+  }
+
+  &:focus-visible {
+    outline: var(--button-focus-width) solid var(--button-focus-color);
+    outline-offset: var(--button-focus-width);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: var(--button-opacity-disabled);
+    pointer-events: none;
+  }
+}

@@ -1,0 +1,96 @@
+:host {
+  display: block;
+}
+
+.tab-bar {
+  --tab-bar-background: var(--dn-sys-color-surface);
+  --tab-bar-border-width: var(--dn-sys-border-width-thin);
+  --tab-bar-border-color: var(--dn-sys-color-border);
+  --tab-bar-text-color: var(--dn-sys-color-text-secondary);
+  --tab-bar-active-color: var(--dn-sys-color-accent);
+  --tab-bar-layer: var(--dn-sys-layer-tab-bar);
+  --tab-bar-size: var(--dn-sys-size-tab-bar);
+  --tab-bar-touch-size: var(--dn-sys-size-touch);
+  --tab-bar-padding-inline: var(--dn-sys-space-2);
+  --tab-bar-tab-gap: var(--dn-sys-space-1);
+  --tab-bar-label-font-size: var(--dn-sys-font-size-xs);
+  --tab-bar-label-font-weight: var(--dn-sys-font-weight-medium);
+  --tab-bar-add-radius: var(--dn-sys-radius-full);
+  --tab-bar-add-size: var(--dn-sys-size-fab);
+  --tab-bar-add-start: var(--dn-sys-color-surface-raised);
+  --tab-bar-add-end: var(--dn-sys-color-surface);
+  --tab-bar-add-glow: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-fab-glow), transparent);
+  --tab-bar-add-border-width: var(--dn-sys-border-width-thin);
+  --tab-bar-add-border: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-fab-border), transparent);
+  --tab-bar-add-color: var(--dn-sys-color-accent);
+  --tab-bar-add-shadow: var(--dn-sys-shadow-fab);
+  --tab-bar-add-angle: var(--dn-sys-angle-surface);
+  --tab-bar-add-glow-stop: var(--dn-sys-stop-glow-strong);
+  --tab-bar-add-pressed-scale: var(--dn-sys-scale-pressed);
+
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--tab-bar-layer);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: calc(var(--tab-bar-size) + env(safe-area-inset-bottom));
+  padding-block-end: env(safe-area-inset-bottom);
+  padding-inline: calc(env(safe-area-inset-left) + var(--tab-bar-padding-inline))
+    calc(env(safe-area-inset-right) + var(--tab-bar-padding-inline));
+  border-block-start: var(--tab-bar-border-width) solid var(--tab-bar-border-color);
+  background: var(--tab-bar-background);
+  view-transition-name: tab-bar;
+
+  &__tab {
+    --tab-bar-privateState-color: var(--tab-bar-text-color);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tab-bar-tab-gap);
+    box-sizing: border-box;
+    min-block-size: var(--tab-bar-touch-size);
+    color: var(--tab-bar-privateState-color);
+    text-decoration: none;
+
+    &--active {
+      --tab-bar-privateState-color: var(--tab-bar-active-color);
+    }
+  }
+
+  &__label {
+    font-size: var(--tab-bar-label-font-size);
+    font-weight: var(--tab-bar-label-font-weight);
+  }
+
+  &__slot {
+    display: flex;
+    justify-content: center;
+  }
+
+  &__add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--tab-bar-add-size);
+    block-size: var(--tab-bar-add-size);
+    box-sizing: border-box;
+    margin-block-start: calc(var(--tab-bar-add-size) / -2);
+    border: var(--tab-bar-add-border-width) solid var(--tab-bar-add-border);
+    border-radius: var(--tab-bar-add-radius);
+    background:
+      radial-gradient(circle at 100% 0%, var(--tab-bar-add-glow), transparent var(--tab-bar-add-glow-stop)),
+      linear-gradient(var(--tab-bar-add-angle), var(--tab-bar-add-start), var(--tab-bar-add-end));
+    color: var(--tab-bar-add-color);
+    box-shadow: var(--tab-bar-add-shadow);
+    text-decoration: none;
+
+    &:active {
+      transform: scale(var(--tab-bar-add-pressed-scale));
+    }
+  }
+}

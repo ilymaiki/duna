@@ -1,0 +1,18 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+
+.icon {
+  --icon-size: var(--dn-sys-size-icon);
+
+  display: inline-flex;
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
+  flex: none;
+
+  svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}

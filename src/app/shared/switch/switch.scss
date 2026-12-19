@@ -1,0 +1,75 @@
+.switch {
+  --switch-inline-size: var(--dn-sys-size-switch-inline);
+  --switch-block-size: var(--dn-sys-size-switch-block);
+  --switch-thumb-size: var(--dn-sys-size-switch-thumb);
+  --switch-radius: var(--dn-sys-radius-full);
+  --switch-duration-kept: var(--dn-sys-duration-kept-switch);
+  --switch-border-width: var(--dn-sys-border-width-thin);
+  --switch-track: var(--dn-sys-color-surface-raised);
+  --switch-track-on: var(--dn-sys-color-accent);
+  --switch-border: var(--dn-sys-color-border);
+  --switch-thumb: var(--dn-sys-color-text-secondary);
+  --switch-thumb-on: var(--dn-sys-color-on-accent);
+  --switch-focus-color: var(--dn-sys-color-accent);
+  --switch-focus-width: var(--dn-sys-space-1);
+  --switch-duration: var(--dn-sys-duration-switch);
+  --switch-easing: var(--dn-sys-easing-standard);
+  --switch-opacity-disabled: var(--dn-sys-opacity-disabled);
+
+  --switch-privateState-track: var(--switch-track);
+  --switch-privateState-border: var(--switch-border);
+  --switch-privateState-thumb: var(--switch-thumb);
+  --switch-privateState-thumb-offset: 0;
+  --switch-privateState-opacity: 1;
+  --switch-privateState-cursor: pointer;
+
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--switch-inline-size);
+  block-size: var(--switch-block-size);
+  margin: 0;
+  border: var(--switch-border-width) solid var(--switch-privateState-border);
+  border-radius: var(--switch-radius);
+  background: var(--switch-privateState-track);
+  appearance: none;
+  opacity: var(--switch-privateState-opacity);
+  cursor: var(--switch-privateState-cursor);
+  transition: background-color var(--switch-duration) var(--switch-easing);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(
+      (var(--switch-block-size) - var(--switch-thumb-size)) / 2 - var(--switch-border-width)
+    );
+    inline-size: var(--switch-thumb-size);
+    block-size: var(--switch-thumb-size);
+    border-radius: var(--switch-radius);
+    background: var(--switch-privateState-thumb);
+    transform: translate(var(--switch-privateState-thumb-offset), -50%);
+    transition: transform var(--switch-duration) var(--switch-easing);
+  }
+
+  &:checked {
+    --switch-privateState-track: var(--switch-track-on);
+    --switch-privateState-border: var(--switch-track-on);
+    --switch-privateState-thumb: var(--switch-thumb-on);
+    --switch-privateState-thumb-offset: calc(var(--switch-inline-size) - var(--switch-block-size));
+  }
+
+  &--kept-on:checked {
+    --switch-duration: var(--switch-duration-kept);
+  }
+
+  &:disabled {
+    --switch-privateState-opacity: var(--switch-opacity-disabled);
+    --switch-privateState-cursor: default;
+  }
+
+  &:focus-visible {
+    outline: var(--switch-focus-width) solid var(--switch-focus-color);
+    outline-offset: var(--switch-focus-width);
+  }
+}

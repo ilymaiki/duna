@@ -1,0 +1,35 @@
+.field {
+  --field-block-size: var(--dn-sys-size-touch);
+  --field-padding-inline: var(--dn-sys-space-4);
+  --field-radius: var(--dn-sys-radius-field);
+  --field-border-width: var(--dn-sys-border-width-thin);
+  --field-border-color: var(--dn-sys-color-border);
+  --field-border-color-focus: var(--dn-sys-color-accent);
+  --field-background: var(--dn-sys-color-surface);
+  --field-color: var(--dn-sys-color-text);
+  --field-placeholder-color: var(--dn-sys-color-text-muted);
+  --field-font-size: var(--dn-sys-font-size-md);
+
+  --field-privateState-border-color: var(--field-border-color);
+
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--field-block-size);
+  padding-inline: var(--field-padding-inline);
+  border: var(--field-border-width) solid var(--field-privateState-border-color);
+  border-radius: var(--field-radius);
+  background: var(--field-background);
+  color: var(--field-color);
+  font-family: inherit;
+  font-size: var(--field-font-size);
+  outline: none;
+
+  &::placeholder {
+    color: var(--field-placeholder-color);
+  }
+
+  &:focus-visible {
+    --field-privateState-border-color: var(--field-border-color-focus);
+  }
+}
