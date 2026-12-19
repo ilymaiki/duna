@@ -1,0 +1,38 @@
+// Escalas del sistema de diseño. No emite CSS: de aquí salen los --dn-sys-* (s03_base/_system-tokens.scss).
+// Los colores son provisionales (tema oscuro neutro) y se irán definiendo al diseñar la interfaz.
+
+$breakpoints: (
+  tablet: 600px,
+  desktop: 960px,
+  fulldesktop: 1280px,
+);
+
+$colors: (
+  background: #121212,
+  surface: #1e1e1e,
+  text: #e6e6e6,
+  text-muted: #a0a0a0,
+);
+
+$space: (
+  1: 0.25rem,
+  2: 0.5rem,
+  3: 0.75rem,
+  4: 1rem,
+  5: 1.5rem,
+  6: 2rem,
+  7: 3rem,
+);
+
+$font-size: (
+  xs: 0.75rem,
+  sm: 0.875rem,
+  md: 1rem,
+  lg: 1.25rem,
+  xl: 1.5rem,
+  xxl: 2rem,
+);
+
+$size: (
+  touch: 44px,
+);

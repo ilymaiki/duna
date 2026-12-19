@@ -1,0 +1,11 @@
+@use 'variables' as v;
+
+// Genera el contenido una vez por breakpoint, dentro de su media query. El nombre llega como argumento:
+//   @include u.responsive using ($bp) { .g--margin-4\@#{$bp} { margin: … } }
+@mixin responsive {
+  @each $name, $width in v.$breakpoints {
+    @media (min-width: $width) {
+      @content ($name);
+    }
+  }
+}

@@ -1,0 +1,19 @@
+@use '../s01_utilities' as u;
+
+// Tokens de sistema --dn-sys-<escala>-<clave>, generados desde los mapas de s01_utilities.
+:root {
+  color-scheme: dark;
+
+  @each $key, $value in u.$colors {
+    --dn-sys-color-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$space {
+    --dn-sys-space-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$font-size {
+    --dn-sys-font-size-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$size {
+    --dn-sys-size-#{$key}: #{$value};
+  }
+}

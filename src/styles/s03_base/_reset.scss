@@ -1,0 +1,19 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--dn-sys-color-background);
+  color: var(--dn-sys-color-text);
+  font-family: system-ui, sans-serif;
+  font-size: var(--dn-sys-font-size-md);
+}
