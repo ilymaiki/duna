@@ -1,1 +1,11 @@
-<router-outlet />
+<div class="app" [class.app--full]="frame() !== 'tabs'">
+  @if (frame() === 'tabs') {
+    <dn-app-header />
+  }
+  <div class="app__content">
+    <router-outlet />
+  </div>
+  @if (frame() === 'tabs') {
+    <dn-tab-bar />
+  }
+</div>

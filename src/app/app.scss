@@ -1,0 +1,40 @@
+:host {
+  display: block;
+}
+
+.app {
+  --app-background: var(--dn-sys-color-background);
+  --app-text-color: var(--dn-sys-color-text);
+  --app-header-size: var(--dn-sys-size-app-header);
+  --app-tab-bar-size: var(--dn-sys-size-tab-bar);
+  --app-padding-block: var(--dn-sys-space-4);
+  --app-min-block-size: var(--dn-sys-size-screen);
+
+  --app-privateState-padding-start: calc(
+    env(safe-area-inset-top) + var(--app-header-size) + var(--app-padding-block)
+  );
+  --app-privateState-padding-end: calc(
+    env(safe-area-inset-bottom) + var(--app-tab-bar-size) + var(--app-padding-block)
+  );
+  --app-privateState-padding-inline-start: env(safe-area-inset-left);
+  --app-privateState-padding-inline-end: env(safe-area-inset-right);
+
+  display: block;
+  min-block-size: var(--app-min-block-size);
+  background: var(--app-background);
+  color: var(--app-text-color);
+
+  &--full {
+    --app-privateState-padding-start: 0;
+    --app-privateState-padding-end: 0;
+    --app-privateState-padding-inline-start: 0;
+    --app-privateState-padding-inline-end: 0;
+  }
+
+  &__content {
+    box-sizing: border-box;
+    min-block-size: var(--app-min-block-size);
+    padding-block: var(--app-privateState-padding-start) var(--app-privateState-padding-end);
+    padding-inline: var(--app-privateState-padding-inline-start) var(--app-privateState-padding-inline-end);
+  }
+}
