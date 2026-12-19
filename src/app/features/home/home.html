@@ -1,0 +1,71 @@
+<main class="home">
+  @if (greeting(); as text) {
+    <p class="home__greeting">{{ text }}</p>
+  }
+  <header class="home__hero">
+    <h1 class="home__title">{{ title }}</h1>
+    @if (total(); as totalText) {
+      <div class="home__stats">
+        <div class="home__stat">
+          <p class="home__stat-label">Gastado este mes</p>
+          <p class="home__total">{{ totalText }}</p>
+        </div>
+        @if (budget(); as left) {
+          <div class="home__stat home__stat--end" [class.home__stat--over]="left.over">
+            <p class="home__stat-label">{{ left.label }}</p>
+            <p class="home__remaining">{{ left.amount }}</p>
+            <p class="home__stat-note">de {{ left.limit }} de límites</p>
+          </div>
+        }
+      </div>
+      @if (budget() === null) {
+        <p class="home__stat-note">Pon un límite a una categoría para ver lo que te queda.</p>
+      }
+      <div class="home__bar" aria-hidden="true">
+        @for (segment of segments(); track segment.id) {
+          <div
+            class="home__segment"
+            [style.inline-size.%]="segment.permille / 10"
+            [style.--home-segment-color]="'var(--dn-sys-color-category-' + segment.color + ')'"
+          ></div>
+        }
+      </div>
+      @if (segments().length > 0) {
+        <ul class="home__legend">
+          @for (segment of segments(); track segment.id) {
+            <li
+              class="home__legend-item"
+              [style.--home-segment-color]="'var(--dn-sys-color-category-' + segment.color + ')'"
+            >
+              {{ segment.name }}
+            </li>
+          }
+        </ul>
+      }
+    }
+  </header>
+
+  @switch (store.status()) {
+    @case ('error') {
+      <p class="home__message home__message--error">
+        <dn-icon name="warning" />
+        <span>No se han podido leer los datos</span>
+      </p>
+    }
+    @case ('ready') {
+      @if (summary(); as month) {
+        @if (month.categories.length === 0) {
+          <p class="home__message">No hay categorías activas</p>
+        } @else {
+          <div class="home__list">
+            <div class="l-flex l-flex--column l-flex--gap-3">
+              @for (category of month.categories; track category.id) {
+                <dn-category-card [category]="category" [currency]="currency()" />
+              }
+            </div>
+          </div>
+        }
+      }
+    }
+  }
+</main>

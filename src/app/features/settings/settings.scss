@@ -1,0 +1,143 @@
+:host {
+  display: block;
+}
+
+.settings {
+  --settings-padding-inline: var(--dn-sys-space-4);
+  --settings-text-secondary: var(--dn-sys-color-text-secondary);
+  --settings-text-muted: var(--dn-sys-color-text-muted);
+  --settings-danger-color: var(--dn-sys-color-danger);
+  --settings-success-color: var(--dn-sys-color-success);
+  --settings-card-background: var(--dn-sys-color-surface);
+  --settings-card-border-width: var(--dn-sys-border-width-thin);
+  --settings-card-border: var(--dn-sys-color-border);
+  --settings-card-radius: var(--dn-sys-radius-card);
+  --settings-card-padding: var(--dn-sys-space-4);
+  --settings-badge-background: var(--dn-sys-color-surface-raised);
+  --settings-row-block-size: var(--dn-sys-size-touch);
+  --settings-row-padding-block: var(--dn-sys-space-2);
+  --settings-credits-icon-size: var(--dn-sys-size-icon-badge);
+  --settings-credits-link-size: var(--dn-sys-size-touch);
+  --settings-credits-icon-background: var(--dn-sys-color-surface-raised);
+  --settings-focus-color: var(--dn-sys-color-accent);
+  --settings-focus-width: var(--dn-sys-space-1);
+  --settings-font-family-display: var(--dn-sys-font-family-display);
+  --settings-font-size-sm: var(--dn-sys-font-size-sm);
+  --settings-font-size-xl: var(--dn-sys-font-size-xl);
+  --settings-font-size-xs: var(--dn-sys-font-size-xs);
+  --settings-font-weight-medium: var(--dn-sys-font-weight-medium);
+  --settings-font-weight-semibold: var(--dn-sys-font-weight-semibold);
+  --settings-radius-full: var(--dn-sys-radius-full);
+  --settings-space-1: var(--dn-sys-space-1);
+  --settings-space-2: var(--dn-sys-space-2);
+  --settings-space-3: var(--dn-sys-space-3);
+  --settings-space-5: var(--dn-sys-space-5);
+
+  display: block;
+  padding-inline: var(--settings-padding-inline);
+
+  &__title {
+    margin: 0 0 var(--settings-space-5);
+    font-family: var(--settings-font-family-display);
+    font-size: var(--settings-font-size-xl);
+    font-weight: var(--settings-font-weight-semibold);
+  }
+
+  &__heading {
+    margin: 0 0 var(--settings-space-2);
+    color: var(--settings-text-secondary);
+    font-size: var(--settings-font-size-sm);
+    font-weight: var(--settings-font-weight-medium);
+  }
+
+  &__card {
+    --settings-privateState-card-padding-block: var(--settings-card-padding);
+
+    padding: var(--settings-privateState-card-padding-block) var(--settings-card-padding);
+    border: var(--settings-card-border-width) solid var(--settings-card-border);
+    border-radius: var(--settings-card-radius);
+    background: var(--settings-card-background);
+
+    &--rows {
+      --settings-privateState-card-padding-block: 0;
+    }
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--settings-space-3);
+    min-block-size: var(--settings-row-block-size);
+    padding-block: var(--settings-row-padding-block);
+
+    & + & {
+      border-block-start: var(--settings-card-border-width) solid var(--settings-card-border);
+    }
+  }
+
+  &__label {
+    font-weight: var(--settings-font-weight-medium);
+  }
+
+  &__name {
+    flex: 1;
+  }
+
+  &__value {
+    color: var(--settings-text-secondary);
+  }
+
+  &__badge {
+    padding: var(--settings-space-1) var(--settings-space-2);
+    border-radius: var(--settings-radius-full);
+    background: var(--settings-badge-background);
+    color: var(--settings-text-muted);
+    font-size: var(--settings-font-size-xs);
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--settings-text-secondary);
+    font-size: var(--settings-font-size-sm);
+  }
+
+  &__status {
+    margin: 0;
+    color: var(--settings-success-color);
+    font-size: var(--settings-font-size-sm);
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--settings-danger-color);
+    font-size: var(--settings-font-size-sm);
+  }
+
+  &__credits {
+    color: var(--settings-text-secondary);
+    font-size: var(--settings-font-size-sm);
+  }
+
+  &__link {
+    display: grid;
+    place-items: center;
+    inline-size: var(--settings-credits-link-size);
+    block-size: var(--settings-credits-link-size);
+    border-radius: var(--settings-radius-full);
+    color: inherit;
+
+    &:focus-visible {
+      outline: var(--settings-focus-width) solid var(--settings-focus-color);
+    }
+  }
+
+  &__link-icon {
+    display: grid;
+    place-items: center;
+    inline-size: var(--settings-credits-icon-size);
+    block-size: var(--settings-credits-icon-size);
+    border-radius: var(--settings-radius-full);
+    background: var(--settings-credits-icon-background);
+    color: var(--settings-text-secondary);
+  }
+}

@@ -1,0 +1,121 @@
+.category-card {
+  --category-card-background: var(--dn-sys-color-surface);
+  --category-card-radius: var(--dn-sys-radius-card);
+  --category-card-padding: var(--dn-sys-space-4);
+  --category-card-gap: var(--dn-sys-space-3);
+  --category-card-color: var(--dn-sys-color-category-1);
+  --category-card-track-color: var(--dn-sys-color-border);
+  --category-card-bar-size: var(--dn-sys-size-bar-thick);
+  --category-card-border-width: var(--dn-sys-border-width-thin);
+  --category-card-border-color: var(--dn-sys-color-border);
+  --category-card-shadow: var(--dn-sys-shadow-card);
+  --category-card-badge-size: var(--dn-sys-size-icon-badge);
+  --category-card-badge-background: color-mix(in srgb, var(--category-card-color) var(--dn-sys-tint-icon-badge), var(--dn-sys-color-surface));
+  --category-card-text-color: var(--dn-sys-color-text);
+  --category-card-text-secondary: var(--dn-sys-color-text-secondary);
+  --category-card-status-success: var(--dn-sys-color-success);
+  --category-card-status-warning: var(--dn-sys-color-warning);
+  --category-card-status-danger: var(--dn-sys-color-danger);
+  --category-card-font-family-display: var(--dn-sys-font-family-display);
+  --category-card-font-size-lg: var(--dn-sys-font-size-lg);
+  --category-card-font-size-md: var(--dn-sys-font-size-md);
+  --category-card-font-size-sm: var(--dn-sys-font-size-sm);
+  --category-card-font-weight-medium: var(--dn-sys-font-weight-medium);
+  --category-card-font-weight-semibold: var(--dn-sys-font-weight-semibold);
+  --category-card-radius-full: var(--dn-sys-radius-full);
+  --category-card-space-2: var(--dn-sys-space-2);
+  --category-card-space-3: var(--dn-sys-space-3);
+
+  --category-card-privateState-status-color: var(--category-card-status-success);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--category-card-gap);
+  box-sizing: border-box;
+  padding: var(--category-card-padding);
+  border-radius: var(--category-card-radius);
+  border: var(--category-card-border-width) solid var(--category-card-border-color);
+  background: var(--category-card-background);
+  box-shadow: var(--category-card-shadow);
+  color: var(--category-card-text-color);
+
+  &--warning {
+    --category-card-privateState-status-color: var(--category-card-status-warning);
+  }
+
+  &--danger {
+    --category-card-privateState-status-color: var(--category-card-status-danger);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--category-card-space-3);
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--category-card-badge-size);
+    block-size: var(--category-card-badge-size);
+    border-radius: var(--category-card-radius);
+    background: var(--category-card-badge-background);
+    color: var(--category-card-color);
+  }
+
+  &__name {
+    flex: 1;
+    font-size: var(--category-card-font-size-md);
+    font-weight: var(--category-card-font-weight-medium);
+  }
+
+  &__spent {
+    font-family: var(--category-card-font-family-display);
+    font-size: var(--category-card-font-size-lg);
+    font-weight: var(--category-card-font-weight-semibold);
+  }
+
+  &__limit {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--category-card-space-3);
+    color: var(--category-card-text-secondary);
+    font-size: var(--category-card-font-size-sm);
+  }
+
+  &__remaining {
+    --category-card-privateState-remaining-color: var(--category-card-text-color);
+
+    color: var(--category-card-privateState-remaining-color);
+    font-weight: var(--category-card-font-weight-medium);
+
+    &--over {
+      --category-card-privateState-remaining-color: var(--category-card-status-danger);
+    }
+  }
+
+  &__bar {
+    overflow: hidden;
+    block-size: var(--category-card-bar-size);
+    border-radius: var(--category-card-radius-full);
+    background: var(--category-card-track-color);
+  }
+
+  &__fill {
+    max-inline-size: 100%;
+    block-size: 100%;
+    border-radius: var(--category-card-radius-full);
+    background: var(--category-card-privateState-status-color);
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: var(--category-card-space-2);
+    margin: 0;
+    color: var(--category-card-privateState-status-color);
+    font-size: var(--category-card-font-size-sm);
+  }
+}

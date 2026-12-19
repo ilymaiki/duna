@@ -1,0 +1,91 @@
+:host {
+  display: block;
+}
+
+.welcome {
+  --welcome-text-color: var(--dn-sys-color-text);
+  --welcome-text-secondary: var(--dn-sys-color-text-secondary);
+  --welcome-danger-color: var(--dn-sys-color-danger);
+  --welcome-padding: var(--dn-sys-space-5);
+  --welcome-form-max-size: var(--dn-sys-size-form-max);
+  --welcome-logo-size: var(--dn-sys-size-fab);
+  --welcome-logo-radius: var(--dn-sys-radius-card);
+  --welcome-logo-color: var(--dn-sys-color-accent);
+  --welcome-logo-start: var(--dn-sys-color-surface-raised);
+  --welcome-logo-end: var(--dn-sys-color-surface);
+  --welcome-logo-glow: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-fab-glow), transparent);
+  --welcome-logo-border-width: var(--dn-sys-border-width-thin);
+  --welcome-logo-border: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-fab-border), transparent);
+  --welcome-logo-shadow: var(--dn-sys-shadow-fab);
+  --welcome-logo-angle: var(--dn-sys-angle-surface);
+  --welcome-logo-glow-stop: var(--dn-sys-stop-glow-strong);
+  --welcome-glow-stop: var(--dn-sys-stop-glow);
+  --welcome-min-size: var(--dn-sys-size-screen);
+  --welcome-glow: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-hero-glow), transparent);
+  --welcome-font-family-display: var(--dn-sys-font-family-display);
+  --welcome-font-size-sm: var(--dn-sys-font-size-sm);
+  --welcome-font-size-xxl: var(--dn-sys-font-size-xxl);
+  --welcome-font-weight-medium: var(--dn-sys-font-weight-medium);
+  --welcome-font-weight-semibold: var(--dn-sys-font-weight-semibold);
+
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-block-size: var(--welcome-min-size);
+  padding: calc(env(safe-area-inset-top) + var(--welcome-padding))
+    calc(env(safe-area-inset-right) + var(--welcome-padding))
+    calc(env(safe-area-inset-bottom) + var(--welcome-padding))
+    calc(env(safe-area-inset-left) + var(--welcome-padding));
+  background: radial-gradient(circle at 50% 0%, var(--welcome-glow), transparent var(--welcome-glow-stop));
+  color: var(--welcome-text-color);
+
+  &__form {
+    inline-size: 100%;
+    max-inline-size: var(--welcome-form-max-size);
+  }
+
+  &__logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--welcome-logo-size);
+    block-size: var(--welcome-logo-size);
+    box-sizing: border-box;
+    border: var(--welcome-logo-border-width) solid var(--welcome-logo-border);
+    border-radius: var(--welcome-logo-radius);
+    background:
+      radial-gradient(circle at 100% 0%, var(--welcome-logo-glow), transparent var(--welcome-logo-glow-stop)),
+      linear-gradient(var(--welcome-logo-angle), var(--welcome-logo-start), var(--welcome-logo-end));
+    box-shadow: var(--welcome-logo-shadow);
+    color: var(--welcome-logo-color);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--welcome-font-family-display);
+    font-size: var(--welcome-font-size-xxl);
+    font-weight: var(--welcome-font-weight-semibold);
+  }
+
+  &__text {
+    margin: 0;
+    color: var(--welcome-text-secondary);
+    text-align: center;
+  }
+
+  &__label {
+    font-weight: var(--welcome-font-weight-medium);
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--welcome-text-secondary);
+    font-size: var(--welcome-font-size-sm);
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--welcome-danger-color);
+    font-size: var(--welcome-font-size-sm);
+  }
+}

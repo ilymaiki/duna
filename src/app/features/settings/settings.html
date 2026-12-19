@@ -1,0 +1,116 @@
+<main class="settings">
+  <h1 class="settings__title">Ajustes</h1>
+
+  @if (store.status() === 'ready') {
+    <div class="l-flex l-flex--column l-flex--gap-5">
+      <section class="settings__section" aria-labelledby="settings-profile">
+        <h2 class="settings__heading" id="settings-profile">Perfil</h2>
+        <form class="settings__card" (submit)="saveName($event)">
+          <div class="l-flex l-flex--column l-flex--gap-3">
+            <label class="settings__label" for="settings-name">Tu nombre</label>
+            <input
+              dnField
+              id="settings-name"
+              type="text"
+              autocomplete="given-name"
+              autocapitalize="words"
+              enterkeyhint="done"
+              [attr.maxlength]="maxLength"
+              [value]="name()"
+              (input)="onInput($event)"
+            />
+            <p class="settings__hint">Opcional. Sale en el saludo del inicio.</p>
+            <div class="l-flex l-flex--align-items-center l-flex--gap-3">
+              <button dnButton type="submit" [disabled]="!canSave()">Guardar</button>
+              <p class="settings__status" role="status">
+                @switch (saveState()) {
+                  @case ('saved') {
+                    Guardado
+                  }
+                  @case ('failed') {
+                    <span class="settings__error">No se ha podido guardar</span>
+                  }
+                }
+              </p>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="settings__section" aria-labelledby="settings-preferences">
+        <h2 class="settings__heading" id="settings-preferences">Preferencias</h2>
+        <div class="l-flex l-flex--column l-flex--gap-2">
+          <div class="settings__card settings__card--rows">
+            <div class="settings__row">
+              <span class="settings__name">Idioma</span>
+              <span class="settings__value">Español</span>
+              <span class="settings__badge">Próximamente</span>
+            </div>
+            <div class="settings__row">
+              <span class="settings__name">Moneda</span>
+              <span class="settings__value">{{ currencyName() }}</span>
+              <span class="settings__badge">Próximamente</span>
+            </div>
+            <div class="settings__row">
+              <div class="settings__name">
+                <label for="settings-reduce-motion">Reducir animaciones</label>
+                @if (motion.system()) {
+                  <p class="settings__hint" id="settings-reduce-motion-note">
+                    Desactivada por el dispositivo
+                  </p>
+                }
+              </div>
+              <input
+                dnSwitch
+                class="switch--kept-on"
+                id="settings-reduce-motion"
+                type="checkbox"
+                [attr.aria-describedby]="motion.system() ? 'settings-reduce-motion-note' : null"
+                [disabled]="motion.system()"
+                [checked]="motion.system() || motion.setting()"
+                (change)="onReduceMotionChange($event)"
+              />
+            </div>
+          </div>
+          @if (reduceMotionFailed()) {
+            <p class="settings__error" role="alert">No se ha podido guardar</p>
+          }
+        </div>
+      </section>
+
+      <section class="settings__section" aria-labelledby="settings-backup">
+        <h2 class="settings__heading" id="settings-backup">Copia de seguridad</h2>
+        <div class="settings__card settings__card--rows">
+          <div class="settings__row">
+            <span class="settings__name">Exportar datos</span>
+            <span class="settings__badge">Próximamente</span>
+          </div>
+          <div class="settings__row">
+            <span class="settings__name">Importar datos</span>
+            <span class="settings__badge">Próximamente</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="settings__credits">
+        <div class="l-flex l-flex--justify-content-center l-flex--gap-1">
+          @for (link of creditLinks; track link.href) {
+            <a
+              class="settings__link"
+              target="_blank"
+              rel="noopener noreferrer"
+              [href]="link.href"
+              [attr.aria-label]="link.label"
+            >
+              <span class="settings__link-icon">
+                <dn-icon [name]="link.icon" />
+              </span>
+            </a>
+          }
+        </div>
+      </footer>
+    </div>
+  } @else if (store.status() === 'error') {
+    <p class="settings__error">No se han podido leer los datos</p>
+  }
+</main>
