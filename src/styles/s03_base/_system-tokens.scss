@@ -1,11 +1,22 @@
 @use '../s01_utilities' as u;
 
-// Tokens de sistema --dn-sys-<escala>-<clave>, generados desde los mapas de s01_utilities.
 :root {
   color-scheme: dark;
 
   @each $key, $value in u.$colors {
     --dn-sys-color-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$font-family {
+    --dn-sys-font-family-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$font-weight {
+    --dn-sys-font-weight-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$radius {
+    --dn-sys-radius-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$border-width {
+    --dn-sys-border-width-#{$key}: #{$value};
   }
   @each $key, $value in u.$space {
     --dn-sys-space-#{$key}: #{$value};
@@ -15,5 +26,35 @@
   }
   @each $key, $value in u.$size {
     --dn-sys-size-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$opacity {
+    --dn-sys-opacity-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$scale {
+    --dn-sys-scale-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$duration {
+    --dn-sys-duration-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$duration-kept {
+    --dn-sys-duration-kept-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$easing {
+    --dn-sys-easing-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$tint {
+    --dn-sys-tint-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$angle {
+    --dn-sys-angle-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$stop {
+    --dn-sys-stop-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$layer {
+    --dn-sys-layer-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$shadow {
+    --dn-sys-shadow-#{$key}: #{$value};
   }
 }

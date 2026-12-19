@@ -1,0 +1,82 @@
+@use '../s01_utilities' as u;
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dn-sys-duration-fade);
+  animation-timing-function: var(--dn-sys-easing-standard);
+}
+
+::view-transition-old(app-header),
+::view-transition-old(tab-bar) {
+  display: none;
+}
+
+::view-transition-new(app-header),
+::view-transition-new(tab-bar) {
+  animation: none;
+}
+
+@keyframes dn-welcome-out {
+  to {
+    opacity: 0;
+    transform: scale(var(--dn-sys-scale-welcome-out));
+  }
+}
+
+@keyframes dn-welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--dn-sys-space-5));
+  }
+}
+
+@keyframes dn-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+:root.welcome-transition::view-transition-old(root) {
+  animation: dn-welcome-out var(--dn-sys-duration-welcome) var(--dn-sys-easing-standard) both;
+}
+
+:root.welcome-transition::view-transition-new(root) {
+  animation: dn-welcome-in var(--dn-sys-duration-welcome) var(--dn-sys-easing-standard) both;
+}
+
+:root.welcome-transition::view-transition-new(app-header),
+:root.welcome-transition::view-transition-new(tab-bar) {
+  animation: dn-fade-in var(--dn-sys-duration-welcome) var(--dn-sys-easing-standard) both;
+}
+
+:root.reduce-motion {
+  @each $key, $value in u.$duration {
+    --dn-sys-duration-#{$key}: 0s;
+  }
+  @each $key, $value in u.$scale {
+    --dn-sys-scale-#{$key}: 1;
+  }
+}
+
+:root.reduce-motion::view-transition-group(*),
+:root.reduce-motion::view-transition-old(*),
+:root.reduce-motion::view-transition-new(*) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    @each $key, $value in u.$duration {
+      --dn-sys-duration-#{$key}: 0s;
+    }
+    @each $key, $value in u.$scale {
+      --dn-sys-scale-#{$key}: 1;
+    }
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

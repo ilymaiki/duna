@@ -1,6 +1,3 @@
-// Escalas del sistema de diseño. No emite CSS: de aquí salen los --dn-sys-* (s03_base/_system-tokens.scss).
-// Los colores son provisionales (tema oscuro neutro) y se irán definiendo al diseñar la interfaz.
-
 $breakpoints: (
   tablet: 600px,
   desktop: 960px,
@@ -8,10 +5,53 @@ $breakpoints: (
 );
 
 $colors: (
-  background: #121212,
-  surface: #1e1e1e,
-  text: #e6e6e6,
-  text-muted: #a0a0a0,
+  background: #14110d,
+  surface: #1d1914,
+  surface-raised: #27211a,
+  border: #3a3126,
+  text: #f5ebdd,
+  text-secondary: #b5a78f,
+  text-muted: #8a7d68,
+  accent: #fcda92,
+  accent-strong: #f99224,
+  accent-pressed: #fbce79,
+  on-accent: #1a1206,
+  success: #8fbf7a,
+  warning: #f2c14e,
+  danger: #ec6a5e,
+  info: #7fb2c9,
+  category-1: #e8a05a,
+  category-2: #d9786c,
+  category-3: #c98bb9,
+  category-4: #8e9fd6,
+  category-5: #6fb8c4,
+  category-6: #8fbf7a,
+  category-7: #c9c26b,
+  category-8: #b79a7a,
+);
+
+$font-family: (
+  body: "'DM Sans', system-ui, sans-serif",
+  display: "'Fraunces', Georgia, serif",
+);
+
+$font-weight: (
+  regular: 400,
+  medium: 500,
+  semibold: 600,
+);
+
+$radius: (
+  field: 8px,
+  button: 14px,
+  card: 16px,
+  full: 9999px,
+);
+
+$border-width: (
+  thin: 1px,
+  drawing: 3.5px,
+  drawing-fine: 1.5px,
 );
 
 $space: (
@@ -34,5 +74,75 @@ $font-size: (
 );
 
 $size: (
-  touch: 44px,
+  touch: 48px,
+  icon: 24px,
+  tab-bar: 64px,
+  app-header: 56px,
+  logo: 32px,
+  form-max: 24rem,
+  fab: 56px,
+  icon-badge: 40px,
+  bar: 12px,
+  bar-thick: 10px,
+  switch-inline: 52px,
+  switch-block: 32px,
+  switch-thumb: 24px,
+  illustration: 14rem,
+  screen: 100dvh,
+);
+
+$opacity: (
+  disabled: 0.38,
+);
+
+$scale: (
+  pressed: 0.97,
+  welcome-out: 0.94,
+);
+
+$duration: (
+  fade: 200ms,
+  welcome: 600ms,
+  switch: 250ms,
+);
+
+$duration-kept: (
+  switch: 400ms,
+);
+
+$easing: (
+  standard: cubic-bezier(0.2, 0, 0, 1),
+);
+
+$tint: (
+  icon-badge: 20%,
+  hero-glow: 18%,
+  fab-glow: 55%,
+  fab-border: 35%,
+  glass: 16%,
+  glass-faint: 4%,
+  glass-edge: 60%,
+  shine: 80%,
+  shade: 55%,
+  floor-shadow: 75%,
+);
+
+$angle: (
+  surface: 160deg,
+);
+
+$stop: (
+  glow: 60%,
+  glow-strong: 70%,
+);
+
+$layer: (
+  tab-bar: 10,
+  app-header: 10,
+);
+
+$shadow: (
+  card: 0 2px 8px rgb(0 0 0 / 0.35),
+  raised: 0 6px 20px rgb(0 0 0 / 0.5),
+  fab: 0 4px 14px rgb(0 0 0 / 0.55),
 );
