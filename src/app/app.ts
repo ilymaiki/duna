@@ -5,12 +5,35 @@ import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { filter, map } from 'rxjs';
 import { AppHeader } from './shared/app-header/app-header';
+import { OpenDialogs } from './shared/dialog/open-dialogs';
+import { GoBack } from './shared/go-back/go-back';
 import { TabBar } from './shared/tab-bar/tab-bar';
 
 export type Frame = 'tabs' | 'full';
 
 export function frameFor(url: string): Frame {
   return url.split(/[?#]/)[0] === '/welcome' ? 'full' : 'tabs';
+}
+
+export type BackAction = 'back' | 'home' | 'home-edit' | 'exit';
+
+function isFromHome(url: string): boolean {
+  const query = url.split('#')[0].split('?')[1] ?? '';
+  return new URLSearchParams(query).get('from') === 'home';
+}
+
+export function backAction(url: string): BackAction {
+  const path = url.split(/[?#]/)[0];
+  if (/^\/categories\/[^/]/.test(path)) {
+    return isFromHome(url) ? 'home-edit' : 'back';
+  }
+  return path !== '/' && frameFor(url) === 'tabs' ? 'home' : 'exit';
+}
+
+export type BackResult = BackAction | 'dialog';
+
+export function resolveBack(url: string, dialogs: { closeTop(): boolean }): BackResult {
+  return dialogs.closeTop() ? 'dialog' : backAction(url);
 }
 
 @Component({
@@ -22,6 +45,8 @@ export function frameFor(url: string): Frame {
 })
 export class App {
   private readonly router = inject(Router);
+  private readonly goBack = inject(GoBack);
+  private readonly dialogs = inject(OpenDialogs);
 
   protected readonly frame = toSignal(
     this.router.events.pipe(
@@ -37,8 +62,15 @@ export class App {
     }
 
     const handle = CapacitorApp.addListener('backButton', () => {
-      const url = this.router.url;
-      if (url !== '/' && frameFor(url) === 'tabs') {
+      const action = resolveBack(this.router.url, this.dialogs);
+      if (action === 'dialog') {
+        return;
+      }
+      if (action === 'back') {
+        this.goBack.go();
+      } else if (action === 'home-edit') {
+        void this.router.navigate(['/'], { queryParams: { edit: '1' }, replaceUrl: true });
+      } else if (action === 'home') {
         void this.router.navigateByUrl('/');
       } else {
         void CapacitorApp.exitApp();

@@ -4,6 +4,9 @@ import { onlyBeforeWelcome, requireWelcome } from './features/welcome/welcome-gu
 const notFound = () =>
   import('./features/not-found/not-found').then((m) => m.NotFound);
 
+const categoryForm = () =>
+  import('./features/categories/category-form/category-form').then((m) => m.CategoryForm);
+
 export const routes: Routes = [
   {
     path: 'welcome',
@@ -21,7 +24,30 @@ export const routes: Routes = [
         title: 'DUNA',
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
-      { path: 'categories', title: 'Categorías', loadComponent: notFound },
+      {
+        path: 'categories',
+        title: 'Categorías',
+        loadComponent: () =>
+          import('./features/categories/category-list/category-list').then((m) => m.CategoryList),
+      },
+      {
+        path: 'categories/new',
+        title: 'Nueva categoría',
+        loadComponent: categoryForm,
+      },
+      {
+        path: 'categories/:id',
+        title: 'Categoría',
+        loadComponent: () =>
+          import('./features/categories/category-detail/category-detail').then(
+            (m) => m.CategoryDetail,
+          ),
+      },
+      {
+        path: 'categories/:id/edit',
+        title: 'Editar categoría',
+        loadComponent: categoryForm,
+      },
       { path: 'history', title: 'Historial', loadComponent: notFound },
       {
         path: 'settings',
