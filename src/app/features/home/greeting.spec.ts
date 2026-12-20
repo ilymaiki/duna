@@ -1,12 +1,16 @@
-import { formatMoney } from '../../data/amount';
-import { fillGreeting, greetingTemplates, pickGreeting, type GreetingContext } from './greeting';
+import {
+  fillGreeting,
+  greetingTemplates,
+  isLongGreeting,
+  LONG_GREETING_LENGTH,
+  pickGreeting,
+  type GreetingContext,
+} from './greeting';
 
 function context(overrides: Partial<GreetingContext> = {}): GreetingContext {
   return {
     name: 'Ana',
     now: new Date(2026, 11, 15, 10, 0),
-    todaySpentCents: 0,
-    currency: 'EUR',
     limitStatuses: [],
     ...overrides,
   };
@@ -58,13 +62,6 @@ describe('greetingTemplates', () => {
     expect(greetingTemplates(context({ now: new Date(2027, 1, 25, 10) }))).not.toContain(end);
   });
 
-  it('mentions today only when something was spent today', () => {
-    expect(greetingTemplates(context())).not.toContain('Hoy: {amount}, {n}');
-    expect(greetingTemplates(context({ todaySpentCents: 1 }))).toContain(
-      'Hoy: {amount}, {n}',
-    );
-  });
-
   it('talks about the worst limit status only', () => {
     const danger = greetingTemplates(context({ limitStatuses: ['success', 'warning', 'danger'] }));
     expect(danger).toContain('Ojo, {n}: te pasaste');
@@ -80,23 +77,16 @@ describe('greetingTemplates', () => {
 });
 
 describe('fillGreeting', () => {
-  it('puts the name and today amount', () => {
+  it('puts the name', () => {
     expect(fillGreeting('¿Gasto hoy, {n}?', context())).toBe('¿Gasto hoy, Ana?');
-    expect(fillGreeting('Hoy: {amount}, {n}', context({ todaySpentCents: 3050 }))).toBe(
-      `Hoy: ${formatMoney(3050, 'EUR')}, Ana`,
-    );
   });
 
   it('removes the name cleanly when there is none', () => {
     const noName = context({ name: '' });
     expect(fillGreeting('¿Gasto hoy, {n}?', noName)).toBe('¿Gasto hoy?');
-    expect(fillGreeting('Ojo, {n}: te pasaste', noName)).toBe(
-      'Ojo: te pasaste',
-    );
+    expect(fillGreeting('Ojo, {n}: te pasaste', noName)).toBe('Ojo: te pasaste');
     expect(fillGreeting('{n}, límite justo', noName)).toBe('Límite justo');
-    expect(fillGreeting('Mes nuevo, {n}', noName)).toBe(
-      'Mes nuevo',
-    );
+    expect(fillGreeting('Mes nuevo, {n}', noName)).toBe('Mes nuevo');
   });
 });
 
@@ -110,7 +100,7 @@ describe('greetings without a name', () => {
       new Date(2026, 11, 31, 10),
     ]) {
       for (const limitStatuses of [[], ['success'], ['warning'], ['danger']] as const) {
-        contexts.push({ now, limitStatuses: [...limitStatuses], todaySpentCents: 1250 });
+        contexts.push({ now, limitStatuses: [...limitStatuses] });
       }
     }
     const templates = new Set<string>();
@@ -131,7 +121,6 @@ describe('greetings without a name', () => {
       'Buen finde, {n}',
       'Mes nuevo, {n}',
       'Recta final, {n}',
-      'Hoy: {amount}, {n}',
       'Ojo, {n}: te pasaste',
       '{n}, límite justo',
       'Todo en orden, {n}',
@@ -141,11 +130,10 @@ describe('greetings without a name', () => {
   });
 
   it('leaves every phrase clean: no {n}, loose commas, double spaces or lowercase start', () => {
-    const noName = context({ name: '', todaySpentCents: 1250 });
+    const noName = context({ name: '' });
     for (const template of allTemplates()) {
       const text = fillGreeting(template, noName);
       expect(text, template).not.toContain('{n}');
-      expect(text, template).not.toContain('{amount}');
       expect(text, template).not.toMatch(/ {2}/);
       expect(text, template).not.toMatch(/^\s|\s$/);
       expect(text, template).not.toMatch(/^[¿¡]?\s*,/);
@@ -159,7 +147,7 @@ describe('greetings without a name', () => {
 
   it('keeps the name in every phrase when there is one', () => {
     for (const template of allTemplates()) {
-      expect(fillGreeting(template, context({ todaySpentCents: 1250 }))).toContain('Ana');
+      expect(fillGreeting(template, context())).toContain('Ana');
     }
   });
 });
@@ -174,5 +162,46 @@ describe('pickGreeting', () => {
   it('never goes out of the list, even with a bad roll', () => {
     expect(pickGreeting(context(), 1)).toBeTruthy();
     expect(pickGreeting(context(), -1)).toBeTruthy();
+  });
+});
+
+describe('first visit with an easter egg name', () => {
+  it('always picks one of the easter egg phrases, whatever the roll', () => {
+    const egg = context({ name: '@Neklock' });
+    const phrases = ['Hola papu', '¿Crees que algún día te ganará Mario?', 'Te quiero papu'];
+    for (const roll of [0, 0.3, 0.6, 0.9999]) {
+      expect(phrases).toContain(pickGreeting(egg, roll, true));
+    }
+  });
+
+  it('keeps the usual greetings for other names and for later visits', () => {
+    const usual = pickGreeting(context(), 0);
+    expect(pickGreeting(context(), 0, true)).toBe(usual);
+    const egg = context({ name: 'neklock' });
+    expect(pickGreeting(egg, 0)).toBe(fillGreeting(greetingTemplates(egg)[0], egg));
+  });
+});
+
+describe('easter egg greetings', () => {
+  it('adds the special phrases of a name to the usual ones, ignoring case and @', () => {
+    for (const name of ['Ilymaiki', 'ilymaiki', '@ILYMAIKI', ' @ilymaiki ']) {
+      const templates = greetingTemplates(context({ name }));
+      expect(templates).toContain('Usuario equivocado');
+      expect(templates).toContain('Hola, {n}');
+    }
+  });
+
+  it('does not add them for other names', () => {
+    expect(greetingTemplates(context({ name: 'Ana' }))).not.toContain('Usuario equivocado');
+    expect(greetingTemplates(context({ name: '@neklock' }))).toContain('Hola papu');
+  });
+});
+
+describe('isLongGreeting', () => {
+  it('flags the greetings that do not fit in one line', () => {
+    expect(isLongGreeting('Hola, Ana')).toBe(false);
+    expect(isLongGreeting('Me da que no eres el verdadero Ilymaiki')).toBe(true);
+    expect(isLongGreeting('a'.repeat(LONG_GREETING_LENGTH))).toBe(false);
+    expect(isLongGreeting('a'.repeat(LONG_GREETING_LENGTH + 1))).toBe(true);
   });
 });

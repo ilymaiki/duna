@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { formatMoney } from '../../../data/amount';
-import type { Currency } from '../../../data/models';
+import { formatMoney } from '../../../data/values/amount';
+import type { Currency, MoneyFormat } from '../../../data/models';
 import { Icon } from '../../../shared/icon/icon';
 import type { CategorySummary } from '../month-summary';
-import { categoryColorVar } from '../../../data/color';
+import { categoryColorVar } from '../../../data/values/color';
 
 @Component({
   imports: [Icon],
@@ -15,17 +15,20 @@ import { categoryColorVar } from '../../../data/color';
 export class CategoryCard {
   readonly category = input.required<CategorySummary>();
   readonly currency = input.required<Currency>();
+  readonly moneyFormat = input<MoneyFormat>('comma');
   readonly bare = input(false);
   readonly compact = input(false);
   readonly editing = input(false);
 
   protected readonly colorVar = computed(() => categoryColorVar(this.category().color));
   protected readonly spent = computed(() =>
-    formatMoney(this.category().spentCents, this.currency()),
+    formatMoney(this.category().spentCents, this.currency(), this.moneyFormat()),
   );
   protected readonly limit = computed(() => {
     const limitCents = this.category().limitCents;
-    return limitCents === null ? null : formatMoney(limitCents, this.currency());
+    return limitCents === null
+      ? null
+      : formatMoney(limitCents, this.currency(), this.moneyFormat());
   });
   protected readonly remaining = computed(() => {
     const remainingCents = this.category().remainingCents;
@@ -33,7 +36,7 @@ export class CategoryCard {
       return null;
     }
     const over = remainingCents < 0;
-    const amount = formatMoney(Math.abs(remainingCents), this.currency());
+    const amount = formatMoney(Math.abs(remainingCents), this.currency(), this.moneyFormat());
     return { over, text: over ? `Te has pasado ${amount}` : `Quedan ${amount}` };
   });
   protected readonly barPercent = computed(() => Math.min(100, this.category().percent ?? 0));

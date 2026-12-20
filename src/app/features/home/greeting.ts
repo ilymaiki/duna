@@ -1,12 +1,9 @@
-import { formatMoney } from '../../data/amount';
-import type { Currency } from '../../data/models';
+import { easterEggPhrases } from './greeting-easter-eggs';
 import type { LimitStatus } from './month-summary';
 
 export interface GreetingContext {
   name: string;
   now: Date;
-  todaySpentCents: number;
-  currency: Currency;
   limitStatuses: LimitStatus[];
 }
 
@@ -31,7 +28,6 @@ const WEEKEND = ['Buen finde, {n}', '¿Plan barato, {n}?'];
 const MONTH_START = ['Mes nuevo, {n}'];
 const MONTH_END = ['Recta final, {n}'];
 
-const SPENT_TODAY = ['Hoy: {amount}, {n}'];
 const LIMIT_EXCEEDED = ['Ojo, {n}: te pasaste'];
 const LIMIT_NEAR = ['{n}, límite justo'];
 const LIMITS_OK = ['Todo en orden, {n}'];
@@ -41,7 +37,7 @@ function daysInMonth(date: Date): number {
 }
 
 export function greetingTemplates(context: GreetingContext): string[] {
-  const { now, todaySpentCents, limitStatuses } = context;
+  const { now, limitStatuses } = context;
   const templates = [...ALWAYS];
 
   const hour = now.getHours();
@@ -57,18 +53,17 @@ export function greetingTemplates(context: GreetingContext): string[] {
   if (day <= 3) templates.push(...MONTH_START);
   if (day > daysInMonth(now) - 3) templates.push(...MONTH_END);
 
-  if (todaySpentCents > 0) templates.push(...SPENT_TODAY);
-
   if (limitStatuses.includes('danger')) templates.push(...LIMIT_EXCEEDED);
   else if (limitStatuses.includes('warning')) templates.push(...LIMIT_NEAR);
   else if (limitStatuses.length > 0) templates.push(...LIMITS_OK);
+
+  templates.push(...easterEggPhrases(context.name));
 
   return templates;
 }
 
 export function fillGreeting(template: string, context: GreetingContext): string {
-  const amount = formatMoney(context.todaySpentCents, context.currency);
-  let text = template.replace('{amount}', amount);
+  let text = template;
   if (context.name === '') {
     text = text.replace(/^\{n\}, /, '').replace(/,? \{n\}/, '');
   } else {
@@ -77,8 +72,16 @@ export function fillGreeting(template: string, context: GreetingContext): string
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
-export function pickGreeting(context: GreetingContext, roll: number): string {
-  const templates = greetingTemplates(context);
+export function pickGreeting(context: GreetingContext, roll: number, firstVisit = false): string {
+  const eggs = easterEggPhrases(context.name);
+  const templates = firstVisit && eggs.length > 0 ? [...eggs] : greetingTemplates(context);
   const index = Math.min(templates.length - 1, Math.max(0, Math.floor(roll * templates.length)));
   return fillGreeting(templates[index], context);
+}
+
+// Greetings longer than this do not fit in one line at the usual size: the home page shows them smaller.
+export const LONG_GREETING_LENGTH = 24;
+
+export function isLongGreeting(text: string): boolean {
+  return Array.from(text).length > LONG_GREETING_LENGTH;
 }

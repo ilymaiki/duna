@@ -35,7 +35,15 @@ function limit(categoryId: string, month: string, amountCents: number): Limit {
 function data(parts: Partial<AppData>): AppData {
   return {
     version: 1,
-    settings: { currency: 'EUR', name: 'Ana', welcomed: true, reduceMotion: false, theme: 'system' },
+    settings: {
+      currency: 'EUR',
+      name: 'Ana',
+      welcomed: true,
+      reduceMotion: false,
+      theme: 'system',
+      monthStartDay: 1,
+      moneyFormat: 'comma',
+    },
     categories: [category('a')],
     shortcuts: [],
     expenses: [],

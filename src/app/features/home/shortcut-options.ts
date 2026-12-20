@@ -1,4 +1,4 @@
-import { categoryNameKey } from '../../data/categories';
+import { categoryNameKey } from '../../data/categories/categories';
 import type { Category } from '../../data/models';
 
 export function availableForShortcut(

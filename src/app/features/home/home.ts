@@ -1,15 +1,16 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { formatMoney } from '../../data/amount';
+import { formatMoney } from '../../data/values/amount';
 import { DataStore } from '../../data/data-store';
 import { MAX_SHORTCUTS } from '../../data/models';
-import { monthKey } from '../../data/month';
-import { isoDate } from '../../shared/app-header/today-label';
+import { monthKey } from '../../data/values/month';
+import { isoDate } from '../../data/values/date';
 import { Button } from '../../shared/button/button';
+import { FirstGreeting } from '../../shared/first-greeting/first-greeting';
 import { Icon } from '../../shared/icon/icon';
 import { CategoryCard } from './category-card/category-card';
-import { pickGreeting } from './greeting';
+import { isLongGreeting, pickGreeting } from './greeting';
 import {
   buildSegments,
   monthTitle,
@@ -68,6 +69,7 @@ export class Home {
   protected readonly store = inject(DataStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly firstVisit = inject(FirstGreeting).take();
 
   protected readonly editing = signal(this.route.snapshot.queryParamMap.get('edit') === '1');
   protected readonly saving = signal(false);
@@ -81,13 +83,18 @@ export class Home {
   protected readonly addFailed = signal(false);
 
   private readonly now = new Date();
-  private readonly month = monthKey(this.now);
+  private readonly month = computed(() =>
+    monthKey(this.now, this.store.data()?.settings.monthStartDay ?? 1),
+  );
 
-  protected readonly title = monthTitle(this.month);
+  protected readonly title = computed(() => monthTitle(this.month()));
+  protected readonly moneyFormat = computed(
+    () => this.store.data()?.settings.moneyFormat ?? 'comma',
+  );
   protected readonly currency = computed(() => this.store.data()?.settings.currency ?? 'EUR');
   protected readonly summary = computed(() => {
     const data = this.store.data();
-    return data === null ? null : summarizeMonth(data, this.month);
+    return data === null ? null : summarizeMonth(data, this.month());
   });
   protected readonly cards = computed(() => {
     const data = this.store.data();
@@ -106,7 +113,21 @@ export class Home {
   });
   protected readonly total = computed(() => {
     const summary = this.summary();
-    return summary === null ? null : formatMoney(summary.totalCents, this.currency());
+    return summary === null
+      ? null
+      : formatMoney(summary.totalCents, this.currency(), this.moneyFormat());
+  });
+  // Spent today (the phone's day), shown under the month total. Null when nothing was spent.
+  protected readonly today = computed(() => {
+    const data = this.store.data();
+    if (data === null) {
+      return null;
+    }
+    const today = isoDate(this.now);
+    const cents = data.expenses
+      .filter((expense) => expense.date === today)
+      .reduce((sum, expense) => sum + expense.amountCents, 0);
+    return cents > 0 ? formatMoney(cents, this.currency(), this.moneyFormat()) : null;
   });
   protected readonly budget = computed(() => {
     const budget = this.summary()?.budget ?? null;
@@ -117,24 +138,21 @@ export class Home {
     return {
       over,
       label: over ? 'Te has pasado' : 'Te queda',
-      amount: formatMoney(Math.abs(budget.remainingCents), this.currency()),
-      limit: formatMoney(budget.limitCents, this.currency()),
+      amount: formatMoney(Math.abs(budget.remainingCents), this.currency(), this.moneyFormat()),
+      limit: formatMoney(budget.limitCents, this.currency(), this.moneyFormat()),
     };
   });
   protected readonly segments = computed(() => {
     const summary = this.summary();
     return summary === null ? [] : buildSegments(summary.categories, summary.totalCents);
   });
+  protected readonly greetingIsSmall = computed(() => isLongGreeting(this.greeting() ?? ''));
   protected readonly greeting = computed(() => {
     const data = this.store.data();
     const summary = this.summary();
     if (data === null || summary === null) {
       return null;
     }
-    const today = isoDate(this.now);
-    const todaySpentCents = data.expenses
-      .filter((expense) => expense.date === today)
-      .reduce((sum, expense) => sum + expense.amountCents, 0);
     const limitStatuses = summary.categories
       .map((category) => category.status)
       .filter((status): status is LimitStatus => status !== null);
@@ -142,11 +160,10 @@ export class Home {
       {
         name: data.settings.name,
         now: this.now,
-        todaySpentCents,
-        currency: data.settings.currency,
         limitStatuses,
       },
       LAUNCH_ROLL,
+      this.firstVisit,
     );
   });
 

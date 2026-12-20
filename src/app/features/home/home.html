@@ -1,14 +1,17 @@
 <main class="home" [class.home--editing]="editing()" [class.home--restored]="restored">
   @if (greeting(); as text) {
-    <p class="home__greeting">{{ text }}</p>
+    <p class="home__greeting" [class.home__greeting--small]="greetingIsSmall()">{{ text }}</p>
   }
   <header class="home__hero">
-    <h1 class="home__title">{{ title }}</h1>
+    <h1 class="home__title">{{ title() }}</h1>
     @if (total(); as totalText) {
       <div class="home__stats">
         <div class="home__stat">
           <p class="home__stat-label">Gastado este mes</p>
           <p class="home__total">{{ totalText }}</p>
+          @if (today(); as todayText) {
+            <p class="home__stat-note">Hoy: {{ todayText }}</p>
+          }
         </div>
         @if (budget(); as left) {
           <div class="home__stat home__stat--end" [class.home__stat--over]="left.over">
@@ -95,6 +98,7 @@
                   <dn-category-card
                     [category]="category"
                     [currency]="currency()"
+                    [moneyFormat]="moneyFormat()"
                     [editing]="editing()"
                     [compact]="true"
                   />

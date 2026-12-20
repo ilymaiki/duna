@@ -1,5 +1,5 @@
 import type { AppData, Category, CategoryColor, Expense } from '../../data/models';
-import { limitFor } from '../../data/month';
+import { isInMonth, limitFor } from '../../data/values/month';
 import type { IconName } from '../../shared/icon/icons';
 
 export type LimitStatus = 'success' | 'warning' | 'danger';
@@ -72,7 +72,8 @@ function summarizeOne(
 }
 
 function expensesOfMonth(data: AppData, month: string): Expense[] {
-  return data.expenses.filter((expense) => expense.date.startsWith(month));
+  const { monthStartDay } = data.settings;
+  return data.expenses.filter((expense) => isInMonth(expense.date, month, monthStartDay));
 }
 
 export function summarizeMonth(data: AppData, month: string): MonthSummary {

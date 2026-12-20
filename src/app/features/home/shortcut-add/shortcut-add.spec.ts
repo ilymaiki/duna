@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { createDefaultData } from '../../../data/default-data';
+import { createDefaultData } from '../../../data/storage/default-data';
 import { ShortcutAdd } from './shortcut-add';
 
 const proto = HTMLDialogElement.prototype;

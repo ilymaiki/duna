@@ -4,9 +4,9 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { DataStore, type DataStatus } from '../../data/data-store';
-import { createDefaultData } from '../../data/default-data';
+import { createDefaultData } from '../../data/storage/default-data';
 import type { AppData } from '../../data/models';
-import { monthKey } from '../../data/month';
+import { monthKey } from '../../data/values/month';
 import { Home } from './home';
 
 interface RenderOptions {
