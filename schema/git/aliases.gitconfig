@@ -1,0 +1,7 @@
+[alias]
+	issue-create = "!node schema/git/scripts/dev-flow.mjs issue-create"
+	issue-start = "!node schema/git/scripts/dev-flow.mjs issue-start"
+	issue-finish = "!node schema/git/scripts/dev-flow.mjs issue-finish"
+	flow-update = "!node schema/git/scripts/dev-flow.mjs update"
+	flow-commit = "!node schema/git/scripts/dev-flow.mjs commit"
+	flow-publish = "!node schema/git/scripts/dev-flow.mjs publish"
