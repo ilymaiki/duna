@@ -32,19 +32,33 @@ describe('CategoryCard', () => {
 
   it('shows what is left next to the limit', () => {
     const el = render(base);
-    expect(el.querySelector('.category-card__remaining')?.textContent?.trim()).toMatch(/^Quedan 10,00\s€$/);
+    expect(el.querySelector('.category-card__remaining')?.textContent?.trim()).toMatch(
+      /^Quedan 10,00\s€$/,
+    );
     expect(el.textContent).toMatch(/90 % de 100,00\s€/);
   });
 
   it('says how much the limit was exceeded by, in the danger style', () => {
-    const el = render({ ...base, spentCents: 11200, remainingCents: -1200, percent: 112, status: 'danger' });
+    const el = render({
+      ...base,
+      spentCents: 11200,
+      remainingCents: -1200,
+      percent: 112,
+      status: 'danger',
+    });
     const remaining = el.querySelector('.category-card__remaining');
     expect(remaining?.textContent?.trim()).toMatch(/^Te has pasado 12,00\s€$/);
     expect(remaining?.classList.contains('category-card__remaining--over')).toBe(true);
   });
 
   it('shows no bar nor percent without a limit', () => {
-    const el = render({ ...base, limitCents: null, remainingCents: null, percent: null, status: null });
+    const el = render({
+      ...base,
+      limitCents: null,
+      remainingCents: null,
+      percent: null,
+      status: null,
+    });
     expect(el.querySelector('[role="progressbar"]')).toBeNull();
     expect(el.textContent).not.toContain('%');
     expect(el.textContent).not.toContain('Quedan');

@@ -1,4 +1,4 @@
-<main class="home">
+<main class="home" [class.home--editing]="editing()" [class.home--restored]="restored">
   @if (greeting(); as text) {
     <p class="home__greeting">{{ text }}</p>
   }
@@ -26,7 +26,7 @@
           <div
             class="home__segment"
             [style.inline-size.%]="segment.permille / 10"
-            [style.--home-segment-color]="'var(--dn-sys-color-category-' + segment.color + ')'"
+            [style.--home-segment-color]="segment.color | categoryColor"
           ></div>
         }
       </div>
@@ -35,7 +35,7 @@
           @for (segment of segments(); track segment.id) {
             <li
               class="home__legend-item"
-              [style.--home-segment-color]="'var(--dn-sys-color-category-' + segment.color + ')'"
+              [style.--home-segment-color]="segment.color | categoryColor"
             >
               {{ segment.name }}
             </li>
@@ -55,7 +55,7 @@
     @case ('ready') {
       @if (summary() !== null) {
         <div class="home__section">
-          <h2 class="home__section-title">Accesos directos</h2>
+          <h2 class="home__section-title">Fijadas</h2>
           @if (editing()) {
             <button dnButton variant="text" type="button" (click)="toggleEditing()">Listo</button>
           } @else {
@@ -63,42 +63,76 @@
               dnButton
               variant="icon"
               type="button"
-              aria-label="Editar accesos directos"
+              aria-label="Editar fijadas"
               (click)="toggleEditing()"
             >
               <dn-icon name="edit" />
             </button>
           }
         </div>
-        @if (editing()) {
-          @if (cards().length > 0) {
-            <ul class="home__rows" cdkDropList (cdkDropListDropped)="drop($event)">
-              @for (category of cards(); track category.id) {
-                <li class="home__row" cdkDrag>
-                  <button class="home__handle" type="button" cdkDragHandle aria-label="Mover">
-                    <dn-icon name="grip" />
-                  </button>
-                  <span
-                    class="home__row-icon"
-                    [style.--home-row-color]="'var(--dn-sys-color-category-' + category.color + ')'"
-                  >
-                    <dn-icon [name]="category.icon" />
-                  </span>
-                  <span class="home__row-name">{{ category.name }}</span>
+        @if (cards().length > 0) {
+          <ul
+            class="home__list"
+            cdkDropList
+            [cdkDropListDisabled]="!editing()"
+            (cdkDropListDropped)="drop($event)"
+          >
+            @for (category of cards(); track category.id) {
+              <li
+                #row
+                class="home__item"
+                [class.home__item--editing]="editing()"
+                [class.home__item--added]="justAdded().includes(category.id)"
+                (animationend)="clearJustAdded(category.id)"
+                cdkDrag
+                [cdkDragDisabled]="!editing()"
+              >
+                <a
+                  class="home__shortcut"
+                  [routerLink]="editing() ? null : ['/categories', category.id]"
+                  [attr.aria-disabled]="editing() ? 'true' : null"
+                >
+                  <dn-category-card
+                    [category]="category"
+                    [currency]="currency()"
+                    [editing]="editing()"
+                    [compact]="true"
+                  />
+                </a>
+                <button
+                  class="home__handle"
+                  type="button"
+                  cdkDragHandle
+                  aria-label="Mover"
+                  [attr.inert]="editing() ? null : ''"
+                >
+                  <dn-icon name="grip" />
+                </button>
+                <span class="home__remove" [attr.inert]="editing() ? null : ''">
                   <button
                     dnButton
                     variant="icon"
                     type="button"
-                    [attr.aria-label]="'Quitar ' + category.name + ' de accesos directos'"
+                    [attr.aria-label]="'Quitar ' + category.name + ' de fijadas'"
                     [disabled]="saving()"
-                    (click)="remove(category)"
+                    (click)="remove(category, row)"
                   >
                     <dn-icon name="close" />
                   </button>
-                </li>
-              }
-            </ul>
-          }
+                </span>
+              </li>
+            }
+          </ul>
+        } @else if (!editing()) {
+          <div class="home__empty">
+            <p class="home__message">No tienes fijadas</p>
+            <button dnButton type="button" (click)="openAdd()">
+              <dn-icon class="home__add-icon" name="add" />
+              Añadir
+            </button>
+          </div>
+        }
+        @if (editing()) {
           @if (saveFailed()) {
             <p class="home__message home__message--error" role="alert">No se ha podido guardar</p>
           }
@@ -111,24 +145,6 @@
               <p class="home__hint">Máximo 5</p>
             }
           </div>
-        } @else if (cards().length === 0) {
-          <div class="home__empty">
-            <p class="home__message">No tienes accesos directos</p>
-            <button dnButton type="button" (click)="openAdd()">
-              <dn-icon class="home__add-icon" name="add" />
-              Añadir
-            </button>
-          </div>
-        } @else {
-          <div class="home__list">
-            <div class="l-flex l-flex--column l-flex--gap-3">
-              @for (category of cards(); track category.id) {
-                <a class="home__shortcut" [routerLink]="['/categories', category.id]">
-                  <dn-category-card [category]="category" [currency]="currency()" />
-                </a>
-              }
-            </div>
-          </div>
         }
         @if (addDialogOpen()) {
           <dn-shortcut-add
@@ -137,9 +153,11 @@
             [options]="addOptions()"
             [saving]="addSaving()"
             [failed]="addFailed()"
+            [slots]="freeSlots()"
             (closed)="closeAdd()"
             (queryChange)="addQuery.set($event)"
             (add)="addShortcut($event)"
+            (addMany)="addShortcuts($event)"
           />
         }
       }

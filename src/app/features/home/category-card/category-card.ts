@@ -3,6 +3,7 @@ import { formatMoney } from '../../../data/amount';
 import type { Currency } from '../../../data/models';
 import { Icon } from '../../../shared/icon/icon';
 import type { CategorySummary } from '../month-summary';
+import { categoryColorVar } from '../../../data/color';
 
 @Component({
   imports: [Icon],
@@ -14,9 +15,14 @@ import type { CategorySummary } from '../month-summary';
 export class CategoryCard {
   readonly category = input.required<CategorySummary>();
   readonly currency = input.required<Currency>();
+  readonly bare = input(false);
+  readonly compact = input(false);
+  readonly editing = input(false);
 
-  protected readonly colorVar = computed(() => `var(--dn-sys-color-category-${this.category().color})`);
-  protected readonly spent = computed(() => formatMoney(this.category().spentCents, this.currency()));
+  protected readonly colorVar = computed(() => categoryColorVar(this.category().color));
+  protected readonly spent = computed(() =>
+    formatMoney(this.category().spentCents, this.currency()),
+  );
   protected readonly limit = computed(() => {
     const limitCents = this.category().limitCents;
     return limitCents === null ? null : formatMoney(limitCents, this.currency());

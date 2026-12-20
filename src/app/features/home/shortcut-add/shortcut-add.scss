@@ -16,7 +16,10 @@
     var(--shortcut-add-color) var(--dn-sys-tint-icon-badge),
     var(--dn-sys-color-surface)
   );
-  --shortcut-add-row-block-size: var(--dn-sys-size-touch);
+  --shortcut-add-option-block-size: max(
+    var(--dn-sys-size-touch),
+    calc(var(--dn-sys-size-icon-badge) + 2 * var(--dn-sys-space-3))
+  );
   --shortcut-add-focus-color: var(--dn-sys-color-accent);
   --shortcut-add-focus-width: var(--dn-sys-space-1);
   --shortcut-add-link-color: var(--dn-sys-color-accent);
@@ -56,6 +59,12 @@
     background: var(--shortcut-add-surface);
     list-style: none;
     overflow: hidden;
+
+    &--paged {
+      min-block-size: calc(
+        5 * var(--shortcut-add-option-block-size) + 4 * var(--shortcut-add-border-width)
+      );
+    }
   }
 
   &__item {
@@ -70,7 +79,7 @@
     gap: var(--shortcut-add-space-3);
     box-sizing: border-box;
     inline-size: 100%;
-    min-block-size: var(--shortcut-add-row-block-size);
+    min-block-size: var(--shortcut-add-option-block-size);
     padding: var(--shortcut-add-space-3) var(--shortcut-add-space-4);
     border: 0;
     background: transparent;
@@ -79,6 +88,10 @@
     font-size: var(--shortcut-add-font-size-md);
     text-align: start;
     cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
 
     &:focus-visible {
       outline: var(--shortcut-add-focus-width) solid var(--shortcut-add-focus-color);
@@ -89,6 +102,15 @@
       opacity: var(--dn-sys-opacity-disabled);
       pointer-events: none;
     }
+  }
+
+  &__option--selected {
+    background: color-mix(in srgb, var(--shortcut-add-focus-color) 14%, transparent);
+  }
+
+  &__check {
+    flex: none;
+    color: var(--shortcut-add-focus-color);
   }
 
   &__icon {
@@ -121,8 +143,49 @@
     font-size: var(--shortcut-add-font-size-sm);
   }
 
+  &__footer {
+    display: grid;
+    align-items: center;
+  }
+
+  &__footer > * {
+    grid-area: 1 / 1;
+  }
+
+  &__create--hidden,
+  &__actions--hidden {
+    visibility: hidden;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--shortcut-add-space-4);
+
+    > * {
+      flex: 1;
+    }
+  }
+
+  &__pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__page {
+    color: var(--shortcut-add-text-secondary);
+    font-size: var(--shortcut-add-font-size-sm);
+  }
+
+  &__prev {
+    transform: rotate(180deg);
+  }
+
   &__create {
     margin: 0;
+    text-align: center;
     color: var(--shortcut-add-text-secondary);
     font-size: var(--shortcut-add-font-size-sm);
   }

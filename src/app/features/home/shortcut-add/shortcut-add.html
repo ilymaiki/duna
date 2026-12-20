@@ -1,4 +1,4 @@
-<dn-dialog [open]="open()" title="Añadir acceso directo" (closed)="closed.emit()">
+<dn-dialog [open]="open()" title="Añadir fijada" (closed)="closed.emit()">
   <div class="shortcut-add">
     <div class="shortcut-add__search">
       <dn-icon class="shortcut-add__search-icon" name="search" />
@@ -14,22 +14,32 @@
     </div>
 
     @if (options().length > 0) {
-      <ul class="shortcut-add__list">
-        @for (category of options(); track category.id) {
+      <ul class="shortcut-add__list" [class.shortcut-add__list--paged]="pageCount() > 1">
+        @for (category of visibleOptions(); track category.id) {
           <li class="shortcut-add__item">
             <button
               class="shortcut-add__option"
+              [class.shortcut-add__option--selected]="isSelected(category.id)"
               type="button"
               [disabled]="saving()"
-              (click)="add.emit(category.id)"
+              [attr.aria-pressed]="selecting() ? isSelected(category.id) : null"
+              (pointerdown)="startPress(category.id)"
+              (pointerup)="cancelPress()"
+              (pointerleave)="cancelPress()"
+              (pointercancel)="cancelPress()"
+              (contextmenu)="$event.preventDefault()"
+              (click)="choose(category.id)"
             >
               <span
                 class="shortcut-add__icon"
-                [style.--shortcut-add-color]="'var(--dn-sys-color-category-' + category.color + ')'"
+                [style.--shortcut-add-color]="category.color | categoryColor"
               >
                 <dn-icon [name]="category.icon" />
               </span>
               <span class="shortcut-add__name">{{ category.name }}</span>
+              @if (isSelected(category.id)) {
+                <dn-icon class="shortcut-add__check" name="check" />
+              }
             </button>
           </li>
         }
@@ -40,19 +50,61 @@
       </p>
     }
 
+    @if (pageCount() > 1) {
+      <nav class="shortcut-add__pager" aria-label="Páginas de categorías">
+        <button
+          dnButton
+          variant="icon"
+          type="button"
+          aria-label="Anteriores"
+          [disabled]="page() === 0"
+          (click)="goToPage(-1)"
+        >
+          <dn-icon class="shortcut-add__prev" name="chevron" />
+        </button>
+        <span class="shortcut-add__page">{{ page() + 1 }} / {{ pageCount() }}</span>
+        <button
+          dnButton
+          variant="icon"
+          type="button"
+          aria-label="Siguientes"
+          [disabled]="page() === pageCount() - 1"
+          (click)="goToPage(1)"
+        >
+          <dn-icon name="chevron" />
+        </button>
+      </nav>
+    }
+
     @if (failed()) {
       <p class="shortcut-add__error" role="alert">No se ha podido guardar</p>
     }
 
-    <p class="shortcut-add__create">
-      ¿No existe la categoría que buscas?
-      <a
-        class="shortcut-add__link"
-        [routerLink]="['/categories/new']"
-        [queryParams]="createParams()"
+    <div class="shortcut-add__footer">
+      <p
+        class="shortcut-add__create"
+        [class.shortcut-add__create--hidden]="selecting()"
+        [attr.inert]="selecting() ? '' : null"
       >
-        Créala
-      </a>
-    </p>
+        ¿No existe la categoría que buscas?
+        <a
+          class="shortcut-add__link"
+          [routerLink]="['/categories/new']"
+          [queryParams]="createParams()"
+        >
+          Créala
+        </a>
+      </p>
+      <div
+        class="shortcut-add__actions"
+        [class.shortcut-add__actions--hidden]="!selecting()"
+        [attr.inert]="selecting() ? null : ''"
+      >
+        <button dnButton type="button" [disabled]="saving()" (click)="confirm()">
+          Añadir ({{ selected().length }})
+        </button>
+        <button dnButton variant="text" type="button" (click)="clearSelection()">Cancelar</button>
+      </div>
+    </div>
   </div>
 </dn-dialog>

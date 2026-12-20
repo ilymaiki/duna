@@ -31,10 +31,117 @@ function render(): { el: HTMLElement; fixture: ComponentFixture<ShortcutAdd> } {
 describe('ShortcutAdd', () => {
   const categories = createDefaultData().categories;
 
+  function longPress(option: HTMLElement): void {
+    option.dispatchEvent(new Event('pointerdown'));
+    vi.advanceTimersByTime(500);
+    option.dispatchEvent(new Event('pointerup'));
+    option.click();
+  }
+
+  it('keeps several options selected after a long press and adds them together', () => {
+    vi.useFakeTimers();
+    try {
+      const { el, fixture } = render();
+      fixture.componentRef.setInput('options', categories.slice(0, 3));
+      fixture.detectChanges();
+      const single: string[] = [];
+      const many: string[][] = [];
+      fixture.componentInstance.add.subscribe((id) => single.push(id));
+      fixture.componentInstance.addMany.subscribe((ids) => many.push(ids));
+      const options = () =>
+        Array.from(el.querySelectorAll<HTMLButtonElement>('.shortcut-add__option'));
+      longPress(options()[0]);
+      fixture.detectChanges();
+      options()[2].click();
+      fixture.detectChanges();
+      expect(single).toEqual([]);
+      expect(options()[0].getAttribute('aria-pressed')).toBe('true');
+      expect(options()[1].getAttribute('aria-pressed')).toBe('false');
+      const confirm = el.querySelector<HTMLButtonElement>('.shortcut-add__actions button')!;
+      expect(confirm.textContent?.trim()).toBe('Añadir (2)');
+      confirm.click();
+      expect(many).toEqual([[categories[0].id, categories[2].id]]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('leaves the selection when the last option is unselected', () => {
+    vi.useFakeTimers();
+    try {
+      const { el, fixture } = render();
+      fixture.componentRef.setInput('options', categories.slice(0, 2));
+      fixture.detectChanges();
+      const option = el.querySelector<HTMLButtonElement>('.shortcut-add__option')!;
+      longPress(option);
+      fixture.detectChanges();
+      option.click();
+      fixture.detectChanges();
+      expect(el.querySelector('.shortcut-add__actions--hidden')).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows the options five at a time and moves between pages with the arrows', () => {
+    const { el, fixture } = render();
+    const many = Array.from({ length: 7 }, (_, index) => ({
+      ...categories[0],
+      id: `extra-${index}`,
+      name: `Extra ${index}`,
+    }));
+    fixture.componentRef.setInput('options', many);
+    fixture.detectChanges();
+    const names = () =>
+      Array.from(el.querySelectorAll('.shortcut-add__name')).map((name) =>
+        name.textContent?.trim(),
+      );
+    const arrows = () =>
+      Array.from(el.querySelectorAll<HTMLButtonElement>('.shortcut-add__pager button'));
+    expect(names()).toHaveLength(5);
+    expect(arrows()[0].disabled).toBe(true);
+    arrows()[1].click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Extra 5', 'Extra 6']);
+    expect(arrows()[1].disabled).toBe(true);
+    arrows()[0].click();
+    fixture.detectChanges();
+    expect(names()[0]).toBe('Extra 0');
+  });
+
+  it('does not show the arrows with five options or fewer', () => {
+    const { el, fixture } = render();
+    fixture.componentRef.setInput('options', categories.slice(0, 5));
+    fixture.detectChanges();
+    expect(el.querySelector('.shortcut-add__pager')).toBeNull();
+  });
+
+  it('does not select more options than free slots', () => {
+    vi.useFakeTimers();
+    try {
+      const { el, fixture } = render();
+      fixture.componentRef.setInput('options', categories.slice(0, 3));
+      fixture.componentRef.setInput('slots', 2);
+      fixture.detectChanges();
+      const options = () =>
+        Array.from(el.querySelectorAll<HTMLButtonElement>('.shortcut-add__option'));
+      longPress(options()[0]);
+      fixture.detectChanges();
+      options()[1].click();
+      options()[2].click();
+      fixture.detectChanges();
+      expect(el.querySelector('.shortcut-add__actions button')?.textContent?.trim()).toBe(
+        'Añadir (2)',
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('opens the dialog with its title, search field and create link', () => {
     const { el } = render();
     const dialog = el.querySelector('dialog[open]')!;
-    expect(dialog.querySelector('h2')?.textContent).toBe('Añadir acceso directo');
+    expect(dialog.querySelector('h2')?.textContent).toBe('Añadir fijada');
     expect(dialog.querySelector('input[type="search"]')?.getAttribute('placeholder')).toBe(
       'Buscar categoría',
     );

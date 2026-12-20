@@ -2,38 +2,51 @@
   class="category-card"
   [class.category-card--warning]="category().status === 'warning'"
   [class.category-card--danger]="category().status === 'danger'"
+  [class.category-card--bare]="bare()"
+  [class.category-card--compact]="compact()"
+  [class.category-card--editing]="editing()"
+  [class.category-card--no-limit]="!limit()"
   [style.--category-card-color]="colorVar()"
 >
   <div class="category-card__header">
-    <span class="category-card__icon"><dn-icon [name]="category().icon" /></span>
-    <span class="category-card__name">{{ category().name }}</span>
+    @if (!bare()) {
+      <span class="category-card__icon"><dn-icon [name]="category().icon" /></span>
+      <span class="category-card__name">{{ category().name }}</span>
+    }
     <span class="category-card__spent">{{ spent() }}</span>
   </div>
 
   @if (limit(); as limitText) {
-    <div class="category-card__limit">
-      @if (remaining(); as left) {
-        <span class="category-card__remaining" [class.category-card__remaining--over]="left.over">
-          {{ left.text }}
-        </span>
-      }
-      <span>{{ category().percent }} % de {{ limitText }}</span>
+    <div class="category-card__details" [attr.inert]="editing() ? '' : null">
+      <div class="category-card__details-inner">
+        <div class="category-card__limit">
+          @if (remaining(); as left) {
+            <span
+              class="category-card__remaining"
+              [class.category-card__remaining--over]="left.over"
+            >
+              {{ left.text }}
+            </span>
+          }
+          <span>{{ category().percent }} % de {{ limitText }}</span>
+        </div>
+        <div
+          class="category-card__bar"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="barPercent()"
+          [attr.aria-label]="'Gastado en ' + category().name"
+        >
+          <div class="category-card__fill" [style.inline-size.%]="barPercent()"></div>
+        </div>
+        @if (statusText(); as text) {
+          <p class="category-card__status">
+            <dn-icon name="warning" />
+            <span>{{ text }}</span>
+          </p>
+        }
+      </div>
     </div>
-    <div
-      class="category-card__bar"
-      role="progressbar"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      [attr.aria-valuenow]="barPercent()"
-      [attr.aria-label]="'Gastado en ' + category().name"
-    >
-      <div class="category-card__fill" [style.inline-size.%]="barPercent()"></div>
-    </div>
-    @if (statusText(); as text) {
-      <p class="category-card__status">
-        <dn-icon name="warning" />
-        <span>{{ text }}</span>
-      </p>
-    }
   }
 </article>

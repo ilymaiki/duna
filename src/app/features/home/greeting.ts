@@ -13,25 +13,28 @@ export interface GreetingContext {
 const ALWAYS = [
   'Hola, {n}',
   '¿Qué tal, {n}?',
-  '¿Mucho gasto hoy, {n}?',
+  '¿Gasto hoy, {n}?',
   'Cuentas claras, {n}',
-  '¿Apuntamos algo, {n}?',
+  '¿Anotamos, {n}?',
   'Paso a paso, {n}',
+  'Vamos a ello, {n}',
+  'A ver qué hay, {n}',
+  'Listo para hoy, {n}',
 ];
 
-const MORNING = ['Buenos días, {n}', '¿Café y cuentas, {n}?'];
-const AFTERNOON = ['Buenas tardes, {n}', '¿Cómo va el día, {n}?'];
-const NIGHT = ['Buenas noches, {n}', '¿Repaso antes de dormir, {n}?'];
+const MORNING = ['Buenos días, {n}', '¡Buen día, {n}!', 'Despierta, {n}'];
+const AFTERNOON = ['Buenas tardes, {n}', '¿Cómo va hoy, {n}?', 'Vamos con hoy, {n}'];
+const NIGHT = ['Buenas noches, {n}', '¿Repaso, {n}?', 'Cierra el día, {n}'];
 
 const FRIDAY = ['¡Por fin viernes, {n}!'];
-const WEEKEND = ['Buen finde, {n}', '¿Plan barato este finde, {n}?'];
-const MONTH_START = ['Mes nuevo, {n}. Empezamos de cero'];
-const MONTH_END = ['Recta final del mes, {n}'];
+const WEEKEND = ['Buen finde, {n}', '¿Plan barato, {n}?'];
+const MONTH_START = ['Mes nuevo, {n}'];
+const MONTH_END = ['Recta final, {n}'];
 
-const SPENT_TODAY = ['Hoy llevas {amount}, {n}'];
-const LIMIT_EXCEEDED = ['Ojo, {n}: hay un límite superado'];
-const LIMIT_NEAR = ['{n}, algún límite va justo'];
-const LIMITS_OK = ['Todo bajo control, {n}'];
+const SPENT_TODAY = ['Hoy: {amount}, {n}'];
+const LIMIT_EXCEEDED = ['Ojo, {n}: te pasaste'];
+const LIMIT_NEAR = ['{n}, límite justo'];
+const LIMITS_OK = ['Todo en orden, {n}'];
 
 function daysInMonth(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();

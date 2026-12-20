@@ -14,27 +14,41 @@ function context(overrides: Partial<GreetingContext> = {}): GreetingContext {
 
 describe('greetingTemplates', () => {
   it('always includes the asked-for phrase', () => {
-    expect(greetingTemplates(context())).toContain('¿Mucho gasto hoy, {n}?');
+    expect(greetingTemplates(context())).toContain('¿Gasto hoy, {n}?');
   });
 
   it('picks the phrases of the time of day', () => {
-    expect(greetingTemplates(context({ now: new Date(2026, 11, 15, 6, 0) }))).toContain('Buenos días, {n}');
-    expect(greetingTemplates(context({ now: new Date(2026, 11, 15, 13, 0) }))).toContain('Buenas tardes, {n}');
-    expect(greetingTemplates(context({ now: new Date(2026, 11, 15, 21, 0) }))).toContain('Buenas noches, {n}');
-    expect(greetingTemplates(context({ now: new Date(2026, 11, 15, 2, 0) }))).toContain('Buenas noches, {n}');
+    expect(greetingTemplates(context({ now: new Date(2026, 11, 15, 6, 0) }))).toContain(
+      'Buenos días, {n}',
+    );
+    expect(greetingTemplates(context({ now: new Date(2026, 11, 15, 13, 0) }))).toContain(
+      'Buenas tardes, {n}',
+    );
+    expect(greetingTemplates(context({ now: new Date(2026, 11, 15, 21, 0) }))).toContain(
+      'Buenas noches, {n}',
+    );
+    expect(greetingTemplates(context({ now: new Date(2026, 11, 15, 2, 0) }))).toContain(
+      'Buenas noches, {n}',
+    );
     expect(greetingTemplates(context())).not.toContain('Buenas tardes, {n}');
   });
 
   it('adds Friday and weekend phrases only on those days', () => {
-    expect(greetingTemplates(context({ now: new Date(2026, 11, 18, 10) }))).toContain('¡Por fin viernes, {n}!');
-    expect(greetingTemplates(context({ now: new Date(2026, 11, 19, 10) }))).toContain('Buen finde, {n}');
-    expect(greetingTemplates(context({ now: new Date(2026, 11, 20, 10) }))).toContain('Buen finde, {n}');
+    expect(greetingTemplates(context({ now: new Date(2026, 11, 18, 10) }))).toContain(
+      '¡Por fin viernes, {n}!',
+    );
+    expect(greetingTemplates(context({ now: new Date(2026, 11, 19, 10) }))).toContain(
+      'Buen finde, {n}',
+    );
+    expect(greetingTemplates(context({ now: new Date(2026, 11, 20, 10) }))).toContain(
+      'Buen finde, {n}',
+    );
     expect(greetingTemplates(context())).not.toContain('Buen finde, {n}');
   });
 
   it('knows the start and the end of months of 28, 30 and 31 days', () => {
-    const start = 'Mes nuevo, {n}. Empezamos de cero';
-    const end = 'Recta final del mes, {n}';
+    const start = 'Mes nuevo, {n}';
+    const end = 'Recta final, {n}';
     expect(greetingTemplates(context({ now: new Date(2026, 11, 3, 10) }))).toContain(start);
     expect(greetingTemplates(context({ now: new Date(2026, 11, 4, 10) }))).not.toContain(start);
     expect(greetingTemplates(context({ now: new Date(2026, 11, 29, 10) }))).toContain(end);
@@ -45,36 +59,44 @@ describe('greetingTemplates', () => {
   });
 
   it('mentions today only when something was spent today', () => {
-    expect(greetingTemplates(context())).not.toContain('Hoy llevas {amount}, {n}');
-    expect(greetingTemplates(context({ todaySpentCents: 1 }))).toContain('Hoy llevas {amount}, {n}');
+    expect(greetingTemplates(context())).not.toContain('Hoy: {amount}, {n}');
+    expect(greetingTemplates(context({ todaySpentCents: 1 }))).toContain(
+      'Hoy: {amount}, {n}',
+    );
   });
 
   it('talks about the worst limit status only', () => {
     const danger = greetingTemplates(context({ limitStatuses: ['success', 'warning', 'danger'] }));
-    expect(danger).toContain('Ojo, {n}: hay un límite superado');
-    expect(danger).not.toContain('{n}, algún límite va justo');
+    expect(danger).toContain('Ojo, {n}: te pasaste');
+    expect(danger).not.toContain('{n}, límite justo');
     expect(greetingTemplates(context({ limitStatuses: ['success', 'warning'] }))).toContain(
-      '{n}, algún límite va justo',
+      '{n}, límite justo',
     );
-    expect(greetingTemplates(context({ limitStatuses: ['success'] }))).toContain('Todo bajo control, {n}');
-    expect(greetingTemplates(context())).not.toContain('Todo bajo control, {n}');
+    expect(greetingTemplates(context({ limitStatuses: ['success'] }))).toContain(
+      'Todo en orden, {n}',
+    );
+    expect(greetingTemplates(context())).not.toContain('Todo en orden, {n}');
   });
 });
 
 describe('fillGreeting', () => {
   it('puts the name and today amount', () => {
-    expect(fillGreeting('¿Mucho gasto hoy, {n}?', context())).toBe('¿Mucho gasto hoy, Ana?');
-    expect(fillGreeting('Hoy llevas {amount}, {n}', context({ todaySpentCents: 3050 }))).toBe(
-      `Hoy llevas ${formatMoney(3050, 'EUR')}, Ana`,
+    expect(fillGreeting('¿Gasto hoy, {n}?', context())).toBe('¿Gasto hoy, Ana?');
+    expect(fillGreeting('Hoy: {amount}, {n}', context({ todaySpentCents: 3050 }))).toBe(
+      `Hoy: ${formatMoney(3050, 'EUR')}, Ana`,
     );
   });
 
   it('removes the name cleanly when there is none', () => {
     const noName = context({ name: '' });
-    expect(fillGreeting('¿Mucho gasto hoy, {n}?', noName)).toBe('¿Mucho gasto hoy?');
-    expect(fillGreeting('Ojo, {n}: hay un límite superado', noName)).toBe('Ojo: hay un límite superado');
-    expect(fillGreeting('{n}, algún límite va justo', noName)).toBe('Algún límite va justo');
-    expect(fillGreeting('Mes nuevo, {n}. Empezamos de cero', noName)).toBe('Mes nuevo. Empezamos de cero');
+    expect(fillGreeting('¿Gasto hoy, {n}?', noName)).toBe('¿Gasto hoy?');
+    expect(fillGreeting('Ojo, {n}: te pasaste', noName)).toBe(
+      'Ojo: te pasaste',
+    );
+    expect(fillGreeting('{n}, límite justo', noName)).toBe('Límite justo');
+    expect(fillGreeting('Mes nuevo, {n}', noName)).toBe(
+      'Mes nuevo',
+    );
   });
 });
 
@@ -107,12 +129,12 @@ describe('greetings without a name', () => {
       'Buenas noches, {n}',
       '¡Por fin viernes, {n}!',
       'Buen finde, {n}',
-      'Mes nuevo, {n}. Empezamos de cero',
-      'Recta final del mes, {n}',
-      'Hoy llevas {amount}, {n}',
-      'Ojo, {n}: hay un límite superado',
-      '{n}, algún límite va justo',
-      'Todo bajo control, {n}',
+      'Mes nuevo, {n}',
+      'Recta final, {n}',
+      'Hoy: {amount}, {n}',
+      'Ojo, {n}: te pasaste',
+      '{n}, límite justo',
+      'Todo en orden, {n}',
     ]) {
       expect(templates).toContain(expected);
     }

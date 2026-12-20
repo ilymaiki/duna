@@ -19,9 +19,12 @@ describe('availableForShortcut', () => {
   it('leaves out archived categories', () => {
     const data = createDefaultData();
     data.categories.find((category) => category.id === 'transport')!.archived = true;
-    expect(
-      availableForShortcut(data.categories, [], '').map((category) => category.name),
-    ).toEqual(['Piso', 'Supermercado', 'Ocio', 'Esporádicos']);
+    expect(availableForShortcut(data.categories, [], '').map((category) => category.name)).toEqual([
+      'Piso',
+      'Supermercado',
+      'Ocio',
+      'Esporádicos',
+    ]);
   });
 
   it('ignores case and accents in the query', () => {

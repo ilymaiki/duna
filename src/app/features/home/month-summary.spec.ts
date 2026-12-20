@@ -35,7 +35,7 @@ function limit(categoryId: string, month: string, amountCents: number): Limit {
 function data(parts: Partial<AppData>): AppData {
   return {
     version: 1,
-    settings: { currency: 'EUR', name: 'Ana', welcomed: true, reduceMotion: false },
+    settings: { currency: 'EUR', name: 'Ana', welcomed: true, reduceMotion: false, theme: 'system' },
     categories: [category('a')],
     shortcuts: [],
     expenses: [],
@@ -79,7 +79,13 @@ describe('summarizeMonth', () => {
     ['2026-12', '2026-12-31', '2027-01-01'],
   ])('month %s counts its last day but not the next day 1', (month, last, next) => {
     const result = summarizeMonth(
-      data({ expenses: [expense('a', `${month}-01`, 100), expense('a', last, 200), expense('a', next, 400)] }),
+      data({
+        expenses: [
+          expense('a', `${month}-01`, 100),
+          expense('a', last, 200),
+          expense('a', next, 400),
+        ],
+      }),
       month,
     );
     expect(result.totalCents).toBe(300);
@@ -88,10 +94,17 @@ describe('summarizeMonth', () => {
 
   it('fills limit, percent and status', () => {
     const result = summarizeMonth(
-      data({ expenses: [expense('a', '2026-12-05', 9000)], limits: [limit('a', '2026-10', 10000)] }),
+      data({
+        expenses: [expense('a', '2026-12-05', 9000)],
+        limits: [limit('a', '2026-10', 10000)],
+      }),
       '2026-12',
     );
-    expect(result.categories[0]).toMatchObject({ limitCents: 10000, percent: 90, status: 'warning' });
+    expect(result.categories[0]).toMatchObject({
+      limitCents: 10000,
+      percent: 90,
+      status: 'warning',
+    });
   });
 
   it('uses the month limit over the inherited one', () => {
@@ -115,7 +128,10 @@ describe('summarizeMonth', () => {
 
   it('gives what is left of each limit, negative when exceeded', () => {
     const under = summarizeMonth(
-      data({ expenses: [expense('a', '2026-12-05', 4530)], limits: [limit('a', '2026-12', 20000)] }),
+      data({
+        expenses: [expense('a', '2026-12-05', 4530)],
+        limits: [limit('a', '2026-12', 20000)],
+      }),
       '2026-12',
     );
     expect(under.categories[0].remainingCents).toBe(15470);
@@ -136,7 +152,11 @@ describe('summarizeMonth', () => {
           expense('c', '2026-12-05', 1240),
           expense('d', '2026-12-05', 999),
         ],
-        limits: [limit('a', '2026-12', 20000), limit('b', '2026-11', 5000), limit('d', '2026-12', 100)],
+        limits: [
+          limit('a', '2026-12', 20000),
+          limit('b', '2026-11', 5000),
+          limit('d', '2026-12', 100),
+        ],
       }),
       '2026-12',
     );
@@ -163,7 +183,9 @@ describe('summarizeCategory', () => {
       expenses: [expense('a', '2026-12-05', 9000), expense('b', '2026-12-06', 100)],
       limits: [limit('a', '2026-10', 10000)],
     });
-    expect(summarizeCategory(d, 'a', '2026-12')).toEqual(summarizeMonth(d, '2026-12').categories[0]);
+    expect(summarizeCategory(d, 'a', '2026-12')).toEqual(
+      summarizeMonth(d, '2026-12').categories[0],
+    );
   });
 
   it('summarizes an archived category', () => {
@@ -245,7 +267,11 @@ describe('buildBudget', () => {
   });
 
   it('counts a limit of 0', () => {
-    expect(buildBudget([limited(0, 0)])).toEqual({ limitCents: 0, spentCents: 0, remainingCents: 0 });
+    expect(buildBudget([limited(0, 0)])).toEqual({
+      limitCents: 0,
+      spentCents: 0,
+      remainingCents: 0,
+    });
   });
 });
 

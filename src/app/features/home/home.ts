@@ -20,11 +20,46 @@ import {
 import { shortcutCards } from './shortcut-cards';
 import { ShortcutAdd } from './shortcut-add/shortcut-add';
 import { availableForShortcut } from './shortcut-options';
+import { CategoryColorPipe } from '../../shared/category-color/category-color.pipe';
 
 const LAUNCH_ROLL = Math.random();
 
+// The card fades out first and then its row closes up (what is below slides up).
+function playRemoval(row: HTMLElement): Animation | null {
+  if (typeof row.animate !== 'function') {
+    return null;
+  }
+  const style = getComputedStyle(row);
+  const gap = parseFloat(getComputedStyle(row.parentElement ?? row).rowGap) || 0;
+  const duration =
+    parseFloat(style.getPropertyValue('--dn-sys-duration-dialog')) *
+    (style.getPropertyValue('--dn-sys-duration-dialog').trim().endsWith('ms') ? 0.8 : 800);
+  if (!duration) {
+    return null;
+  }
+  row.style.overflow = 'hidden';
+  return row.animate(
+    [
+      { opacity: 1, blockSize: `${row.offsetHeight}px`, marginBlockStart: '0px' },
+      { opacity: 0, offset: 0.45 },
+      { opacity: 0, blockSize: '0px', marginBlockStart: `${-gap}px` },
+    ],
+    { duration, easing: 'ease-out', fill: 'forwards' },
+  );
+}
+
 @Component({
-  imports: [Button, CdkDrag, CdkDragHandle, CdkDropList, Icon, CategoryCard, RouterLink, ShortcutAdd],
+  imports: [
+    Button,
+    CdkDrag,
+    CdkDragHandle,
+    CdkDropList,
+    Icon,
+    CategoryCard,
+    RouterLink,
+    ShortcutAdd,
+    CategoryColorPipe,
+  ],
   styleUrl: './home.scss',
   templateUrl: './home.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,7 +72,10 @@ export class Home {
   protected readonly editing = signal(this.route.snapshot.queryParamMap.get('edit') === '1');
   protected readonly saving = signal(false);
   protected readonly saveFailed = signal(false);
-  protected readonly addDialogOpen = signal(false);
+  protected readonly restored = this.route.snapshot.queryParamMap.get('add') === '1';
+  protected readonly addDialogOpen = signal(this.restored);
+  // The shortcut that has just been added: its card plays an entrance animation.
+  protected readonly justAdded = signal<readonly string[]>([]);
   protected readonly addQuery = signal('');
   protected readonly addSaving = signal(false);
   protected readonly addFailed = signal(false);
@@ -59,6 +97,7 @@ export class Home {
       : shortcutCards(summary.categories, data.shortcuts);
   });
   protected readonly canAdd = computed(() => this.cards().length < MAX_SHORTCUTS);
+  protected readonly freeSlots = computed(() => MAX_SHORTCUTS - this.cards().length);
   protected readonly addOptions = computed(() => {
     const data = this.store.data();
     return data === null
@@ -112,7 +151,7 @@ export class Home {
   });
 
   constructor() {
-    if (this.editing()) {
+    if (this.editing() || this.addDialogOpen()) {
       void this.router.navigate(['/'], { replaceUrl: true });
     }
   }
@@ -122,8 +161,16 @@ export class Home {
     this.editing.update((editing) => !editing);
   }
 
-  protected async remove(category: CategorySummary): Promise<void> {
+  protected async remove(category: CategorySummary, row: HTMLElement): Promise<void> {
+    if (this.saving()) {
+      return;
+    }
+    const leaving = playRemoval(row);
+    await leaving?.finished.catch(() => undefined);
     await this.change(() => this.store.removeShortcut(category.id));
+    // If it could not be saved the card stays: bring it back.
+    leaving?.cancel();
+    row.style.removeProperty('overflow');
   }
 
   protected async drop(event: CdkDragDrop<unknown>): Promise<void> {
@@ -131,6 +178,10 @@ export class Home {
       return;
     }
     await this.change(() => this.store.moveShortcut(event.previousIndex, event.currentIndex));
+  }
+
+  protected clearJustAdded(id: string): void {
+    this.justAdded.update((current) => current.filter((item) => item !== id));
   }
 
   protected openAdd(): void {
@@ -147,13 +198,25 @@ export class Home {
   }
 
   protected async addShortcut(id: string): Promise<void> {
-    if (this.addSaving()) {
+    await this.addShortcuts([id]);
+  }
+
+  protected async addShortcuts(ids: string[]): Promise<void> {
+    if (this.addSaving() || ids.length === 0) {
       return;
     }
     this.addSaving.set(true);
     this.addFailed.set(false);
     try {
-      if (await this.store.addShortcut(id)) {
+      const added: string[] = [];
+      for (const id of ids) {
+        if (!(await this.store.addShortcut(id))) {
+          break;
+        }
+        added.push(id);
+      }
+      this.justAdded.update((current) => [...current, ...added]);
+      if (added.length === ids.length) {
         this.addDialogOpen.set(false);
         this.addQuery.set('');
       } else {

@@ -2,20 +2,43 @@
   display: block;
 }
 
+@keyframes home-edit-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--dn-sys-space-3)));
+  }
+}
+
+// A shortcut that has just been pinned: first its row opens up (what is below slides down), then the
+// card fades in. It is the removal animation (see `playRemoval` in home.ts) played backwards.
+@keyframes home-added-in {
+  0% {
+    block-size: 0;
+    margin-block-start: calc(-1 * var(--home-space-2));
+    opacity: 0;
+  }
+
+  55% {
+    block-size: auto;
+    margin-block-start: 0;
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
 .home {
   --home-text-color: var(--dn-sys-color-text);
   --home-text-secondary: var(--dn-sys-color-text-secondary);
   --home-padding-inline: var(--dn-sys-space-4);
   --home-danger-color: var(--dn-sys-color-danger);
-  --home-hero-start: var(--dn-sys-color-surface-raised);
-  --home-hero-end: var(--dn-sys-color-surface);
-  --home-hero-glow: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-hero-glow), transparent);
+  --home-hero-background: var(--dn-sys-color-surface-raised);
   --home-hero-border-width: var(--dn-sys-border-width-thin);
   --home-hero-border: var(--dn-sys-color-border);
   --home-hero-radius: var(--dn-sys-radius-card);
   --home-hero-shadow: var(--dn-sys-shadow-raised);
-  --home-hero-angle: var(--dn-sys-angle-surface);
-  --home-hero-glow-stop: var(--dn-sys-stop-glow);
   --home-bar-size: var(--dn-sys-size-bar);
   --home-bar-track: var(--dn-sys-color-border);
   --home-segment-color: var(--dn-sys-color-category-1);
@@ -39,23 +62,21 @@
   --home-section-gap: var(--dn-sys-space-2);
   --home-section-margin-block-end: var(--dn-sys-space-3);
   --home-section-title-font-size: var(--dn-sys-font-size-lg);
-  --home-row-surface: var(--dn-sys-color-surface);
-  --home-row-border-width: var(--dn-sys-border-width-thin);
-  --home-row-border-color: var(--dn-sys-color-border);
-  --home-row-radius: var(--dn-sys-radius-card);
-  --home-row-block-size: var(--dn-sys-size-touch);
   --home-row-icon-size: var(--dn-sys-size-icon-badge);
-  --home-row-icon-background: var(--dn-sys-color-surface-raised);
-  --home-row-color: var(--dn-sys-color-category-1);
   --home-handle-size: var(--dn-sys-size-touch);
+  --home-edit-duration: var(--dn-sys-duration-switch);
+  --home-edit-easing: var(--dn-sys-easing-standard);
 
   display: block;
 
   &__greeting {
-    margin: 0 var(--home-padding-inline) var(--home-space-4);
+    margin: 0 var(--home-padding-inline) var(--home-space-3);
     font-family: var(--home-font-family-display);
     font-size: var(--home-font-size-xl);
     font-weight: var(--home-font-weight-semibold);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__hero {
@@ -63,13 +84,11 @@
     flex-direction: column;
     gap: var(--home-space-2);
     margin-inline: var(--home-padding-inline);
-    margin-block-end: var(--home-space-4);
+    margin-block-end: var(--home-space-2);
     padding: var(--home-space-5) var(--home-space-4);
     border: var(--home-hero-border-width) solid var(--home-hero-border);
     border-radius: var(--home-hero-radius);
-    background:
-      radial-gradient(circle at 100% 0%, var(--home-hero-glow), transparent var(--home-hero-glow-stop)),
-      linear-gradient(var(--home-hero-angle), var(--home-hero-start), var(--home-hero-end));
+    background: var(--home-hero-background);
     box-shadow: var(--home-hero-shadow);
   }
 
@@ -189,7 +208,33 @@
   }
 
   &__list {
-    padding-inline: var(--home-padding-inline);
+    display: flex;
+    flex-direction: column;
+    gap: var(--home-space-2);
+    margin: 0;
+    padding: 0 var(--home-padding-inline);
+    list-style: none;
+  }
+
+  // Starts while the add dialog is leaving.
+  &__item--added {
+    overflow: hidden;
+    interpolate-size: allow-keywords;
+    animation: home-added-in calc(var(--dn-sys-duration-dialog) * 0.8) ease-out 150ms backwards;
+  }
+
+  &__item {
+    --home-privateState-control-opacity: 0;
+    --home-privateState-handle-shift: calc(-1 * var(--home-space-3));
+    --home-privateState-remove-shift: var(--home-space-3);
+
+    position: relative;
+
+    &--editing {
+      --home-privateState-control-opacity: 1;
+      --home-privateState-handle-shift: 0rem;
+      --home-privateState-remove-shift: 0rem;
+    }
   }
 
   &__shortcut {
@@ -208,33 +253,28 @@
     }
   }
 
-  &__rows {
-    display: flex;
-    flex-direction: column;
-    margin: 0 var(--home-padding-inline);
-    padding: 0;
-    border: var(--home-row-border-width) solid var(--home-row-border-color);
-    border-radius: var(--home-row-radius);
-    background: var(--home-row-surface);
-    list-style: none;
-    overflow: hidden;
+  &__actions {
+    animation: home-edit-in var(--dn-sys-duration-edit) var(--dn-sys-easing-standard) backwards;
   }
 
-  &__row {
-    display: flex;
-    align-items: center;
-    gap: var(--home-space-3);
-    min-block-size: var(--home-row-block-size);
-    padding: var(--home-space-3) var(--home-space-4);
+  // Coming back from the create form: the screen is already in editing, nothing plays.
+  &--restored &__actions {
+    animation: none;
+  }
 
-    & + & {
-      border-block-start: var(--home-row-border-width) solid var(--home-row-border-color);
-    }
+  &__handle,
+  &__remove {
+    position: absolute;
+    inset-block-start: 50%;
+    opacity: var(--home-privateState-control-opacity);
+    transition:
+      opacity var(--home-edit-duration) var(--home-edit-easing),
+      transform var(--home-edit-duration) var(--home-edit-easing);
   }
 
   &__handle {
+    inset-inline-start: var(--home-space-1);
     display: inline-flex;
-    flex: none;
     align-items: center;
     justify-content: center;
     inline-size: var(--home-handle-size);
@@ -245,6 +285,8 @@
     background: transparent;
     color: var(--home-text-secondary);
     cursor: grab;
+    touch-action: none;
+    transform: translate(var(--home-privateState-handle-shift), -50%);
 
     &:focus-visible {
       outline: var(--home-shortcut-focus-width) solid var(--home-shortcut-focus-color);
@@ -252,23 +294,14 @@
     }
   }
 
-  &__row-icon {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    inline-size: var(--home-row-icon-size);
-    block-size: var(--home-row-icon-size);
-    border-radius: var(--home-row-radius);
-    background: var(--home-row-icon-background);
-    color: var(--home-row-color);
-  }
+  &__remove {
+    inset-inline-end: var(--home-space-1);
+    transform: translate(var(--home-privateState-remove-shift), -50%);
 
-  &__row-name {
-    flex: 1;
-    min-inline-size: 0;
-    font-weight: var(--home-font-weight-semibold);
-    overflow-wrap: anywhere;
+    // The drag preview is rendered outside `.home`, so the button would lose its position.
+    .cdk-drag-preview > & {
+      display: none;
+    }
   }
 
   &__actions {
