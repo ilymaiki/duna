@@ -16,7 +16,8 @@
     env(safe-area-inset-top) + var(--app-header-size) + var(--app-padding-block)
   );
   --app-privateState-padding-end: calc(
-    env(safe-area-inset-bottom) + var(--app-tab-bar-float) + var(--app-tab-bar-size) + var(--app-padding-end-block)
+    env(safe-area-inset-bottom) + var(--app-tab-bar-float) + var(--app-tab-bar-size) +
+      var(--app-padding-end-block)
   );
   --app-privateState-padding-inline-start: env(safe-area-inset-left);
   --app-privateState-padding-inline-end: env(safe-area-inset-right);
@@ -37,6 +38,7 @@
     box-sizing: border-box;
     min-block-size: var(--app-min-block-size);
     padding-block: var(--app-privateState-padding-start) var(--app-privateState-padding-end);
-    padding-inline: var(--app-privateState-padding-inline-start) var(--app-privateState-padding-inline-end);
+    padding-inline: var(--app-privateState-padding-inline-start)
+      var(--app-privateState-padding-inline-end);
   }
 }

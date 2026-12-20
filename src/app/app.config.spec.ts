@@ -54,6 +54,16 @@ describe('appConfig view transitions', () => {
     expect(skipTransition).toHaveBeenCalledTimes(1);
   });
 
+  it('skips the fade when entering the add expense modal', () => {
+    const { skipTransition } = runTransition(false, '', 'expenses/new');
+    expect(skipTransition).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips the fade when leaving the add expense modal', () => {
+    const { skipTransition } = runTransition(false, 'expenses/new', '');
+    expect(skipTransition).toHaveBeenCalledTimes(1);
+  });
+
   it('skips the fade when entering a modal route', () => {
     const { skipTransition } = runTransition(false, '', 'categories/:id');
     expect(skipTransition).toHaveBeenCalledTimes(1);

@@ -26,3 +26,12 @@ html:has(.home:not(.home--editing)) {
     overscroll-behavior: none;
   }
 }
+
+// A modal dialog keeps the page behind it still: when the keyboard shrinks the screen, Android would scroll it.
+html:has(dialog:modal) {
+  &,
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}

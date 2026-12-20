@@ -3,8 +3,7 @@ import { leaveDialogs } from './shared/dialog/leave-dialogs';
 import { ModalLayout } from './shared/modal-layout/modal-layout';
 import { onlyBeforeWelcome, requireWelcome } from './features/welcome/welcome-guards';
 
-const notFound = () =>
-  import('./features/not-found/not-found').then((m) => m.NotFound);
+const notFound = () => import('./features/not-found/not-found').then((m) => m.NotFound);
 
 const categoryForm = () =>
   import('./features/categories/category-form/category-form').then((m) => m.CategoryForm);
@@ -52,6 +51,13 @@ export const routes: Routes = [
             loadComponent: categoryForm,
           },
           {
+            path: 'expenses/new',
+            title: 'Añadir gasto',
+            canDeactivate: [leaveDialogs],
+            loadComponent: () =>
+              import('./features/expenses/expense-form/expense-form').then((m) => m.ExpenseForm),
+          },
+          {
             path: 'categories/:id',
             title: 'Categoría',
             canDeactivate: [leaveDialogs],
@@ -74,7 +80,6 @@ export const routes: Routes = [
         title: 'Ajustes',
         loadComponent: () => import('./features/settings/settings').then((m) => m.Settings),
       },
-      { path: 'expenses/new', title: 'Añadir gasto', loadComponent: notFound },
       { path: '**', title: 'Página no encontrada', loadComponent: notFound },
     ],
   },

@@ -114,7 +114,8 @@ $font-size: (
 
 $size: (
   touch: 48px,
-  select: 2.5rem,
+  select: 2rem,
+  control-inline: 7.5rem,
   icon: 24px,
   tab-bar: 64px,
   app-header: 56px,
@@ -170,6 +171,7 @@ $easing: (
 
 $tint: (
   icon-badge: 20%,
+  danger-soft: 45%,
   fab-border: 35%,
   glass: 16%,
   glass-faint: 4%,

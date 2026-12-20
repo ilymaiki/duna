@@ -23,7 +23,12 @@ registerLocaleData(localeEs);
 
 export const WELCOME_TRANSITION_CLASS = 'welcome-transition';
 
-const MODAL_ROUTE_PATHS = new Set(['categories/new', 'categories/:id', 'categories/:id/edit']);
+const MODAL_ROUTE_PATHS = new Set([
+  'categories/new',
+  'categories/:id',
+  'categories/:id/edit',
+  'expenses/new',
+]);
 
 function leafPath(snapshot: ActivatedRouteSnapshot): string | undefined {
   let current = snapshot;

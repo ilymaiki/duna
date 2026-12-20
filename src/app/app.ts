@@ -71,7 +71,10 @@ export class App {
       if (action === 'back') {
         this.goBack.go();
       } else if (action === 'home-edit') {
-        void this.router.navigate(['/'], { queryParams: { edit: '1', add: '1' }, replaceUrl: true });
+        void this.router.navigate(['/'], {
+          queryParams: { edit: '1', add: '1' },
+          replaceUrl: true,
+        });
       } else if (action === 'home') {
         void this.router.navigateByUrl('/');
       } else {
