@@ -55,4 +55,27 @@ describe('OpenDialogs', () => {
     service.unregister(fakeDialog(log, 'x'));
     expect(service.hasOpen()).toBe(false);
   });
+
+  it('hands the held ghost over once', () => {
+    const ghost = document.createElement('dialog');
+    service.holdGhost(ghost);
+    expect(service.takeGhost()).toBe(ghost);
+    expect(service.takeGhost()).toBeNull();
+  });
+
+  it('drops a ghost that has waited too long', () => {
+    vi.useFakeTimers();
+    service.holdGhost(document.createElement('dialog'));
+    vi.advanceTimersByTime(5000);
+    expect(service.takeGhost()).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('replaces an unused ghost with the newer one', () => {
+    const first = document.createElement('dialog');
+    const second = document.createElement('dialog');
+    service.holdGhost(first);
+    service.holdGhost(second);
+    expect(service.takeGhost()).toBe(second);
+  });
 });

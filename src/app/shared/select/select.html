@@ -1,0 +1,36 @@
+<button
+  class="select__trigger"
+  type="button"
+  aria-haspopup="listbox"
+  [id]="triggerId"
+  [attr.aria-expanded]="open()"
+  [attr.aria-labelledby]="labelledby() + ' ' + triggerId"
+  (click)="toggle()"
+  (keydown)="onTriggerKeydown($event)"
+>
+  <span class="select__value">{{ current().short ?? current().label }}</span>
+  <span class="select__chevron"><dn-icon name="chevron" /></span>
+</button>
+@if (open()) {
+  <ul
+    class="select__menu"
+    role="listbox"
+    [attr.aria-labelledby]="labelledby()"
+    (keydown)="onMenuKeydown($event)"
+  >
+    @for (option of options(); track option.value) {
+      <li
+        class="select__option"
+        role="option"
+        tabindex="-1"
+        [attr.aria-selected]="option.value === value()"
+        (click)="choose(option)"
+      >
+        <span class="select__label">{{ option.label }}</span>
+        @if (option.value === value()) {
+          <span class="select__check"><dn-icon name="check" /></span>
+        }
+      </li>
+    }
+  </ul>
+}

@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, input 
   host: { '[class]': 'classes()' },
 })
 export class Button {
-  readonly variant = input<'primary' | 'danger' | 'text' | 'icon'>('primary');
+  readonly variant = input<'primary' | 'danger' | 'outline' | 'text' | 'icon'>('primary');
 
   protected readonly classes = computed(() => `button button--${this.variant()}`);
 }

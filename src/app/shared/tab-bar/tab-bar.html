@@ -2,9 +2,8 @@
   <a
     class="tab-bar__tab"
     routerLink="/"
-    routerLinkActive="tab-bar__tab--active"
-    ariaCurrentWhenActive="page"
-    [routerLinkActiveOptions]="{ exact: true }"
+    [class.tab-bar__tab--active]="active() === '/'"
+    [attr.aria-current]="active() === '/' ? 'page' : null"
   >
     <dn-icon name="home" />
     <span class="tab-bar__label">Inicio</span>
@@ -12,8 +11,8 @@
   <a
     class="tab-bar__tab"
     routerLink="/categories"
-    routerLinkActive="tab-bar__tab--active"
-    ariaCurrentWhenActive="page"
+    [class.tab-bar__tab--active]="active() === '/categories'"
+    [attr.aria-current]="active() === '/categories' ? 'page' : null"
   >
     <dn-icon name="categories" />
     <span class="tab-bar__label">Categorías</span>
@@ -28,8 +27,8 @@
   <a
     class="tab-bar__tab"
     routerLink="/history"
-    routerLinkActive="tab-bar__tab--active"
-    ariaCurrentWhenActive="page"
+    [class.tab-bar__tab--active]="active() === '/history'"
+    [attr.aria-current]="active() === '/history' ? 'page' : null"
   >
     <dn-icon name="calendar" />
     <span class="tab-bar__label">Historial</span>
@@ -37,8 +36,8 @@
   <a
     class="tab-bar__tab"
     routerLink="/settings"
-    routerLinkActive="tab-bar__tab--active"
-    ariaCurrentWhenActive="page"
+    [class.tab-bar__tab--active]="active() === '/settings'"
+    [attr.aria-current]="active() === '/settings' ? 'page' : null"
   >
     <dn-icon name="settings" />
     <span class="tab-bar__label">Ajustes</span>

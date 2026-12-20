@@ -10,6 +10,8 @@ export const ICONS = {
   education: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/>',
   travel: '<path d="M3 8h18v12H3z"/><path d="M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M3 13h18"/>',
   other: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',
+  gift: '<path d="M4 9h16v4H4z"/><path d="M5 13v7h14v-7M12 9v11"/><path d="M12 9C9 9 8 4 10.5 4 12 4 12 7 12 9zM12 9c3 0 4-5 1.5-5C12 4 12 7 12 9z"/>',
+  pets: '<circle cx="7" cy="10" r="1.6"/><circle cx="11" cy="6.5" r="1.6"/><circle cx="15.5" cy="7" r="1.6"/><circle cx="18" cy="11" r="1.6"/><path d="M8 17c0-3 3-5 5-5s5 2 4 5c-.6 2-2.4 2.5-4.2 2.5S8 19 8 17z"/>',
   add: '<path d="M12 5v14M5 12h14"/>',
   categories:
     '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
@@ -18,6 +20,8 @@ export const ICONS = {
   settings:
     '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
+  pin: '<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/>',
+  chevron: '<path d="M9 5l7 7-7 7"/>',
   warning: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   delete: '<path d="M6 7h12l-1 13H7z"/><path d="M4 7h16M10 7V4h4v3"/>',
@@ -42,6 +46,8 @@ export const CATEGORY_ICONS = [
   'clothes',
   'education',
   'travel',
+  'gift',
+  'pets',
   'other',
 ] as const satisfies readonly IconName[];
 

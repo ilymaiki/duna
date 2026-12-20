@@ -12,19 +12,21 @@ describe('Icon', () => {
     expect(svg!.querySelectorAll('path').length).toBe(2);
   });
 
-  it('has the twenty-five expected icons', () => {
+  it('has the twenty-nine expected icons', () => {
     expect(Object.keys(ICONS).sort()).toEqual([
       'add',
       'back',
       'calendar',
       'categories',
       'check',
+      'chevron',
       'close',
       'clothes',
       'delete',
       'edit',
       'education',
       'food',
+      'gift',
       'github',
       'grip',
       'health',
@@ -32,6 +34,8 @@ describe('Icon', () => {
       'leisure',
       'logo',
       'other',
+      'pets',
+      'pin',
       'search',
       'settings',
       'shopping',
@@ -42,7 +46,7 @@ describe('Icon', () => {
     ]);
   });
 
-  it('lists the ten category icons, all drawn', () => {
+  it('lists the twelve category icons, all drawn', () => {
     expect(CATEGORY_ICONS).toEqual([
       'home',
       'food',
@@ -53,6 +57,8 @@ describe('Icon', () => {
       'clothes',
       'education',
       'travel',
+      'gift',
+      'pets',
       'other',
     ]);
     for (const name of CATEGORY_ICONS) {

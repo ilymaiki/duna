@@ -1,6 +1,7 @@
 <dialog
   #dialog
   class="dialog"
+  [class.dialog--tall]="tall()"
   [attr.aria-labelledby]="titleId"
   (cancel)="onCancel($event)"
   (click)="onClick($event)"

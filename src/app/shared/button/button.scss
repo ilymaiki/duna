@@ -13,6 +13,10 @@
   --button-opacity-disabled: var(--dn-sys-opacity-disabled);
   --button-text-color: var(--dn-sys-color-text-secondary);
   --button-icon-color: var(--dn-sys-color-text);
+  --button-outline-color: var(--dn-sys-color-text);
+  --button-outline-border-color: var(--dn-sys-color-border);
+  --button-outline-border-width: var(--dn-sys-border-width-thin);
+  --button-outline-background-pressed: var(--dn-sys-color-surface-raised);
   --button-icon-inline-size: var(--dn-sys-size-touch);
   --button-font-size: var(--dn-sys-font-size-md);
   --button-danger-background: var(--dn-sys-color-danger);
@@ -24,6 +28,7 @@
   --button-privateState-focus-color: var(--button-focus-color);
   --button-privateState-background-pressed: var(--button-background-pressed);
   --button-privateState-color: var(--button-color);
+  --button-privateState-border-color: transparent;
   --button-privateState-padding-inline: var(--button-padding-inline);
   --button-privateState-inline-size: var(--button-inline-size);
 
@@ -37,6 +42,7 @@
   border: 0;
   border-radius: var(--button-radius);
   background: var(--button-privateState-background);
+  box-shadow: inset 0 0 0 var(--button-outline-border-width) var(--button-privateState-border-color);
   color: var(--button-privateState-color);
   font-family: inherit;
   font-size: var(--button-font-size);
@@ -49,6 +55,13 @@
     --button-privateState-background-pressed: var(--button-danger-background-pressed);
     --button-privateState-color: var(--button-danger-color);
     --button-privateState-focus-color: var(--button-danger-focus-color);
+  }
+
+  &--outline {
+    --button-privateState-background: transparent;
+    --button-privateState-background-pressed: var(--button-outline-background-pressed);
+    --button-privateState-color: var(--button-outline-color);
+    --button-privateState-border-color: var(--button-outline-border-color);
   }
 
   &--text {
