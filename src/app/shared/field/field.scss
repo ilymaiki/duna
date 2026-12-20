@@ -9,6 +9,8 @@
   --field-color: var(--dn-sys-color-text);
   --field-placeholder-color: var(--dn-sys-color-text-muted);
   --field-font-size: var(--dn-sys-font-size-md);
+  --field-multiline-block-size: var(--dn-sys-size-field-multiline);
+  --field-multiline-padding-block: var(--dn-sys-space-3);
 
   --field-privateState-border-color: var(--field-border-color);
 
@@ -27,6 +29,13 @@
 
   &::placeholder {
     color: var(--field-placeholder-color);
+  }
+
+  &:is(textarea) {
+    block-size: auto;
+    min-block-size: var(--field-multiline-block-size);
+    padding-block: var(--field-multiline-padding-block);
+    resize: vertical;
   }
 
   &:focus-visible {
