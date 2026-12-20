@@ -2,11 +2,11 @@ import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DataStore } from '../../data/data-store';
-import { createDefaultData } from '../../data/default-data';
-import type { AppData, Theme } from '../../data/models';
+import { createDefaultData } from '../../data/storage/default-data';
+import type { AppData, Currency, Theme } from '../../data/models';
 import { Icon } from '../../shared/icon/icon';
 import { ReduceMotion } from '../../shared/reduce-motion/reduce-motion';
-import { Settings } from './settings';
+import { isEraseConfirmed, Settings } from './settings';
 
 interface RenderOptions {
   reduceMotion?: boolean;
@@ -14,6 +14,8 @@ interface RenderOptions {
   setReduceMotion?: (value: boolean) => Promise<boolean>;
   theme?: Theme;
   setTheme?: (value: Theme) => Promise<boolean>;
+  currency?: Currency;
+  setCurrency?: (value: Currency) => Promise<boolean>;
 }
 
 function render(setName: (name: string) => Promise<boolean>, options: RenderOptions = {}) {
@@ -21,6 +23,7 @@ function render(setName: (name: string) => Promise<boolean>, options: RenderOpti
   initial.settings.name = 'Ana';
   initial.settings.reduceMotion = options.reduceMotion ?? false;
   initial.settings.theme = options.theme ?? 'system';
+  initial.settings.currency = options.currency ?? 'EUR';
   const data = signal<AppData | null>(initial);
   const setReduceMotion = options.setReduceMotion ?? (async () => true);
   const store = {
@@ -36,6 +39,13 @@ function render(setName: (name: string) => Promise<boolean>, options: RenderOpti
       data.update((d) => (d === null ? d : { ...d, settings: { ...d.settings, theme: value } }));
       return ok;
     }),
+    setCurrency: vi.fn(async (value: Currency) => {
+      const ok = await (options.setCurrency ?? (async () => true))(value);
+      data.update((d) => (d === null ? d : { ...d, settings: { ...d.settings, currency: value } }));
+      return ok;
+    }),
+    deleteAllExpenses: vi.fn(async () => true),
+    resetAll: vi.fn(async () => true),
     setReduceMotion: vi.fn(async (value: boolean) => {
       const ok = await setReduceMotion(value);
       data.update((d) =>
@@ -82,11 +92,11 @@ describe('Settings', () => {
   it('has the profile, preferences and backup sections', () => {
     const { el } = render(vi.fn());
     const headings = Array.from(el.querySelectorAll('h2')).map((h) => h.textContent?.trim());
-    expect(headings).toEqual(['Perfil', 'Preferencias', 'Copia de seguridad']);
+    expect(headings).toEqual(['Perfil', 'Preferencias', 'Avanzado', 'Acerca de']);
     expect(el.textContent).toContain('Euro (€)');
     expect(el.textContent).toContain('Idioma');
     expect(el.textContent).toContain('Español');
-    expect(el.querySelectorAll('.settings__badge').length).toBe(4);
+    expect(el.querySelectorAll('.settings__badge').length).toBe(3);
   });
 
   it('shows the saved name and only enables Guardar for a new valid one, empty included', () => {
@@ -142,9 +152,128 @@ describe('Settings', () => {
     expect(el.querySelector('[role="status"]')?.textContent).toContain('No se ha podido guardar');
   });
 
+  describe('Borrar datos', () => {
+    const proto = HTMLDialogElement.prototype;
+    const original = { showModal: proto.showModal, close: proto.close };
+
+    beforeEach(() => {
+      proto.showModal = function (this: HTMLDialogElement) {
+        this.setAttribute('open', '');
+      };
+      proto.close = function (this: HTMLDialogElement) {
+        this.removeAttribute('open');
+      };
+    });
+
+    afterEach(() => {
+      proto.showModal = original.showModal;
+      proto.close = original.close;
+    });
+
+    function eraseButton(el: HTMLElement, row: string): HTMLButtonElement {
+      const name = Array.from(el.querySelectorAll('.settings__row .settings__name')).find(
+        (n) => n.textContent?.trim() === row,
+      )!;
+      return name.parentElement!.querySelector('button')!;
+    }
+    async function open(r: ReturnType<typeof render>, option: string) {
+      eraseButton(r.el, 'Borrar datos').click();
+      r.fixture.detectChanges();
+      const choice = Array.from(r.el.querySelectorAll<HTMLButtonElement>('.settings__option')).find(
+        (b) => b.querySelector('.settings__option-name')?.textContent?.trim() === option,
+      )!;
+      choice.click();
+      r.fixture.detectChanges();
+    }
+    function word(el: HTMLElement) {
+      return el.querySelector<HTMLInputElement>('#settings-erase-word')!;
+    }
+    function confirm(el: HTMLElement) {
+      return el.querySelector<HTMLButtonElement>('button[form="settings-erase-form"]')!;
+    }
+    async function write(r: ReturnType<typeof render>, text: string) {
+      word(r.el).value = text;
+      word(r.el).dispatchEvent(new Event('input'));
+      r.fixture.detectChanges();
+    }
+
+    it('accepts the word in any case and ignores spaces', () => {
+      expect(isEraseConfirmed('BORRAR')).toBe(true);
+      expect(isEraseConfirmed(' borrar ')).toBe(true);
+      expect(isEraseConfirmed('borra')).toBe(false);
+      expect(isEraseConfirmed('')).toBe(false);
+    });
+
+    it('has a single row that shows both options with their description, and can go back', () => {
+      const r = render(vi.fn());
+      const rows = Array.from(r.el.querySelectorAll('.settings__row .settings__name')).map((n) =>
+        n.textContent?.trim(),
+      );
+      expect(rows).toContain('Borrar datos');
+      expect(rows).not.toContain('Borrar gastos');
+      eraseButton(r.el, 'Borrar datos').click();
+      r.fixture.detectChanges();
+      const options = Array.from(r.el.querySelectorAll('.settings__option'));
+      expect(
+        options.map((o) => o.querySelector('.settings__option-name')?.textContent?.trim()),
+      ).toEqual(['Borrar gastos', 'Borrar todo']);
+      expect(options[0].textContent).toContain('Se quedan tus categorías');
+      expect(r.el.querySelector('#settings-erase-word')).toBeNull();
+      (options[1] as HTMLButtonElement).click();
+      r.fixture.detectChanges();
+      expect(r.el.querySelector('#settings-erase-word')).not.toBeNull();
+      const back = Array.from(r.el.querySelectorAll<HTMLButtonElement>('dn-dialog button')).find(
+        (b) => b.textContent?.trim() === 'Atrás',
+      )!;
+      back.click();
+      r.fixture.detectChanges();
+      expect(r.el.querySelectorAll('.settings__option').length).toBe(2);
+    });
+
+    it('does nothing until the dialog is confirmed with the word', async () => {
+      const r = render(vi.fn());
+      expect(r.el.querySelector('#settings-erase-word')).toBeNull();
+      await open(r, 'Borrar gastos');
+      expect(confirm(r.el).disabled).toBe(true);
+      await write(r, 'BORRA');
+      expect(confirm(r.el).disabled).toBe(true);
+      expect(r.store.deleteAllExpenses).not.toHaveBeenCalled();
+    });
+
+    it('deletes only the expenses with the softer option', async () => {
+      const r = render(vi.fn());
+      await open(r, 'Borrar gastos');
+      await write(r, 'BORRAR');
+      expect(confirm(r.el).disabled).toBe(false);
+      r.el
+        .querySelector('#settings-erase-form')!
+        .dispatchEvent(new Event('submit', { cancelable: true }));
+      await r.fixture.whenStable();
+      r.fixture.detectChanges();
+      expect(r.store.deleteAllExpenses).toHaveBeenCalledTimes(1);
+      expect(r.store.resetAll).not.toHaveBeenCalled();
+      expect(r.el.querySelector('#settings-erase-word')).toBeNull();
+      expect(r.el.textContent).toContain('Gastos borrados');
+    });
+
+    it('resets everything with the harder option', async () => {
+      const r = render(vi.fn());
+      await open(r, 'Borrar todo');
+      await write(r, 'borrar');
+      r.el
+        .querySelector('#settings-erase-form')!
+        .dispatchEvent(new Event('submit', { cancelable: true }));
+      await r.fixture.whenStable();
+      expect(r.store.resetAll).toHaveBeenCalledTimes(1);
+      expect(r.store.deleteAllExpenses).not.toHaveBeenCalled();
+    });
+  });
+
   describe('Tono de la aplicación', () => {
     function trigger(el: HTMLElement): HTMLButtonElement {
-      return el.querySelector<HTMLButtonElement>('dn-select .select__trigger')!;
+      return el.querySelector<HTMLButtonElement>(
+        'dn-select[labelledby="settings-theme-label"] .select__trigger',
+      )!;
     }
     async function choose(r: ReturnType<typeof render>, label: string) {
       trigger(r.el).click();
@@ -173,12 +302,12 @@ describe('Settings', () => {
       trigger(r.el).click();
       r.fixture.detectChanges();
       const options = Array.from(r.el.querySelectorAll<HTMLElement>('[role="option"]'));
-      expect(options.map((o) => o.textContent?.trim())).toEqual([
-        'Claro',
-        'Oscuro',
-        'Sistema',
+      expect(options.map((o) => o.textContent?.trim())).toEqual(['Claro', 'Oscuro', 'Sistema']);
+      expect(options.map((o) => o.getAttribute('aria-selected'))).toEqual([
+        'true',
+        'false',
+        'false',
       ]);
-      expect(options.map((o) => o.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
     });
 
     it('shows the system tone by default', () => {
@@ -199,6 +328,66 @@ describe('Settings', () => {
         setTheme: vi.fn().mockRejectedValue(new Error('disk full')),
       });
       await choose(r, 'Oscuro');
+      expect(r.el.textContent).toContain('No se ha podido guardar');
+    });
+  });
+
+  describe('Moneda', () => {
+    function trigger(el: HTMLElement): HTMLButtonElement {
+      return el.querySelector<HTMLButtonElement>(
+        'dn-select[labelledby="settings-currency-label"] .select__trigger',
+      )!;
+    }
+    async function choose(r: ReturnType<typeof render>, label: string) {
+      trigger(r.el).click();
+      r.fixture.detectChanges();
+      const option = Array.from(r.el.querySelectorAll<HTMLElement>('[role="option"]')).find(
+        (o) => o.textContent?.trim() === label,
+      )!;
+      option.click();
+      await r.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve));
+      r.fixture.detectChanges();
+    }
+
+    it('is a labelled dropdown showing the saved currency, without the coming-soon badge', () => {
+      const r = render(vi.fn(), { currency: 'USD' });
+      expect(r.el.querySelector('#settings-currency-label')?.textContent?.trim()).toBe('Moneda');
+      expect(trigger(r.el).textContent?.trim()).toBe('Dólar ($)');
+      expect(trigger(r.el).getAttribute('aria-labelledby')).toContain('settings-currency-label');
+      expect(r.el.querySelectorAll('.settings__badge').length).toBe(3);
+    });
+
+    it('lists euro, dollar and pound with the saved one selected', () => {
+      const r = render(vi.fn());
+      trigger(r.el).click();
+      r.fixture.detectChanges();
+      const options = Array.from(r.el.querySelectorAll<HTMLElement>('[role="option"]'));
+      expect(options.map((o) => o.textContent?.trim())).toEqual([
+        'Euro (€)',
+        'Dólar ($)',
+        'Libra (£)',
+      ]);
+      expect(options.map((o) => o.getAttribute('aria-selected'))).toEqual([
+        'true',
+        'false',
+        'false',
+      ]);
+    });
+
+    it('saves the chosen currency', async () => {
+      const r = render(vi.fn());
+      await choose(r, 'Libra (£)');
+      expect(r.store.setCurrency).toHaveBeenCalledWith('GBP');
+      expect(trigger(r.el).textContent?.trim()).toBe('Libra (£)');
+      expect(r.el.textContent).not.toContain('No se ha podido guardar');
+    });
+
+    it('says it could not save when writing fails', async () => {
+      const r = render(vi.fn(), {
+        setCurrency: vi.fn().mockRejectedValue(new Error('disk full')),
+      });
+      await choose(r, 'Dólar ($)');
       expect(r.el.textContent).toContain('No se ha podido guardar');
     });
   });
@@ -266,9 +455,9 @@ describe('Settings', () => {
     });
   });
 
-  it('links to the repo, the GitHub and the X in the footer, in a new tab', () => {
+  it('links to the repo, the GitHub and the X in the author links, in a new tab', () => {
     const { el } = render(vi.fn());
-    const footer = el.querySelector('footer')!;
+    const footer = el.querySelector('.settings__credits')!;
     expect(footer.textContent?.trim()).toBe('');
     const links = Array.from(footer.querySelectorAll('a'));
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
@@ -283,9 +472,9 @@ describe('Settings', () => {
     }
   });
 
-  it('shows one icon per footer link: the logo, GitHub and X', () => {
+  it('shows one icon per author link: the logo, GitHub and X', () => {
     const { fixture } = render(vi.fn());
-    const footer = fixture.debugElement.query(By.css('footer'));
+    const footer = fixture.debugElement.query(By.css('.settings__credits'));
     const links = footer.queryAll(By.css('a'));
     expect(links.length).toBe(3);
     const icons = links.map((link) => {

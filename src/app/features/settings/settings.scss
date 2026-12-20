@@ -2,12 +2,35 @@
   display: block;
 }
 
+@keyframes settings-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// Same entrance as the edit controls of home: it fades in while sliding down a little.
+@keyframes settings-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--dn-sys-space-3)));
+  }
+}
+
+@keyframes settings-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 .settings {
+  --settings-action-inline-size: var(--dn-sys-size-control-inline);
   --settings-padding-inline: var(--dn-sys-space-4);
   --settings-text-secondary: var(--dn-sys-color-text-secondary);
   --settings-text-muted: var(--dn-sys-color-text-muted);
   --settings-danger-color: var(--dn-sys-color-danger);
+  --settings-text-color: var(--dn-sys-color-text);
   --settings-success-color: var(--dn-sys-color-success);
+  --settings-clear-hover-color: var(--dn-sys-color-text);
   --settings-card-background: var(--dn-sys-color-surface);
   --settings-card-border-width: var(--dn-sys-border-width-thin);
   --settings-card-border: var(--dn-sys-color-border);
@@ -15,7 +38,9 @@
   --settings-card-padding: var(--dn-sys-space-4);
   --settings-badge-background: var(--dn-sys-color-surface-raised);
   --settings-row-block-size: var(--dn-sys-size-touch);
-  --settings-row-padding-block: var(--dn-sys-space-2);
+  --settings-row-padding-block: var(--dn-sys-space-1);
+  --settings-fade-duration: var(--dn-sys-duration-switch);
+  --settings-fade-easing: var(--dn-sys-easing-gentle);
   --settings-credits-icon-size: var(--dn-sys-size-icon-badge);
   --settings-credits-link-size: var(--dn-sys-size-touch);
   --settings-credits-icon-background: var(--dn-sys-color-surface-raised);
@@ -31,13 +56,22 @@
   --settings-space-1: var(--dn-sys-space-1);
   --settings-space-2: var(--dn-sys-space-2);
   --settings-space-3: var(--dn-sys-space-3);
+  --settings-space-4: var(--dn-sys-space-4);
   --settings-space-5: var(--dn-sys-space-5);
 
   display: block;
   padding-inline: var(--settings-padding-inline);
 
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--settings-space-3);
+    margin-block-end: var(--settings-space-3);
+  }
+
   &__title {
-    margin: 0 0 var(--settings-space-5);
+    margin: 0;
     font-family: var(--settings-font-family-display);
     font-size: var(--settings-font-size-xl);
     font-weight: var(--settings-font-weight-semibold);
@@ -75,6 +109,34 @@
     }
   }
 
+  // A row that is a link: same look as the others, with a focus ring.
+  &__row--link {
+    color: inherit;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: var(--settings-focus-width) solid var(--settings-focus-color);
+      outline-offset: calc(-1 * var(--settings-focus-width));
+    }
+  }
+
+  &__label-row {
+    display: flex;
+    align-items: center;
+    gap: var(--settings-space-3);
+  }
+
+  &__name-row {
+    display: flex;
+    align-items: center;
+    gap: var(--settings-space-3);
+
+    input {
+      flex: 1;
+      min-inline-size: 0;
+    }
+  }
+
   &__label {
     font-weight: var(--settings-font-weight-medium);
   }
@@ -101,10 +163,152 @@
     font-size: var(--settings-font-size-sm);
   }
 
+  // «Guardar» and «Borrar nombre» share a width, so their edges line up one above the other.
+  &__save {
+    --button-inline-size: var(--settings-action-inline-size);
+  }
+
+  // Small secondary action next to the field label: text only, no button box.
+  &__clear {
+    --settings-privateState-clear-color: var(--settings-text-muted);
+
+    inline-size: var(--settings-action-inline-size);
+    margin: calc(-1 * var(--settings-space-2)) 0;
+    padding: var(--settings-space-2) 0;
+    text-align: center;
+    border: 0;
+    background: transparent;
+    color: var(--settings-privateState-clear-color);
+    font: inherit;
+    font-size: var(--settings-font-size-sm);
+    cursor: pointer;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      --settings-privateState-clear-color: var(--settings-clear-hover-color);
+    }
+
+    &:focus-visible {
+      outline: var(--settings-focus-width) solid var(--settings-focus-color);
+      border-radius: var(--settings-radius-full);
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  // Same look as the selects of the rows above (and the future export and import buttons); only the background is a light red.
+  &__danger {
+    --button-block-size: var(--dn-sys-size-select);
+    --button-inline-size: var(--dn-sys-size-control-inline);
+    --button-padding-inline: var(--dn-sys-space-3);
+    --button-radius: var(--dn-sys-radius-field);
+    --button-font-size: var(--dn-sys-font-size-sm);
+    --button-font-weight: var(--dn-sys-font-weight-medium);
+    --button-privateState-background: color-mix(
+      in srgb,
+      var(--settings-danger-color) var(--dn-sys-tint-danger-soft),
+      var(--dn-sys-color-surface)
+    );
+    --button-privateState-background-pressed: var(--button-privateState-background);
+    --button-privateState-color: var(--settings-text-color);
+    --button-privateState-border-color: var(--dn-sys-color-border);
+  }
+
+  // The two sentences share the two lines evenly: the second line never ends halfway.
+  &__description {
+    text-wrap: balance;
+  }
+
+  &__warning {
+    margin: 0;
+    color: var(--settings-danger-color);
+    font-size: var(--settings-font-size-sm);
+    font-weight: var(--settings-font-weight-medium);
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--settings-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__option {
+    display: flex;
+    flex-direction: column;
+    gap: var(--settings-space-1);
+    inline-size: 100%;
+    padding: var(--settings-card-padding);
+    border: var(--settings-card-border-width) solid var(--settings-card-border);
+    border-radius: var(--settings-card-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--settings-danger-color);
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  &__option-name {
+    color: var(--settings-danger-color);
+    font-weight: var(--settings-font-weight-semibold);
+  }
+
+  &__status--below {
+    display: flex;
+    flex: none;
+    gap: var(--settings-space-1);
+    margin-block-start: var(--settings-space-2);
+  }
+
+  // Each step of the erase dialog enters when it appears (the dialog itself already has its own).
+  &__step {
+    animation: settings-step-in var(--dn-sys-duration-edit) var(--dn-sys-easing-standard) backwards;
+  }
+
+  &__fade-in {
+    animation: settings-fade-in var(--settings-fade-duration) var(--settings-fade-easing) backwards;
+  }
+
+  &__fade-out {
+    animation: settings-fade-out var(--settings-fade-duration) var(--settings-fade-easing) forwards;
+  }
+
+  // The leaving status text stops taking space, so the new one takes its place without a jump.
+  &__status &__fade-out {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    translate: 0 -50%;
+    white-space: nowrap;
+  }
+
   &__status {
+    position: relative;
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
     margin: 0;
     color: var(--settings-success-color);
     font-size: var(--settings-font-size-sm);
+  }
+
+  &__saved {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--settings-space-1);
   }
 
   &__error {
@@ -113,7 +317,9 @@
     font-size: var(--settings-font-size-sm);
   }
 
+  // The last thing on the screen: you scroll down to it.
   &__credits {
+    margin-block-start: var(--settings-space-4);
     color: var(--settings-text-secondary);
     font-size: var(--settings-font-size-sm);
   }
