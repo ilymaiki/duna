@@ -1,0 +1,16 @@
+.cdk-drag-preview {
+  border-radius: var(--dn-sys-radius-card);
+  box-shadow: var(--dn-sys-shadow-raised);
+}
+
+.cdk-drag-placeholder {
+  opacity: var(--dn-sys-opacity-placeholder);
+}
+
+.cdk-drag-animating {
+  transition: transform var(--dn-sys-duration-drag) var(--dn-sys-easing-standard);
+}
+
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform var(--dn-sys-duration-drag) var(--dn-sys-easing-standard);
+}

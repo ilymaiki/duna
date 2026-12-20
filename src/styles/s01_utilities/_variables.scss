@@ -19,6 +19,8 @@ $colors: (
   success: #8fbf7a,
   warning: #f2c14e,
   danger: #ec6a5e,
+  danger-pressed: #e55a4d,
+  on-danger: #1a1206,
   info: #7fb2c9,
   category-1: #e8a05a,
   category-2: #d9786c,
@@ -87,12 +89,14 @@ $size: (
   switch-inline: 52px,
   switch-block: 32px,
   switch-thumb: 24px,
+  field-multiline: 6rem,
   illustration: 14rem,
   screen: 100dvh,
 );
 
 $opacity: (
   disabled: 0.38,
+  placeholder: 0.5,
 );
 
 $scale: (
@@ -102,6 +106,7 @@ $scale: (
 
 $duration: (
   fade: 200ms,
+  drag: 200ms,
   welcome: 600ms,
   switch: 250ms,
 );
@@ -124,6 +129,7 @@ $tint: (
   glass-edge: 60%,
   shine: 80%,
   shade: 55%,
+  backdrop: 70%,
   floor-shadow: 75%,
 );
 
