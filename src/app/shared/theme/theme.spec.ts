@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DataStore } from '../../data/data-store';
-import { createDefaultData } from '../../data/default-data';
+import { createDefaultData } from '../../data/storage/default-data';
 import type { AppData, Theme } from '../../data/models';
 import { ReduceMotion } from '../reduce-motion/reduce-motion';
 import { AppTheme, THEME_TRANSITION_CLASS } from './theme';
@@ -108,9 +108,9 @@ describe('AppTheme', () => {
     });
   });
 
-  it('follows the system while the data is loading', () => {
+  it('is dark while the data is loading', () => {
     const { appTheme } = setup(null, true);
-    expect(appTheme.setting()).toBe('system');
+    expect(appTheme.setting()).toBe('dark');
     expect(appTheme.resolved()).toBe('dark');
     expect(document.documentElement.dataset['theme']).toBe('dark');
   });

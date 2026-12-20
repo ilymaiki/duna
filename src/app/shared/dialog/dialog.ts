@@ -12,14 +12,34 @@ import {
 import { Router } from '@angular/router';
 import { Button } from '../button/button';
 import { Icon } from '../icon/icon';
-import { cloneAsGhost, fadeGhost, fadeGhostPanel, markMorph, morphInto, showGhost } from './dialog-ghost';
+import {
+  cloneAsGhost,
+  fadeGhost,
+  fadeGhostPanel,
+  markMorph,
+  morphInto,
+  showGhost,
+} from './dialog-ghost';
 import { isDialogUrl, OpenDialog, OpenDialogs } from './open-dialogs';
 
 const HANDOFF_CLASS = 'dialog--handoff';
 const HANDOFF_CLASS_MS = 500;
 const HANDOFF_FALLBACK_MS = 2000;
+const EXIT_WAIT_MAX_MS = 1000;
 
 let nextId = 0;
+
+// How long the keyboard takes to close and the screen to grow back before the dialog is centered again.
+const UNPIN_DELAY_MS = 400;
+
+const TEXT_INPUT_TYPES = ['text', 'search', 'number', 'email', 'tel', 'url', 'password'];
+
+function opensKeyboard(target: EventTarget | null): boolean {
+  if (target instanceof HTMLTextAreaElement) {
+    return true;
+  }
+  return target instanceof HTMLInputElement && TEXT_INPUT_TYPES.includes(target.type);
+}
 
 // A form opened from the add dialog on home goes back to that dialog.
 function opensHomeDialog(url: string): boolean {
@@ -44,11 +64,13 @@ export class Dialog {
     leave: () => this.leave(),
   };
   private leaving = false;
+  private unpinTimer: ReturnType<typeof setTimeout> | undefined;
   private destroyed = false;
 
   readonly open = input(false);
   readonly title = input.required<string>();
   readonly tall = input(false);
+  readonly anchorTop = input(false);
   readonly closed = output<void>();
 
   protected readonly titleId = `dn-dialog-title-${nextId++}`;
@@ -86,8 +108,33 @@ export class Dialog {
 
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
+      clearTimeout(this.unpinTimer);
       this.openDialogs.unregister(this.handle);
     });
+  }
+
+  // Android shrinks the screen when the keyboard opens and a centered dialog would re-center in what is left, so it
+  // would jump up. While a text field has the focus, the dialog keeps the spot where it was centered.
+  protected pinPosition(event: FocusEvent): void {
+    clearTimeout(this.unpinTimer);
+    const element = this.dialog().nativeElement;
+    if (!opensKeyboard(event.target) || element.style.marginBlockStart !== '') {
+      return;
+    }
+    const top = element.getBoundingClientRect().top;
+    element.style.marginBlockStart = `${top}px`;
+    element.style.marginBlockEnd = 'auto';
+    element.style.maxBlockSize = `calc(100% - ${top}px - env(safe-area-inset-bottom) - var(--dialog-margin))`;
+  }
+
+  protected releasePosition(): void {
+    clearTimeout(this.unpinTimer);
+    this.unpinTimer = setTimeout(() => {
+      const style = this.dialog().nativeElement.style;
+      style.removeProperty('margin-block-start');
+      style.removeProperty('margin-block-end');
+      style.removeProperty('max-block-size');
+    }, UNPIN_DELAY_MS);
   }
 
   close(): void {
@@ -180,7 +227,11 @@ export class Dialog {
     this.leaving = true;
     const running = this.runningAnimations(element);
     if (running.length > 0) {
-      await Promise.all(running);
+      // An animation that never reports it has finished (a throttled WebView) must not block the close.
+      await Promise.race([
+        Promise.all(running),
+        new Promise((resolve) => setTimeout(resolve, EXIT_WAIT_MAX_MS)),
+      ]);
     }
     this.leaving = false;
     if (!this.destroyed) {

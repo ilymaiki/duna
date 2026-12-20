@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DataStore } from '../../data/data-store';
-import { createDefaultData } from '../../data/default-data';
+import { createDefaultData } from '../../data/storage/default-data';
 import type { AppData } from '../../data/models';
 import { REDUCE_MOTION_CLASS, ReduceMotion } from './reduce-motion';
 
@@ -41,7 +41,9 @@ function setup(reduceMotion: boolean | null) {
   const motion = TestBed.inject(ReduceMotion);
   TestBed.tick();
   const setSetting = (value: boolean) => {
-    data.update((d) => (d === null ? d : { ...d, settings: { ...d.settings, reduceMotion: value } }));
+    data.update((d) =>
+      d === null ? d : { ...d, settings: { ...d.settings, reduceMotion: value } },
+    );
     TestBed.tick();
   };
   return { motion, data, setSetting };

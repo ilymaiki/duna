@@ -12,7 +12,12 @@ const OPTIONS: readonly SelectOption[] = [
   imports: [Select],
   template: `
     <span id="lbl">Letra</span>
-    <dn-select labelledby="lbl" [options]="options" [value]="value()" (changed)="changes.push($event)" />
+    <dn-select
+      labelledby="lbl"
+      [options]="options"
+      [value]="value()"
+      (changed)="changes.push($event)"
+    />
     <button id="outside" type="button">fuera</button>
   `,
 })
@@ -48,6 +53,14 @@ describe('Select', () => {
     expect(trigger().textContent?.trim()).toBe('Gamma');
   });
 
+  it('sizes the closed control to the longest text, including the extra texts', () => {
+    const { el } = setup();
+    const sizers = Array.from(el.querySelectorAll<HTMLElement>('.select__sizer')).map((e) =>
+      e.getAttribute('data-text'),
+    );
+    expect(sizers).toEqual(['Alfa', 'Beta', 'Gamma']);
+  });
+
   it('opens on click, lists every option with the full label and marks the selected one', () => {
     const { trigger, menu, options, fixture } = setup();
     trigger().click();
@@ -55,7 +68,11 @@ describe('Select', () => {
     expect(menu()).not.toBeNull();
     expect(trigger().getAttribute('aria-expanded')).toBe('true');
     expect(options().map((o) => o.textContent?.trim())).toEqual(['Alfa', 'Beta', 'Gamma larga']);
-    expect(options().map((o) => o.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
+    expect(options().map((o) => o.getAttribute('aria-selected'))).toEqual([
+      'true',
+      'false',
+      'false',
+    ]);
   });
 
   it('emits the chosen value and closes', () => {

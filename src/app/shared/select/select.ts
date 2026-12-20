@@ -37,6 +37,8 @@ export class Select {
   readonly value = input.required<string>();
   /** Id of the visible label that names this control. */
   readonly labelledby = input.required<string>();
+  /** Extra closed-control texts the width must fit, so several selects can share one width. */
+  readonly sizeWith = input<readonly string[]>([]);
   readonly changed = output<string>();
 
   protected readonly triggerId = `dn-select-${nextId++}`;
@@ -44,6 +46,13 @@ export class Select {
   protected readonly current = computed(
     () => this.options().find((option) => option.value === this.value()) ?? this.options()[0],
   );
+
+  protected readonly sizerTexts = computed(() => [
+    ...new Set([
+      ...this.options().map((option) => option.short ?? option.label),
+      ...this.sizeWith(),
+    ]),
+  ]);
 
   protected toggle(): void {
     if (this.open()) {

@@ -8,7 +8,12 @@
   (click)="toggle()"
   (keydown)="onTriggerKeydown($event)"
 >
-  <span class="select__value">{{ current().short ?? current().label }}</span>
+  <span class="select__value">
+    <span class="select__current">{{ current().short ?? current().label }}</span>
+    @for (text of sizerTexts(); track text) {
+      <span class="select__sizer" aria-hidden="true" [attr.data-text]="text"></span>
+    }
+  </span>
   <span class="select__chevron"><dn-icon name="chevron" /></span>
 </button>
 @if (open()) {

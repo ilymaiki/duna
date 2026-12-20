@@ -6,6 +6,7 @@
 .select {
   &__trigger {
     --select-block-size: var(--dn-sys-size-select);
+    --select-min-inline-size: var(--dn-sys-size-control-inline);
     --select-padding-inline: var(--dn-sys-space-3);
     --select-gap: var(--dn-sys-space-2);
     --select-radius: var(--dn-sys-radius-field);
@@ -24,7 +25,10 @@
 
     display: inline-flex;
     align-items: center;
+    justify-content: space-between;
     gap: var(--select-gap);
+    box-sizing: border-box;
+    min-inline-size: var(--select-min-inline-size);
     block-size: var(--select-block-size);
     padding-inline: var(--select-padding-inline);
     border: var(--select-border-width) solid var(--select-privateState-border-color);
@@ -45,6 +49,26 @@
 
     &[aria-expanded='true'] {
       --select-privateState-chevron-rotation: -90deg;
+    }
+  }
+
+  &__value {
+    display: inline-grid;
+    text-align: start;
+  }
+
+  &__current,
+  &__sizer {
+    grid-area: 1 / 1;
+  }
+
+  &__sizer {
+    visibility: hidden;
+    block-size: 0;
+    overflow: hidden;
+
+    &::before {
+      content: attr(data-text);
     }
   }
 

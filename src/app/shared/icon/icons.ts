@@ -3,13 +3,16 @@ export const ICONS = {
   food: '<path d="M7 3v6a2.5 2.5 0 0 0 5 0V3M9.5 3v18"/><path d="M18 21V3c-2.5 1.5-3.5 4-3.5 7v3H18"/>',
   transport:
     '<path d="M5 3h14a1 1 0 0 1 1 1v13H4V4a1 1 0 0 1 1-1z"/><path d="M4 11h16M7 17v3M17 17v3"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/>',
-  leisure: '<path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M14 6v2M14 11v2M14 16v2"/>',
-  health: '<path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z"/>',
+  leisure:
+    '<path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M14 6v2M14 11v2M14 16v2"/>',
+  health:
+    '<path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z"/>',
   shopping: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   clothes: '<path d="M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>',
   education: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/>',
   travel: '<path d="M3 8h18v12H3z"/><path d="M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M3 13h18"/>',
-  other: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',
+  other:
+    '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',
   gift: '<path d="M4 9h16v4H4z"/><path d="M5 13v7h14v-7M12 9v11"/><path d="M12 9C9 9 8 4 10.5 4 12 4 12 7 12 9zM12 9c3 0 4-5 1.5-5C12 4 12 7 12 9z"/>',
   pets: '<circle cx="7" cy="10" r="1.6"/><circle cx="11" cy="6.5" r="1.6"/><circle cx="15.5" cy="7" r="1.6"/><circle cx="18" cy="11" r="1.6"/><path d="M8 17c0-3 3-5 5-5s5 2 4 5c-.6 2-2.4 2.5-4.2 2.5S8 19 8 17z"/>',
   add: '<path d="M12 5v14M5 12h14"/>',

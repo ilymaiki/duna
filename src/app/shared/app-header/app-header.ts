@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Icon } from '../icon/icon';
-import { isoDate, todayLabel } from './today-label';
+import { isoDate } from '../../data/values/date';
+import { todayLabel } from './today-label';
 
 @Component({
   imports: [Icon],

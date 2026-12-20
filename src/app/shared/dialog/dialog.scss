@@ -10,6 +10,7 @@
   --dialog-max-inline-size: var(--dn-sys-size-dialog-max);
   --dialog-tall-block-size: var(--dn-sys-size-dialog-tall);
   --dialog-margin: var(--dn-sys-space-4);
+  --dialog-anchor-top: var(--dn-sys-space-6);
   --dialog-padding: var(--dn-sys-space-5);
   --dialog-gap: var(--dn-sys-space-5);
   --dialog-actions-gap: var(--dn-sys-space-3);
@@ -142,6 +143,16 @@
     transition:
       opacity var(--dialog-duration) var(--dialog-backdrop-easing),
       transform var(--dialog-duration) var(--dialog-backdrop-easing);
+  }
+
+  // Anchored to the top: a viewport that shrinks (keyboard) only trims the bottom instead of re-centering it.
+  &--anchor-top {
+    margin-block: calc(env(safe-area-inset-top) + var(--dialog-anchor-top)) auto;
+    max-block-size: calc(
+      100% - env(safe-area-inset-top) - var(--dialog-anchor-top) - env(
+          safe-area-inset-bottom
+        ) - var(--dialog-margin)
+    );
   }
 
   &--tall {

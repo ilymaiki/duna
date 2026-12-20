@@ -9,6 +9,9 @@ export interface OpenDialog {
 // Routes that are shown as a modal on top of the app.
 export function isDialogUrl(url: string): boolean {
   const path = url.split(/[?#]/)[0];
+  if (path === '/expenses/new') {
+    return true;
+  }
   return /^\/categories\/(new|[^/]+(\/edit)?)$/.test(path) && path !== '/categories/archived';
 }
 

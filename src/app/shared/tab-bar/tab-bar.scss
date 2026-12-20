@@ -23,7 +23,11 @@
   --tab-bar-add-size: var(--dn-sys-size-fab);
   --tab-bar-add-background: var(--dn-sys-color-surface-raised);
   --tab-bar-add-border-width: var(--dn-sys-border-width-thin);
-  --tab-bar-add-border: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-fab-border), transparent);
+  --tab-bar-add-border: color-mix(
+    in srgb,
+    var(--dn-sys-color-accent) var(--dn-sys-tint-fab-border),
+    transparent
+  );
   --tab-bar-add-color: var(--dn-sys-color-accent);
   --tab-bar-add-shadow: var(--dn-sys-shadow-fab);
   --tab-bar-add-pressed-scale: var(--dn-sys-scale-pressed);
@@ -44,6 +48,10 @@
   background: var(--tab-bar-background);
   box-shadow: var(--tab-bar-shadow);
   view-transition-name: tab-bar;
+
+  &--typing {
+    display: none;
+  }
 
   &__tab {
     --tab-bar-privateState-color: var(--tab-bar-text-color);

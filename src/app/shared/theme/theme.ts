@@ -20,7 +20,7 @@ export class AppTheme {
   private loaded = false;
   private applied: ResolvedTheme | null = null;
 
-  readonly setting = computed<Theme>(() => this.store.data()?.settings.theme ?? 'system');
+  readonly setting = computed<Theme>(() => this.store.data()?.settings.theme ?? 'dark');
   readonly resolved = computed<ResolvedTheme>(() => {
     const setting = this.setting();
     if (setting === 'system') {
@@ -43,12 +43,17 @@ export class AppTheme {
       const resolved = this.resolved();
       const ready = this.store.data() !== null;
       const animate =
-        this.loaded && ready && this.applied !== null && this.applied !== resolved && !this.motion.active();
+        this.loaded &&
+        ready &&
+        this.applied !== null &&
+        this.applied !== resolved &&
+        !this.motion.active();
       this.loaded = ready;
       this.applied = resolved;
       const apply = (): void => this.apply(document, resolved);
-      const start = (document as Document & { startViewTransition?: (cb: () => void) => ViewTransition })
-        .startViewTransition;
+      const start = (
+        document as Document & { startViewTransition?: (cb: () => void) => ViewTransition }
+      ).startViewTransition;
       if (animate && start) {
         const root = document.documentElement;
         root.classList.add(THEME_TRANSITION_CLASS);

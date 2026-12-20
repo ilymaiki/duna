@@ -2,9 +2,12 @@
   #dialog
   class="dialog"
   [class.dialog--tall]="tall()"
+  [class.dialog--anchor-top]="anchorTop()"
   [attr.aria-labelledby]="titleId"
   (cancel)="onCancel($event)"
   (click)="onClick($event)"
+  (focusin)="pinPosition($event)"
+  (focusout)="releasePosition()"
 >
   <div class="dialog__panel">
     <header class="dialog__header">

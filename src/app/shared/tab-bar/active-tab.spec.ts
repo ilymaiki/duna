@@ -11,8 +11,13 @@ describe('activeTab', () => {
   });
 
   it('has no active tab for an unknown page', () => {
-    expect(activeTab('/expenses/new', null)).toBeNull();
     expect(activeTab('/welcome', null)).toBeNull();
+  });
+
+  it('keeps the tab of the page under the add expense dialog', () => {
+    expect(activeTab('/expenses/new', '/')).toBe('/');
+    expect(activeTab('/expenses/new?category=abc', '/categories')).toBe('/categories');
+    expect(activeTab('/expenses/new', null)).toBeNull();
   });
 
   it('keeps the tab of the page under a dialog', () => {
