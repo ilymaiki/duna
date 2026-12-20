@@ -1,0 +1,22 @@
+<dialog
+  #dialog
+  class="dialog"
+  [attr.aria-labelledby]="titleId"
+  (cancel)="onCancel($event)"
+  (click)="onClick($event)"
+>
+  <div class="dialog__panel">
+    <header class="dialog__header">
+      <h2 class="dialog__title" [id]="titleId">{{ title() }}</h2>
+      <button dnButton variant="icon" type="button" aria-label="Cerrar" (click)="close()">
+        <dn-icon name="close" />
+      </button>
+    </header>
+    <div class="dialog__body">
+      <ng-content />
+    </div>
+    <div class="dialog__actions">
+      <ng-content select="[dialogActions]" />
+    </div>
+  </div>
+</dialog>

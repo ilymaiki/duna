@@ -1,0 +1,82 @@
+:host {
+  display: contents;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.dialog {
+  --dialog-background: var(--dn-sys-color-surface-raised);
+  --dialog-color: var(--dn-sys-color-text);
+  --dialog-radius: var(--dn-sys-radius-card);
+  --dialog-shadow: var(--dn-sys-shadow-raised);
+  --dialog-max-inline-size: var(--dn-sys-size-form-max);
+  --dialog-margin: var(--dn-sys-space-4);
+  --dialog-padding: var(--dn-sys-space-5);
+  --dialog-gap: var(--dn-sys-space-4);
+  --dialog-actions-gap: var(--dn-sys-space-3);
+  --dialog-title-font-size: var(--dn-sys-font-size-lg);
+  --dialog-title-font-weight: var(--dn-sys-font-weight-semibold);
+  --dialog-title-font-family: var(--dn-sys-font-family-display);
+  --dialog-backdrop: color-mix(in srgb, var(--dn-sys-color-background) var(--dn-sys-tint-backdrop), transparent);
+  --dialog-duration: var(--dn-sys-duration-fade);
+  --dialog-easing: var(--dn-sys-easing-standard);
+
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: min(
+    var(--dialog-max-inline-size),
+    calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 2 * var(--dialog-margin))
+  );
+  max-block-size: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2 * var(--dialog-margin));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dialog-radius);
+  background: var(--dialog-background);
+  color: var(--dialog-color);
+  box-shadow: var(--dialog-shadow);
+
+  &[open] {
+    animation: dialog-in var(--dialog-duration) var(--dialog-easing);
+  }
+
+  &::backdrop {
+    background: var(--dialog-backdrop);
+    animation: dialog-in var(--dialog-duration) var(--dialog-easing);
+  }
+
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dialog-gap);
+    padding: var(--dialog-padding);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--dialog-gap);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--dialog-title-font-family);
+    font-size: var(--dialog-title-font-size);
+    font-weight: var(--dialog-title-font-weight);
+  }
+
+  &__body {
+    min-inline-size: 0;
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dialog-actions-gap);
+  }
+}
