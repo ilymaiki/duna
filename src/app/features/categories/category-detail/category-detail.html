@@ -1,0 +1,106 @@
+@if (missing()) {
+  <ng-container *ngComponentOutlet="notFound" />
+} @else {
+  <main class="category-detail" [style.--category-detail-color]="colorVar()">
+    <div class="category-detail__header">
+      <button dnButton variant="icon" type="button" aria-label="Volver" (click)="back()">
+        <dn-icon name="back" />
+      </button>
+    </div>
+
+    @if (store.status() === 'ready') {
+      @if (category(); as current) {
+        <div class="l-flex l-flex--column l-flex--gap-5">
+          <section class="category-detail__hero">
+            <span class="category-detail__icon"><dn-icon [name]="current.icon" /></span>
+            <div class="category-detail__info">
+              <h1 class="category-detail__title">{{ current.name }}</h1>
+              @if (current.archived) {
+                <span class="category-detail__tag">Archivada</span>
+              }
+              @if (current.description) {
+                <p class="category-detail__description">{{ current.description }}</p>
+              }
+            </div>
+          </section>
+
+          @if (summary(); as month) {
+            <dn-category-card [category]="month" [currency]="currency()" />
+          }
+
+          <section class="l-flex l-flex--column l-flex--gap-3" aria-labelledby="category-detail-expenses">
+            <h2 class="category-detail__heading" id="category-detail-expenses">Gastos del mes</h2>
+            @if (expenses().length > 0) {
+              <ul class="category-detail__list">
+                @for (expense of expenses(); track expense.id) {
+                  <li class="category-detail__item">
+                    <div class="category-detail__item-text">
+                      <span class="category-detail__item-title">{{ expense.title }}</span>
+                      <time class="category-detail__item-date" [attr.datetime]="expense.date">
+                        {{ expense.dateLabel }}
+                      </time>
+                    </div>
+                    <span class="category-detail__item-amount">{{ expense.amount }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="category-detail__empty">Aún no hay gastos este mes</p>
+            }
+          </section>
+
+          <div class="category-detail__actions">
+            <a dnButton [routerLink]="['/categories', current.id, 'edit']">Editar</a>
+            @if (current.archived) {
+              <button dnButton variant="text" type="button" [disabled]="saving()" (click)="unarchive()">
+                Desarchivar
+              </button>
+            } @else {
+              <button dnButton variant="text" type="button" [disabled]="saving()" (click)="archive()">
+                Archivar
+              </button>
+            }
+            @if (canDelete()) {
+              <button dnButton variant="text" type="button" [disabled]="saving()" (click)="requestDelete()">
+                <dn-icon class="category-detail__action-icon" name="delete" />
+                Borrar
+              </button>
+            }
+          </div>
+          @if (saveFailed()) {
+            <p class="category-detail__error" role="alert">No se ha podido guardar</p>
+          }
+          @if (deleteFailed()) {
+            <p class="category-detail__error" role="alert">No se ha podido borrar</p>
+          }
+
+          <dn-dialog
+            [open]="archiveDialogOpen()"
+            [title]="'¿Archivar ' + current.name + '?'"
+            (closed)="closeArchiveDialog()"
+          >
+            <p class="category-detail__dialog-text">Saldrá de tus accesos directos.</p>
+            <div dialogActions class="category-detail__dialog-actions">
+              <button dnButton type="button" (click)="confirmArchive()">Archivar</button>
+              <button dnButton variant="text" type="button" (click)="closeArchiveDialog()">Cancelar</button>
+            </div>
+          </dn-dialog>
+
+          <dn-dialog
+            [open]="deleteDialogOpen()"
+            [title]="'¿Borrar ' + current.name + '?'"
+            (closed)="closeDeleteDialog()"
+          >
+            <p class="category-detail__dialog-text">Esta acción no se puede deshacer.</p>
+            <div dialogActions class="category-detail__dialog-actions">
+              <button dnButton variant="danger" type="button" (click)="confirmDelete()">Borrar</button>
+              <button dnButton variant="text" type="button" (click)="closeDeleteDialog()">Cancelar</button>
+            </div>
+          </dn-dialog>
+        </div>
+      }
+    } @else if (store.status() === 'error') {
+      <p class="category-detail__error">No se han podido leer los datos</p>
+    }
+  </main>
+}

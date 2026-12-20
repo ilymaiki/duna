@@ -1,0 +1,20 @@
+<div class="color-picker" role="radiogroup" aria-label="Color">
+  @for (color of options; track color) {
+    <label
+      class="color-picker__option"
+      [class.color-picker__option--selected]="color === value()"
+      [style.--color-picker-color]="'var(--dn-sys-color-category-' + color + ')'"
+    >
+      <input
+        class="color-picker__input"
+        type="radio"
+        [name]="groupName"
+        [value]="color"
+        [checked]="color === value()"
+        [attr.aria-label]="'Color ' + color"
+        (change)="select(color)"
+      />
+      <span class="color-picker__swatch"></span>
+    </label>
+  }
+</div>

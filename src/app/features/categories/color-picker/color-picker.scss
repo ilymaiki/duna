@@ -1,0 +1,58 @@
+.color-picker {
+  --color-picker-color: var(--dn-sys-color-category-1);
+  --color-picker-gap: var(--dn-sys-space-2);
+  --color-picker-columns: 4;
+  --color-picker-size: var(--dn-sys-size-touch);
+  --color-picker-swatch-size: var(--dn-sys-size-icon-badge);
+  --color-picker-radius: var(--dn-sys-radius-full);
+  --color-picker-ring-color: var(--dn-sys-color-accent);
+  --color-picker-ring-width: var(--dn-sys-border-width-drawing-fine);
+  --color-picker-focus-width: var(--dn-sys-space-1);
+
+  display: grid;
+  grid-template-columns: repeat(var(--color-picker-columns), var(--color-picker-size));
+  gap: var(--color-picker-gap);
+  justify-content: start;
+
+  &__option {
+    --color-picker-privateState-ring-color: transparent;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--color-picker-size);
+    block-size: var(--color-picker-size);
+    border: var(--color-picker-ring-width) solid var(--color-picker-privateState-ring-color);
+    border-radius: var(--color-picker-radius);
+    cursor: pointer;
+
+    &--selected {
+      --color-picker-privateState-ring-color: var(--color-picker-ring-color);
+    }
+
+    &:has(:focus-visible) {
+      outline: var(--color-picker-focus-width) solid var(--color-picker-ring-color);
+      outline-offset: var(--color-picker-focus-width);
+    }
+  }
+
+  &__input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    appearance: none;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &__swatch {
+    inline-size: var(--color-picker-swatch-size);
+    block-size: var(--color-picker-swatch-size);
+    border-radius: var(--color-picker-radius);
+    background: var(--color-picker-color);
+  }
+}

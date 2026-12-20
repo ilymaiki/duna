@@ -1,0 +1,59 @@
+<main class="category-list">
+  <div class="category-list__header">
+    <h1 class="category-list__title">Categorías</h1>
+    <a dnButton routerLink="/categories/new">
+      <dn-icon name="add" />
+      Nueva categoría
+    </a>
+  </div>
+
+  @if (store.status() === 'ready') {
+    <div class="l-flex l-flex--column l-flex--gap-5">
+      <section class="category-list__section" aria-labelledby="category-list-active">
+        <h2 class="category-list__heading" id="category-list-active">Activas</h2>
+        @if (groups().active.length > 0) {
+          <ul class="category-list__list">
+            @for (row of groups().active; track row.id) {
+              <li class="category-list__item">
+                <a class="category-list__link" [routerLink]="['/categories', row.id]">
+                  <span class="category-list__icon" [style.--category-list-color]="'var(--dn-sys-color-category-' + row.color + ')'">
+                    <dn-icon [name]="row.icon" />
+                  </span>
+                  <span class="category-list__name">{{ row.name }}</span>
+                  @if (row.shortcut) {
+                    <span class="category-list__tag">Acceso directo</span>
+                  }
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="category-list__empty">No hay categorías activas</p>
+        }
+      </section>
+
+      @if (groups().archived.length > 0) {
+        <section class="category-list__section" aria-labelledby="category-list-archived">
+          <h2 class="category-list__heading" id="category-list-archived">Archivadas</h2>
+          <ul class="category-list__list">
+            @for (row of groups().archived; track row.id) {
+              <li class="category-list__item">
+                <a class="category-list__link" [routerLink]="['/categories', row.id]">
+                  <span class="category-list__icon" [style.--category-list-color]="'var(--dn-sys-color-category-' + row.color + ')'">
+                    <dn-icon [name]="row.icon" />
+                  </span>
+                  <span class="category-list__name">{{ row.name }}</span>
+                  @if (row.shortcut) {
+                    <span class="category-list__tag">Acceso directo</span>
+                  }
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  } @else if (store.status() === 'error') {
+    <p class="category-list__error">No se han podido leer los datos</p>
+  }
+</main>

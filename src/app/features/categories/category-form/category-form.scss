@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+.category-form {
+  --category-form-padding-inline: var(--dn-sys-space-4);
+  --category-form-text-secondary: var(--dn-sys-color-text-secondary);
+  --category-form-danger-color: var(--dn-sys-color-danger);
+  --category-form-card-background: var(--dn-sys-color-surface);
+  --category-form-card-border-width: var(--dn-sys-border-width-thin);
+  --category-form-card-border: var(--dn-sys-color-border);
+  --category-form-card-radius: var(--dn-sys-radius-card);
+  --category-form-card-padding: var(--dn-sys-space-4);
+  --category-form-font-family-display: var(--dn-sys-font-family-display);
+  --category-form-font-size-sm: var(--dn-sys-font-size-sm);
+  --category-form-font-size-xl: var(--dn-sys-font-size-xl);
+  --category-form-font-weight-medium: var(--dn-sys-font-weight-medium);
+  --category-form-font-weight-semibold: var(--dn-sys-font-weight-semibold);
+  --category-form-row-block-size: var(--dn-sys-size-touch);
+  --category-form-space-3: var(--dn-sys-space-3);
+  --category-form-space-5: var(--dn-sys-space-5);
+
+  display: block;
+  padding-inline: var(--category-form-padding-inline);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--category-form-space-3);
+    margin-block-end: var(--category-form-space-5);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--category-form-font-family-display);
+    font-size: var(--category-form-font-size-xl);
+    font-weight: var(--category-form-font-weight-semibold);
+  }
+
+  &__card {
+    padding: var(--category-form-card-padding);
+    border: var(--category-form-card-border-width) solid var(--category-form-card-border);
+    border-radius: var(--category-form-card-radius);
+    background: var(--category-form-card-background);
+  }
+
+  &__label {
+    font-weight: var(--category-form-font-weight-medium);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--category-form-space-3);
+    min-block-size: var(--category-form-row-block-size);
+  }
+
+  &__name {
+    flex: 1;
+  }
+
+  &__symbol {
+    color: var(--category-form-text-secondary);
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--category-form-text-secondary);
+    font-size: var(--category-form-font-size-sm);
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--category-form-danger-color);
+    font-size: var(--category-form-font-size-sm);
+  }
+}
