@@ -23,6 +23,7 @@ describe('createDefaultData', () => {
 
   it('starts with reduce motion off', () => {
     expect(createDefaultData().settings.reduceMotion).toBe(false);
+    expect(createDefaultData().settings.theme).toBe('system');
   });
 
   it('starts without a name and before the welcome', () => {

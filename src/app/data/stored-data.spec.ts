@@ -3,7 +3,7 @@ import { parseStoredData, serializeData } from './stored-data';
 
 const valid = {
   version: 1,
-  settings: { currency: 'EUR', name: 'Ana', welcomed: true, reduceMotion: true },
+  settings: { currency: 'EUR', name: 'Ana', welcomed: true, reduceMotion: true, theme: 'dark' },
   categories: [
     {
       id: 'food',
@@ -154,8 +154,15 @@ describe('parseStoredData', () => {
     expect(parse({ limits: [{ ...valid.limits[0], amount: '10' }] })).toBeNull();
   });
 
-  it('rejects color 9', () => {
-    expect(parse({ categories: [{ ...valid.categories[0], color: 9 }] })).toBeNull();
+  it('accepts a custom hex color', () => {
+    const data = parse({ categories: [{ ...valid.categories[0], color: '#a1b2c3' }] });
+    expect(data?.categories[0].color).toBe('#a1b2c3');
+  });
+
+  it('rejects color 12 and malformed hex colors', () => {
+    expect(parse({ categories: [{ ...valid.categories[0], color: 12 }] })).toBeNull();
+    expect(parse({ categories: [{ ...valid.categories[0], color: '#A1B2C3' }] })).toBeNull();
+    expect(parse({ categories: [{ ...valid.categories[0], color: 'red' }] })).toBeNull();
   });
 
   it('rejects an unknown icon, including inherited names', () => {
@@ -193,6 +200,24 @@ describe('parseStoredData', () => {
   it('rejects a reduceMotion that is not a boolean', () => {
     expect(parse({ settings: { currency: 'EUR', name: 'Ana', reduceMotion: 'yes' } })).toBeNull();
     expect(parse({ settings: { currency: 'EUR', name: 'Ana', reduceMotion: 1 } })).toBeNull();  });
+
+  it('reads a file saved before the theme existed as the system theme', () => {
+    expect(parse({ settings: { currency: 'EUR', name: 'Ana' } })?.settings.theme).toBe('system');
+  });
+
+  it('rejects a theme that is not light, dark or system', () => {
+    expect(parse({ settings: { currency: 'EUR', name: 'Ana', theme: 'blue' } })).toBeNull();
+    expect(parse({ settings: { currency: 'EUR', name: 'Ana', theme: 1 } })).toBeNull();
+  });
+
+  it('round-trips each theme', () => {
+    for (const theme of ['light', 'dark', 'system']) {
+      const stored = { ...valid, settings: { ...valid.settings, theme } };
+      const data = parseStoredData(JSON.stringify(stored));
+      expect(data?.settings.theme).toBe(theme);
+      expect(JSON.parse(serializeData(data!)).settings.theme).toBe(theme);
+    }
+  });
 
   it('round-trips reduceMotion set to false', () => {
     const stored = { ...valid, settings: { ...valid.settings, reduceMotion: false } };

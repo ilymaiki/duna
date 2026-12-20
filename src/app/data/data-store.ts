@@ -1,9 +1,11 @@
+import { isCategoryColor } from './color';
 import { Injectable, signal } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
 import { createDefaultData } from './default-data';
+import { newId } from './id';
 import { CATEGORY_ICONS, type CategoryIcon } from '../shared/icon/icons';
 import { canDeleteCategory, isCategoryNameTaken, setLimitForMonth } from './categories';
-import { MAX_SHORTCUTS, type AppData, type Category, type CategoryColor } from './models';
+import { MAX_SHORTCUTS, type AppData, type Category, type CategoryColor, type Theme } from './models';
 import { monthKey } from './month';
 import { normalizeName, normalizeOptionalName } from './name';
 import { parseStoredData, serializeData } from './stored-data';
@@ -28,9 +30,7 @@ function cleanCategoryInput(
     name === null ||
     isCategoryNameTaken(name, categories, exceptId) ||
     !CATEGORY_ICONS.includes(input.icon) ||
-    !Number.isInteger(input.color) ||
-    input.color < 1 ||
-    input.color > 8 ||
+    !isCategoryColor(input.color) ||
     (input.limitCents !== null &&
       (!Number.isSafeInteger(input.limitCents) || input.limitCents < 0))
   ) {
@@ -105,13 +105,24 @@ export class DataStore {
     return true;
   }
 
+  async setTheme(value: Theme): Promise<boolean> {
+    const data = this.dataState();
+    if (data === null) {
+      return false;
+    }
+    const next: AppData = { ...data, settings: { ...data.settings, theme: value } };
+    await Preferences.set({ key: STORAGE_KEY, value: serializeData(next) });
+    this.dataState.set(next);
+    return true;
+  }
+
   async createCategory(input: CategoryInput, options: { addShortcut: boolean }): Promise<string | null> {
     const data = this.dataState();
     const clean = data === null ? null : cleanCategoryInput(input, data.categories);
     if (data === null || clean === null) {
       return null;
     }
-    const id = crypto.randomUUID();
+    const id = newId();
     const category: Category = {
       id,
       name: clean.name,

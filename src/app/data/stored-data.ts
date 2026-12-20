@@ -1,3 +1,4 @@
+import { isCategoryColor } from './color';
 import { CATEGORY_ICONS, type CategoryIcon } from '../shared/icon/icons';
 import { formatStoredAmount, parseAmount } from './amount';
 import { normalizeName } from './name';
@@ -11,9 +12,11 @@ import type {
   Limit,
   StoredCategory,
   StoredData,
+  Theme,
 } from './models';
 
 const CURRENCIES: readonly string[] = ['EUR', 'GBP', 'USD'];
+const THEMES: readonly string[] = ['light', 'dark', 'system'];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -21,10 +24,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isCategoryIcon(value: unknown): value is CategoryIcon {
   return typeof value === 'string' && (CATEGORY_ICONS as readonly string[]).includes(value);
-}
-
-function isColor(value: unknown): value is CategoryColor {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 8;
 }
 
 function parseCategory(value: unknown): Category | null {
@@ -39,7 +38,7 @@ function parseCategory(value: unknown): Category | null {
     typeof predefined !== 'boolean' ||
     typeof archived !== 'boolean' ||
     !isCategoryIcon(icon) ||
-    !isColor(color)
+    !isCategoryColor(color)
   ) {
     return null;
   }
@@ -134,6 +133,10 @@ export function parseStoredData(raw: string): AppData | null {
   if (typeof reduceMotion !== 'boolean') {
     return null;
   }
+  const theme = json['settings']['theme'] ?? 'system';
+  if (typeof theme !== 'string' || !THEMES.includes(theme)) {
+    return null;
+  }
   const categories = parseList(json['categories'], parseCategory);
   const expenses = parseList(json['expenses'], parseExpense);
   const limits = parseList(json['limits'], parseLimit);
@@ -146,7 +149,7 @@ export function parseStoredData(raw: string): AppData | null {
   }
   return {
     version: 1,
-    settings: { currency: currency as Currency, name, welcomed, reduceMotion },
+    settings: { currency: currency as Currency, name, welcomed, reduceMotion, theme: theme as Theme },
     categories,
     shortcuts: cleanShortcuts(rawShortcuts as string[], categories),
     expenses,
@@ -162,6 +165,7 @@ export function serializeData(data: AppData): string {
       name: data.settings.name,
       welcomed: data.settings.welcomed,
       reduceMotion: data.settings.reduceMotion,
+      theme: data.settings.theme,
     },
     categories: data.categories.map((category): StoredCategory => ({ ...category })),
     shortcuts: [...data.shortcuts],

@@ -1,7 +1,8 @@
+import { PRESET_COLORS } from './color';
 import type { AppData, Category, CategoryColor, Limit } from './models';
 import { limitFor } from './month';
 
-const COLORS: CategoryColor[] = [1, 2, 3, 4, 5, 6, 7, 8];
+const COLORS: CategoryColor[] = [...PRESET_COLORS];
 
 export function categoryNameKey(name: string): string {
   return name.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');

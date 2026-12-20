@@ -7,35 +7,35 @@ const PREDEFINED: Pick<Category, 'id' | 'name' | 'icon' | 'color' | 'description
     name: 'Piso',
     icon: 'home',
     color: 1,
-    description: 'Alquiler, luz, agua, internet; o un gasto general (ej. 350 € por todo).',
+    description: 'Alquiler, luz, agua e internet.',
   },
   {
     id: 'groceries',
     name: 'Supermercado',
     icon: 'food',
     color: 2,
-    description: 'Comida, limpieza u hogar en Mercadona, Spar, Consum, Charter…',
+    description: 'Súper, limpieza y hogar.',
   },
   {
     id: 'transport',
     name: 'Transporte',
     icon: 'transport',
     color: 3,
-    description: 'MetroValencia, Renfe…',
+    description: 'Metro, bus, tren, gasolina…',
   },
   {
     id: 'leisure',
     name: 'Ocio',
     icon: 'leisure',
     color: 4,
-    description: 'Caprichos, comidas fuera, fiesta, juegos…',
+    description: 'Caprichos, comidas fuera, fiesta…',
   },
   {
     id: 'sporadic',
     name: 'Esporádicos',
     icon: 'other',
     color: 5,
-    description: 'Un ventilador; cualquier cosa no prevista.',
+    description: 'Imprevistos y cosas sueltas.',
   },
 ];
 
@@ -47,7 +47,7 @@ export function createDefaultData(): AppData {
   }));
   return {
     version: 1,
-    settings: { currency: 'EUR', name: '', welcomed: false, reduceMotion: false },
+    settings: { currency: 'EUR', name: '', welcomed: false, reduceMotion: false, theme: 'system' },
     categories,
     shortcuts: defaultShortcuts(categories),
     expenses: [],

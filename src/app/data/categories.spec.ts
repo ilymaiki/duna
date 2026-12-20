@@ -61,7 +61,7 @@ describe('firstFreeColor', () => {
   });
 
   it('returns 1 when all colors are used', () => {
-    const all = ([1, 2, 3, 4, 5, 6, 7, 8] as CategoryColor[]).map((c) => custom(`c${c}`, `c${c}`, c));
+    const all = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as CategoryColor[]).map((c) => custom(`c${c}`, `c${c}`, c));
     expect(firstFreeColor(all)).toBe(1);
   });
 });

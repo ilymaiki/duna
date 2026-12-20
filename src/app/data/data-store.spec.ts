@@ -93,6 +93,23 @@ describe('DataStore', () => {
     expect(store.data()?.settings.name).toBe('');
   });
 
+  it('saves the theme and updates the data', async () => {
+    vi.mocked(Preferences.get).mockResolvedValue({ value: serializeData(createDefaultData()) });
+    const store = TestBed.inject(DataStore);
+    await store.load();
+    expect(await store.setTheme('dark')).toBe(true);
+    expect(store.data()?.settings.theme).toBe('dark');
+    const saved = vi.mocked(Preferences.set).mock.calls[0][0];
+    expect(saved.key).toBe('duna-data');
+    expect(JSON.parse(saved.value).settings.theme).toBe('dark');
+  });
+
+  it('does not save the theme before the data is loaded', async () => {
+    const store = TestBed.inject(DataStore);
+    expect(await store.setTheme('dark')).toBe(false);
+    expect(Preferences.set).not.toHaveBeenCalled();
+  });
+
   it('saves reduce motion and updates the data', async () => {
     vi.mocked(Preferences.get).mockResolvedValue({ value: serializeData(createDefaultData()) });
     const store = TestBed.inject(DataStore);
@@ -327,7 +344,8 @@ describe('DataStore', () => {
         ['long name', { name: 'a'.repeat(31) }],
         ['unknown icon', { icon: 'github' as never }],
         ['color 0', { color: 0 as never }],
-        ['color 9', { color: 9 as never }],
+        ['color 12', { color: 12 as never }],
+        ['color #zzz', { color: '#zzz' as never }],
         ['negative limit', { limitCents: -1 }],
         ['fractional limit', { limitCents: 1.5 }],
       ])('does not create a category with an invalid input (%s)', async (_label, overrides) => {

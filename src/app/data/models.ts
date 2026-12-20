@@ -4,7 +4,11 @@ export const MAX_SHORTCUTS = 5;
 
 export type Currency = 'EUR' | 'GBP' | 'USD';
 
-export type CategoryColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type Theme = 'light' | 'dark' | 'system';
+
+export type PresetColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+export type CustomColor = `#${string}`;
+export type CategoryColor = PresetColor | CustomColor;
 
 export interface StoredCategory {
   id: string;
@@ -36,6 +40,7 @@ export interface Settings {
   name: string;
   welcomed: boolean;
   reduceMotion: boolean;
+  theme: Theme;
 }
 
 export interface StoredData {
