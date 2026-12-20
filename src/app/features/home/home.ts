@@ -1,22 +1,46 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { formatMoney } from '../../data/amount';
 import { DataStore } from '../../data/data-store';
+import { MAX_SHORTCUTS } from '../../data/models';
+import { monthKey } from '../../data/month';
 import { isoDate } from '../../shared/app-header/today-label';
+import { Button } from '../../shared/button/button';
 import { Icon } from '../../shared/icon/icon';
 import { CategoryCard } from './category-card/category-card';
 import { pickGreeting } from './greeting';
-import { buildSegments, monthKey, monthTitle, summarizeMonth, type LimitStatus } from './month-summary';
+import {
+  buildSegments,
+  monthTitle,
+  summarizeMonth,
+  type CategorySummary,
+  type LimitStatus,
+} from './month-summary';
+import { shortcutCards } from './shortcut-cards';
+import { ShortcutAdd } from './shortcut-add/shortcut-add';
+import { availableForShortcut } from './shortcut-options';
 
 const LAUNCH_ROLL = Math.random();
 
 @Component({
-  imports: [Icon, CategoryCard],
+  imports: [Button, CdkDrag, CdkDragHandle, CdkDropList, Icon, CategoryCard, RouterLink, ShortcutAdd],
   styleUrl: './home.scss',
   templateUrl: './home.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home {
   protected readonly store = inject(DataStore);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  protected readonly editing = signal(this.route.snapshot.queryParamMap.get('edit') === '1');
+  protected readonly saving = signal(false);
+  protected readonly saveFailed = signal(false);
+  protected readonly addDialogOpen = signal(false);
+  protected readonly addQuery = signal('');
+  protected readonly addSaving = signal(false);
+  protected readonly addFailed = signal(false);
 
   private readonly now = new Date();
   private readonly month = monthKey(this.now);
@@ -26,6 +50,20 @@ export class Home {
   protected readonly summary = computed(() => {
     const data = this.store.data();
     return data === null ? null : summarizeMonth(data, this.month);
+  });
+  protected readonly cards = computed(() => {
+    const data = this.store.data();
+    const summary = this.summary();
+    return data === null || summary === null
+      ? []
+      : shortcutCards(summary.categories, data.shortcuts);
+  });
+  protected readonly canAdd = computed(() => this.cards().length < MAX_SHORTCUTS);
+  protected readonly addOptions = computed(() => {
+    const data = this.store.data();
+    return data === null
+      ? []
+      : availableForShortcut(data.categories, data.shortcuts, this.addQuery());
   });
   protected readonly total = computed(() => {
     const summary = this.summary();
@@ -72,4 +110,76 @@ export class Home {
       LAUNCH_ROLL,
     );
   });
+
+  constructor() {
+    if (this.editing()) {
+      void this.router.navigate(['/'], { replaceUrl: true });
+    }
+  }
+
+  protected toggleEditing(): void {
+    this.saveFailed.set(false);
+    this.editing.update((editing) => !editing);
+  }
+
+  protected async remove(category: CategorySummary): Promise<void> {
+    await this.change(() => this.store.removeShortcut(category.id));
+  }
+
+  protected async drop(event: CdkDragDrop<unknown>): Promise<void> {
+    if (event.previousIndex === event.currentIndex) {
+      return;
+    }
+    await this.change(() => this.store.moveShortcut(event.previousIndex, event.currentIndex));
+  }
+
+  protected openAdd(): void {
+    if (!this.canAdd()) {
+      return;
+    }
+    this.addQuery.set('');
+    this.addFailed.set(false);
+    this.addDialogOpen.set(true);
+  }
+
+  protected closeAdd(): void {
+    this.addDialogOpen.set(false);
+  }
+
+  protected async addShortcut(id: string): Promise<void> {
+    if (this.addSaving()) {
+      return;
+    }
+    this.addSaving.set(true);
+    this.addFailed.set(false);
+    try {
+      if (await this.store.addShortcut(id)) {
+        this.addDialogOpen.set(false);
+        this.addQuery.set('');
+      } else {
+        this.addFailed.set(true);
+      }
+    } catch {
+      this.addFailed.set(true);
+    } finally {
+      this.addSaving.set(false);
+    }
+  }
+
+  private async change(action: () => Promise<boolean>): Promise<void> {
+    if (this.saving()) {
+      return;
+    }
+    this.saving.set(true);
+    this.saveFailed.set(false);
+    try {
+      if (!(await action())) {
+        this.saveFailed.set(true);
+      }
+    } catch {
+      this.saveFailed.set(true);
+    } finally {
+      this.saving.set(false);
+    }
+  }
 }

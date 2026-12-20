@@ -1,4 +1,5 @@
-import type { AppData, CategoryColor, Limit } from '../../data/models';
+import type { AppData, Category, CategoryColor, Expense } from '../../data/models';
+import { limitFor } from '../../data/month';
 import type { IconName } from '../../shared/icon/icons';
 
 export type LimitStatus = 'success' | 'warning' | 'danger';
@@ -27,26 +28,12 @@ export interface MonthSummary {
   budget: MonthBudget | null;
 }
 
-export function monthKey(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${date.getFullYear()}-${month}`;
-}
-
 export function monthTitle(month: string): string {
   const [year, monthNumber] = month.split('-').map(Number);
   const name = new Intl.DateTimeFormat('es-ES', { month: 'long' }).format(
     new Date(year, monthNumber - 1, 1),
   );
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${year}`;
-}
-
-export function limitFor(limits: Limit[], categoryId: string, month: string): number | null {
-  let best: Limit | null = null;
-  for (const limit of limits) {
-    if (limit.categoryId !== categoryId || limit.month > month) continue;
-    if (best === null || limit.month > best.month) best = limit;
-  }
-  return best === null ? null : best.amountCents;
 }
 
 export function limitStatus(spentCents: number, limitCents: number): LimitStatus {
@@ -61,31 +48,59 @@ export function limitPercent(spentCents: number, limitCents: number): number {
   return Math.floor((spentCents * 100) / limitCents);
 }
 
+function summarizeOne(
+  data: AppData,
+  category: Category,
+  monthExpenses: Expense[],
+  month: string,
+): CategorySummary {
+  const spentCents = monthExpenses
+    .filter((expense) => expense.categoryId === category.id)
+    .reduce((sum, expense) => sum + expense.amountCents, 0);
+  const limitCents = limitFor(data.limits, category.id, month);
+  return {
+    id: category.id,
+    name: category.name,
+    icon: category.icon,
+    color: category.color,
+    spentCents,
+    limitCents,
+    remainingCents: limitCents === null ? null : limitCents - spentCents,
+    percent: limitCents === null ? null : limitPercent(spentCents, limitCents),
+    status: limitCents === null ? null : limitStatus(spentCents, limitCents),
+  };
+}
+
+function expensesOfMonth(data: AppData, month: string): Expense[] {
+  return data.expenses.filter((expense) => expense.date.startsWith(month));
+}
+
 export function summarizeMonth(data: AppData, month: string): MonthSummary {
-  const monthExpenses = data.expenses.filter((expense) => expense.date.startsWith(month));
+  const monthExpenses = expensesOfMonth(data, month);
   const totalCents = monthExpenses.reduce((sum, expense) => sum + expense.amountCents, 0);
 
   const categories = data.categories
     .filter((category) => !category.archived)
-    .map((category): CategorySummary => {
-      const spentCents = monthExpenses
-        .filter((expense) => expense.categoryId === category.id)
-        .reduce((sum, expense) => sum + expense.amountCents, 0);
-      const limitCents = limitFor(data.limits, category.id, month);
-      return {
-        id: category.id,
-        name: category.name,
-        icon: category.icon,
-        color: category.color,
-        spentCents,
-        limitCents,
-        remainingCents: limitCents === null ? null : limitCents - spentCents,
-        percent: limitCents === null ? null : limitPercent(spentCents, limitCents),
-        status: limitCents === null ? null : limitStatus(spentCents, limitCents),
-      };
-    });
+    .map((category) => summarizeOne(data, category, monthExpenses, month));
 
   return { totalCents, categories, budget: buildBudget(categories) };
+}
+
+export function summarizeCategory(
+  data: AppData,
+  id: string,
+  month: string,
+): CategorySummary | null {
+  const category = data.categories.find((candidate) => candidate.id === id);
+  return category === undefined
+    ? null
+    : summarizeOne(data, category, expensesOfMonth(data, month), month);
+}
+
+export function categoryMonthExpenses(data: AppData, id: string, month: string): Expense[] {
+  return expensesOfMonth(data, month)
+    .filter((expense) => expense.categoryId === id)
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
 
 export function buildBudget(categories: CategorySummary[]): MonthBudget | null {

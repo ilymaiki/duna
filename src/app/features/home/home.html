@@ -53,17 +53,94 @@
       </p>
     }
     @case ('ready') {
-      @if (summary(); as month) {
-        @if (month.categories.length === 0) {
-          <p class="home__message">No hay categorías activas</p>
+      @if (summary() !== null) {
+        <div class="home__section">
+          <h2 class="home__section-title">Accesos directos</h2>
+          @if (editing()) {
+            <button dnButton variant="text" type="button" (click)="toggleEditing()">Listo</button>
+          } @else {
+            <button
+              dnButton
+              variant="icon"
+              type="button"
+              aria-label="Editar accesos directos"
+              (click)="toggleEditing()"
+            >
+              <dn-icon name="edit" />
+            </button>
+          }
+        </div>
+        @if (editing()) {
+          @if (cards().length > 0) {
+            <ul class="home__rows" cdkDropList (cdkDropListDropped)="drop($event)">
+              @for (category of cards(); track category.id) {
+                <li class="home__row" cdkDrag>
+                  <button class="home__handle" type="button" cdkDragHandle aria-label="Mover">
+                    <dn-icon name="grip" />
+                  </button>
+                  <span
+                    class="home__row-icon"
+                    [style.--home-row-color]="'var(--dn-sys-color-category-' + category.color + ')'"
+                  >
+                    <dn-icon [name]="category.icon" />
+                  </span>
+                  <span class="home__row-name">{{ category.name }}</span>
+                  <button
+                    dnButton
+                    variant="icon"
+                    type="button"
+                    [attr.aria-label]="'Quitar ' + category.name + ' de accesos directos'"
+                    [disabled]="saving()"
+                    (click)="remove(category)"
+                  >
+                    <dn-icon name="close" />
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          @if (saveFailed()) {
+            <p class="home__message home__message--error" role="alert">No se ha podido guardar</p>
+          }
+          <div class="home__actions">
+            <button dnButton type="button" [disabled]="!canAdd() || saving()" (click)="openAdd()">
+              <dn-icon class="home__add-icon" name="add" />
+              Añadir
+            </button>
+            @if (!canAdd()) {
+              <p class="home__hint">Máximo 5</p>
+            }
+          </div>
+        } @else if (cards().length === 0) {
+          <div class="home__empty">
+            <p class="home__message">No tienes accesos directos</p>
+            <button dnButton type="button" (click)="openAdd()">
+              <dn-icon class="home__add-icon" name="add" />
+              Añadir
+            </button>
+          </div>
         } @else {
           <div class="home__list">
             <div class="l-flex l-flex--column l-flex--gap-3">
-              @for (category of month.categories; track category.id) {
-                <dn-category-card [category]="category" [currency]="currency()" />
+              @for (category of cards(); track category.id) {
+                <a class="home__shortcut" [routerLink]="['/categories', category.id]">
+                  <dn-category-card [category]="category" [currency]="currency()" />
+                </a>
               }
             </div>
           </div>
+        }
+        @if (addDialogOpen()) {
+          <dn-shortcut-add
+            [open]="addDialogOpen()"
+            [query]="addQuery()"
+            [options]="addOptions()"
+            [saving]="addSaving()"
+            [failed]="addFailed()"
+            (closed)="closeAdd()"
+            (queryChange)="addQuery.set($event)"
+            (add)="addShortcut($event)"
+          />
         }
       }
     }

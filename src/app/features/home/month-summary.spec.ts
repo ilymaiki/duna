@@ -3,11 +3,11 @@ import type { AppData, Category, Expense, Limit } from '../../data/models';
 import {
   buildBudget,
   buildSegments,
-  limitFor,
+  categoryMonthExpenses,
   limitPercent,
   limitStatus,
-  monthKey,
   monthTitle,
+  summarizeCategory,
   summarizeMonth,
 } from './month-summary';
 import type { CategorySummary } from './month-summary';
@@ -37,41 +37,17 @@ function data(parts: Partial<AppData>): AppData {
     version: 1,
     settings: { currency: 'EUR', name: 'Ana', welcomed: true, reduceMotion: false },
     categories: [category('a')],
+    shortcuts: [],
     expenses: [],
     limits: [],
     ...parts,
   };
 }
 
-describe('monthKey / monthTitle', () => {
-  it('builds the key from the local date', () => {
-    expect(monthKey(new Date(2026, 0, 31, 23, 59))).toBe('2026-01');
-    expect(monthKey(new Date(2026, 11, 1))).toBe('2026-12');
-  });
-
+describe('monthTitle', () => {
   it('titles January and December', () => {
     expect(monthTitle('2026-01')).toBe('Enero 2026');
     expect(monthTitle('2026-12')).toBe('Diciembre 2026');
-  });
-});
-
-describe('limitFor', () => {
-  const limits = [limit('a', '2026-10', 10000), limit('a', '2026-12', 15000), limit('b', '2026-09', 500)];
-
-  it('inherits the latest earlier limit', () => {
-    expect(limitFor(limits, 'a', '2026-11')).toBe(10000);
-  });
-
-  it('prefers the entry of the same month', () => {
-    expect(limitFor(limits, 'a', '2026-12')).toBe(15000);
-  });
-
-  it('ignores later months', () => {
-    expect(limitFor(limits, 'a', '2026-09')).toBeNull();
-  });
-
-  it('returns null without limit', () => {
-    expect(limitFor(limits, 'c', '2026-12')).toBeNull();
   });
 });
 
@@ -177,6 +153,66 @@ describe('summarizeMonth', () => {
     );
     expect(result.categories.map((c) => c.id)).toEqual(['a']);
     expect(result.totalCents).toBe(350);
+  });
+});
+
+describe('summarizeCategory', () => {
+  it('summarizes an active category like summarizeMonth', () => {
+    const d = data({
+      categories: [category('a'), category('b')],
+      expenses: [expense('a', '2026-12-05', 9000), expense('b', '2026-12-06', 100)],
+      limits: [limit('a', '2026-10', 10000)],
+    });
+    expect(summarizeCategory(d, 'a', '2026-12')).toEqual(summarizeMonth(d, '2026-12').categories[0]);
+  });
+
+  it('summarizes an archived category', () => {
+    const d = data({
+      categories: [category('a', true)],
+      expenses: [expense('a', '2026-12-05', 500), expense('a', '2026-11-30', 900)],
+      limits: [limit('a', '2026-12', 1000)],
+    });
+    expect(summarizeCategory(d, 'a', '2026-12')).toMatchObject({
+      id: 'a',
+      spentCents: 500,
+      limitCents: 1000,
+      remainingCents: 500,
+      percent: 50,
+      status: 'success',
+    });
+  });
+
+  it('returns nulls without limit and null for an unknown id', () => {
+    expect(summarizeCategory(data({}), 'a', '2026-12')).toMatchObject({
+      spentCents: 0,
+      limitCents: null,
+      remainingCents: null,
+    });
+    expect(summarizeCategory(data({}), 'zzz', '2026-12')).toBeNull();
+  });
+});
+
+describe('categoryMonthExpenses', () => {
+  it('keeps only that category and month, newest first', () => {
+    const d = data({
+      categories: [category('a'), category('b')],
+      expenses: [
+        expense('a', '2026-12-02', 1),
+        expense('b', '2026-12-03', 2),
+        expense('a', '2026-12-20', 3),
+        expense('a', '2026-11-30', 4),
+        expense('a', '2027-01-01', 5),
+        expense('a', '2026-12-10', 6),
+      ],
+    });
+    expect(categoryMonthExpenses(d, 'a', '2026-12').map((e) => e.amountCents)).toEqual([3, 6, 1]);
+  });
+
+  it('is empty without expenses and does not alter the data', () => {
+    const d = data({ expenses: [expense('a', '2026-12-02', 1), expense('a', '2026-12-09', 2)] });
+    expect(categoryMonthExpenses(d, 'x', '2026-12')).toEqual([]);
+    categoryMonthExpenses(d, 'a', '2026-12');
+    expect(d.expenses.map((e) => e.amountCents)).toEqual([1, 2]);
   });
 });
 

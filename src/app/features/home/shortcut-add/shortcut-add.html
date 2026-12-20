@@ -1,0 +1,58 @@
+<dn-dialog [open]="open()" title="Añadir acceso directo" (closed)="closed.emit()">
+  <div class="shortcut-add">
+    <div class="shortcut-add__search">
+      <dn-icon class="shortcut-add__search-icon" name="search" />
+      <input
+        dnField
+        class="shortcut-add__field"
+        type="search"
+        placeholder="Buscar categoría"
+        aria-label="Buscar categoría"
+        [value]="query()"
+        (input)="onQuery($event)"
+      />
+    </div>
+
+    @if (options().length > 0) {
+      <ul class="shortcut-add__list">
+        @for (category of options(); track category.id) {
+          <li class="shortcut-add__item">
+            <button
+              class="shortcut-add__option"
+              type="button"
+              [disabled]="saving()"
+              (click)="add.emit(category.id)"
+            >
+              <span
+                class="shortcut-add__icon"
+                [style.--shortcut-add-color]="'var(--dn-sys-color-category-' + category.color + ')'"
+              >
+                <dn-icon [name]="category.icon" />
+              </span>
+              <span class="shortcut-add__name">{{ category.name }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="shortcut-add__empty">
+        {{ hasQuery() ? 'No hay resultados' : 'No hay categorías' }}
+      </p>
+    }
+
+    @if (failed()) {
+      <p class="shortcut-add__error" role="alert">No se ha podido guardar</p>
+    }
+
+    <p class="shortcut-add__create">
+      ¿No existe la categoría que buscas?
+      <a
+        class="shortcut-add__link"
+        [routerLink]="['/categories/new']"
+        [queryParams]="createParams()"
+      >
+        Créala
+      </a>
+    </p>
+  </div>
+</dn-dialog>
