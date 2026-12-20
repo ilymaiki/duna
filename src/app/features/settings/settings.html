@@ -22,6 +22,17 @@
             <p class="settings__hint">Opcional. Sale en el saludo del inicio.</p>
             <div class="l-flex l-flex--align-items-center l-flex--gap-3">
               <button dnButton type="submit" [disabled]="!canSave()">Guardar</button>
+              @if (name() !== '') {
+                <button
+                  dnButton
+                  variant="text"
+                  type="button"
+                  [disabled]="saveState() === 'saving'"
+                  (click)="clearName()"
+                >
+                  Borrar nombre
+                </button>
+              }
               <p class="settings__status" role="status">
                 @switch (saveState()) {
                   @case ('saved') {
@@ -52,6 +63,15 @@
               <span class="settings__badge">Próximamente</span>
             </div>
             <div class="settings__row">
+              <span class="settings__name" id="settings-theme-label">Tono de la aplicación</span>
+              <dn-select
+                labelledby="settings-theme-label"
+                [options]="themeOptions"
+                [value]="theme()"
+                (changed)="onThemeChange($event)"
+              />
+            </div>
+            <div class="settings__row">
               <div class="settings__name">
                 <label for="settings-reduce-motion">Reducir animaciones</label>
                 @if (motion.system()) {
@@ -72,6 +92,9 @@
               />
             </div>
           </div>
+          @if (themeFailed()) {
+            <p class="settings__error" role="alert">No se ha podido guardar</p>
+          }
           @if (reduceMotionFailed()) {
             <p class="settings__error" role="alert">No se ha podido guardar</p>
           }

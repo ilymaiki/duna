@@ -8,7 +8,11 @@ type TransitionInfo = Parameters<
   NonNullable<ViewTransitionsFeatureOptions['onViewTransitionCreated']>
 >[0];
 
-function runTransition(active: boolean, fromPath = '') {
+const snapshot = (path: string) => ({
+  firstChild: { routeConfig: { path: '' }, firstChild: { routeConfig: { path } } },
+});
+
+function runTransition(active: boolean, fromPath = '', toPath = '') {
   const options = VIEW_TRANSITION_OPTIONS;
   TestBed.configureTestingModule({
     providers: [{ provide: ReduceMotion, useValue: { active: signal(active) } }],
@@ -19,7 +23,11 @@ function runTransition(active: boolean, fromPath = '') {
   TestBed.runInInjectionContext(() =>
     options.onViewTransitionCreated!({
       transition: { skipTransition, finished } as unknown as ViewTransition,
-      from: { firstChild: { routeConfig: { path: fromPath } } },
+      from:
+        fromPath === 'welcome'
+          ? { firstChild: { routeConfig: { path: fromPath } } }
+          : snapshot(fromPath),
+      to: snapshot(toPath),
     } as unknown as TransitionInfo),
   );
   return { options, skipTransition, finish, finished };
@@ -36,9 +44,24 @@ describe('appConfig view transitions', () => {
   });
 
   it('keeps the fade when motion is not reduced', () => {
-    const { skipTransition } = runTransition(false);
+    const { skipTransition } = runTransition(false, '', 'history');
     expect(skipTransition).not.toHaveBeenCalled();
     expect(rootClasses().contains(WELCOME_TRANSITION_CLASS)).toBe(false);
+  });
+
+  it('skips the fade when only the url changes within the same screen', () => {
+    const { skipTransition } = runTransition(false, '', '');
+    expect(skipTransition).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips the fade when entering a modal route', () => {
+    const { skipTransition } = runTransition(false, '', 'categories/:id');
+    expect(skipTransition).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips the fade when leaving a modal route', () => {
+    const { skipTransition } = runTransition(false, 'categories/new', '');
+    expect(skipTransition).toHaveBeenCalledTimes(1);
   });
 
   it('skips the fade when motion is reduced', () => {

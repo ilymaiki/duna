@@ -11,17 +11,11 @@
   --welcome-logo-size: var(--dn-sys-size-fab);
   --welcome-logo-radius: var(--dn-sys-radius-card);
   --welcome-logo-color: var(--dn-sys-color-accent);
-  --welcome-logo-start: var(--dn-sys-color-surface-raised);
-  --welcome-logo-end: var(--dn-sys-color-surface);
-  --welcome-logo-glow: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-fab-glow), transparent);
+  --welcome-logo-background: var(--dn-sys-color-surface-raised);
   --welcome-logo-border-width: var(--dn-sys-border-width-thin);
   --welcome-logo-border: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-fab-border), transparent);
   --welcome-logo-shadow: var(--dn-sys-shadow-fab);
-  --welcome-logo-angle: var(--dn-sys-angle-surface);
-  --welcome-logo-glow-stop: var(--dn-sys-stop-glow-strong);
-  --welcome-glow-stop: var(--dn-sys-stop-glow);
   --welcome-min-size: var(--dn-sys-size-screen);
-  --welcome-glow: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-hero-glow), transparent);
   --welcome-font-family-display: var(--dn-sys-font-family-display);
   --welcome-font-size-sm: var(--dn-sys-font-size-sm);
   --welcome-font-size-xxl: var(--dn-sys-font-size-xxl);
@@ -36,7 +30,6 @@
     calc(env(safe-area-inset-right) + var(--welcome-padding))
     calc(env(safe-area-inset-bottom) + var(--welcome-padding))
     calc(env(safe-area-inset-left) + var(--welcome-padding));
-  background: radial-gradient(circle at 50% 0%, var(--welcome-glow), transparent var(--welcome-glow-stop));
   color: var(--welcome-text-color);
 
   &__form {
@@ -53,9 +46,7 @@
     box-sizing: border-box;
     border: var(--welcome-logo-border-width) solid var(--welcome-logo-border);
     border-radius: var(--welcome-logo-radius);
-    background:
-      radial-gradient(circle at 100% 0%, var(--welcome-logo-glow), transparent var(--welcome-logo-glow-stop)),
-      linear-gradient(var(--welcome-logo-angle), var(--welcome-logo-start), var(--welcome-logo-end));
+    background: var(--welcome-logo-background);
     box-shadow: var(--welcome-logo-shadow);
     color: var(--welcome-logo-color);
   }

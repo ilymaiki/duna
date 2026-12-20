@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DataStore } from '../../data/data-store';
 import { createDefaultData } from '../../data/default-data';
-import type { AppData } from '../../data/models';
+import type { AppData, Theme } from '../../data/models';
 import { Icon } from '../../shared/icon/icon';
 import { ReduceMotion } from '../../shared/reduce-motion/reduce-motion';
 import { Settings } from './settings';
@@ -12,12 +12,15 @@ interface RenderOptions {
   reduceMotion?: boolean;
   system?: boolean;
   setReduceMotion?: (value: boolean) => Promise<boolean>;
+  theme?: Theme;
+  setTheme?: (value: Theme) => Promise<boolean>;
 }
 
 function render(setName: (name: string) => Promise<boolean>, options: RenderOptions = {}) {
   const initial = createDefaultData();
   initial.settings.name = 'Ana';
   initial.settings.reduceMotion = options.reduceMotion ?? false;
+  initial.settings.theme = options.theme ?? 'system';
   const data = signal<AppData | null>(initial);
   const setReduceMotion = options.setReduceMotion ?? (async () => true);
   const store = {
@@ -26,6 +29,11 @@ function render(setName: (name: string) => Promise<boolean>, options: RenderOpti
     setName: vi.fn(async (name: string) => {
       const ok = await setName(name);
       data.update((d) => (d === null ? d : { ...d, settings: { ...d.settings, name } }));
+      return ok;
+    }),
+    setTheme: vi.fn(async (value: Theme) => {
+      const ok = await (options.setTheme ?? (async () => true))(value);
+      data.update((d) => (d === null ? d : { ...d, settings: { ...d.settings, theme: value } }));
       return ok;
     }),
     setReduceMotion: vi.fn(async (value: boolean) => {
@@ -114,11 +122,85 @@ describe('Settings', () => {
     expect(button.disabled).toBe(true);
   });
 
+  it('clears and saves the name in one tap with Borrar nombre', async () => {
+    const { el, input, fixture, store } = render(vi.fn().mockResolvedValue(true));
+    const clear = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      b.textContent?.includes('Borrar nombre'),
+    )!;
+    clear.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(store.setName).toHaveBeenCalledWith('');
+    expect(input.value).toBe('');
+    expect(el.textContent).not.toContain('Borrar nombre');
+  });
+
   it('says it could not save when writing fails', async () => {
     const { el, type, submit } = render(vi.fn().mockRejectedValue(new Error('disk full')));
     type('Lucía');
     await submit();
     expect(el.querySelector('[role="status"]')?.textContent).toContain('No se ha podido guardar');
+  });
+
+  describe('Tono de la aplicación', () => {
+    function trigger(el: HTMLElement): HTMLButtonElement {
+      return el.querySelector<HTMLButtonElement>('dn-select .select__trigger')!;
+    }
+    async function choose(r: ReturnType<typeof render>, label: string) {
+      trigger(r.el).click();
+      r.fixture.detectChanges();
+      const option = Array.from(r.el.querySelectorAll<HTMLElement>('[role="option"]')).find(
+        (o) => o.textContent?.trim() === label,
+      )!;
+      option.click();
+      await r.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve));
+      r.fixture.detectChanges();
+    }
+
+    it('is a labelled app dropdown, not a native select', () => {
+      const r = render(vi.fn(), { theme: 'dark' });
+      expect(r.el.querySelector('select')).toBeNull();
+      expect(r.el.querySelector('#settings-theme-label')?.textContent?.trim()).toBe(
+        'Tono de la aplicación',
+      );
+      expect(trigger(r.el).textContent?.trim()).toBe('Oscuro');
+      expect(trigger(r.el).getAttribute('aria-labelledby')).toContain('settings-theme-label');
+    });
+
+    it('lists light, dark and system when opened, with the saved one selected', () => {
+      const r = render(vi.fn(), { theme: 'light' });
+      trigger(r.el).click();
+      r.fixture.detectChanges();
+      const options = Array.from(r.el.querySelectorAll<HTMLElement>('[role="option"]'));
+      expect(options.map((o) => o.textContent?.trim())).toEqual([
+        'Claro',
+        'Oscuro',
+        'Sistema',
+      ]);
+      expect(options.map((o) => o.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
+    });
+
+    it('shows the system tone by default', () => {
+      expect(trigger(render(vi.fn()).el).textContent?.trim()).toBe('Sistema');
+    });
+
+    it('saves the chosen tone', async () => {
+      const r = render(vi.fn());
+      await choose(r, 'Claro');
+      expect(r.store.setTheme).toHaveBeenCalledWith('light');
+      expect(trigger(r.el).textContent?.trim()).toBe('Claro');
+      expect(r.el.textContent).not.toContain('No se ha podido guardar');
+    });
+
+    it('says it could not save and keeps the saved tone when writing fails', async () => {
+      const r = render(vi.fn(), {
+        theme: 'light',
+        setTheme: vi.fn().mockRejectedValue(new Error('disk full')),
+      });
+      await choose(r, 'Oscuro');
+      expect(r.el.textContent).toContain('No se ha podido guardar');
+    });
   });
 
   describe('Reducir animaciones', () => {

@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { leaveDialogs } from './shared/dialog/leave-dialogs';
+import { ModalLayout } from './shared/modal-layout/modal-layout';
 import { onlyBeforeWelcome, requireWelcome } from './features/welcome/welcome-guards';
 
 const notFound = () =>
@@ -22,6 +24,7 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         title: 'DUNA',
+        canDeactivate: [leaveDialogs],
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
       {
@@ -31,22 +34,39 @@ export const routes: Routes = [
           import('./features/categories/category-list/category-list').then((m) => m.CategoryList),
       },
       {
-        path: 'categories/new',
-        title: 'Nueva categoría',
-        loadComponent: categoryForm,
-      },
-      {
-        path: 'categories/:id',
-        title: 'Categoría',
+        path: 'categories/archived',
+        title: 'Archivadas',
         loadComponent: () =>
-          import('./features/categories/category-detail/category-detail').then(
-            (m) => m.CategoryDetail,
+          import('./features/categories/category-archived/category-archived').then(
+            (m) => m.CategoryArchived,
           ),
       },
       {
-        path: 'categories/:id/edit',
-        title: 'Editar categoría',
-        loadComponent: categoryForm,
+        path: '',
+        component: ModalLayout,
+        children: [
+          {
+            path: 'categories/new',
+            title: 'Nueva categoría',
+            canDeactivate: [leaveDialogs],
+            loadComponent: categoryForm,
+          },
+          {
+            path: 'categories/:id',
+            title: 'Categoría',
+            canDeactivate: [leaveDialogs],
+            loadComponent: () =>
+              import('./features/categories/category-detail/category-detail').then(
+                (m) => m.CategoryDetail,
+              ),
+          },
+          {
+            path: 'categories/:id/edit',
+            title: 'Editar categoría',
+            canDeactivate: [leaveDialogs],
+            loadComponent: categoryForm,
+          },
+        ],
       },
       { path: 'history', title: 'Historial', loadComponent: notFound },
       {

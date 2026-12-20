@@ -7,14 +7,16 @@
   --app-text-color: var(--dn-sys-color-text);
   --app-header-size: var(--dn-sys-size-app-header);
   --app-tab-bar-size: var(--dn-sys-size-tab-bar);
+  --app-tab-bar-float: var(--dn-sys-space-2);
   --app-padding-block: var(--dn-sys-space-4);
+  --app-padding-end-block: var(--dn-sys-space-6);
   --app-min-block-size: var(--dn-sys-size-screen);
 
   --app-privateState-padding-start: calc(
     env(safe-area-inset-top) + var(--app-header-size) + var(--app-padding-block)
   );
   --app-privateState-padding-end: calc(
-    env(safe-area-inset-bottom) + var(--app-tab-bar-size) + var(--app-padding-block)
+    env(safe-area-inset-bottom) + var(--app-tab-bar-float) + var(--app-tab-bar-size) + var(--app-padding-end-block)
   );
   --app-privateState-padding-inline-start: env(safe-area-inset-left);
   --app-privateState-padding-inline-end: env(safe-area-inset-right);

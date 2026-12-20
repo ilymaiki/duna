@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DataStore } from '../../data/data-store';
-import type { Currency } from '../../data/models';
+import type { Currency, Theme } from '../../data/models';
 import { MAX_NAME_LENGTH, normalizeOptionalName } from '../../data/name';
 import { Button } from '../../shared/button/button';
 import { Field } from '../../shared/field/field';
 import { Icon } from '../../shared/icon/icon';
 import type { IconName } from '../../shared/icon/icons';
 import { ReduceMotion } from '../../shared/reduce-motion/reduce-motion';
+import { Select, type SelectOption } from '../../shared/select/select';
 import { Switch } from '../../shared/switch/switch';
 
 const CURRENCY_NAMES: Record<Currency, string> = {
@@ -14,6 +15,12 @@ const CURRENCY_NAMES: Record<Currency, string> = {
   GBP: 'Libra (£)',
   USD: 'Dólar ($)',
 };
+
+const THEME_OPTIONS: readonly SelectOption[] = [
+  { value: 'light', label: 'Claro' },
+  { value: 'dark', label: 'Oscuro' },
+  { value: 'system', label: 'Sistema' },
+];
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'failed';
 
@@ -30,7 +37,7 @@ const CREDIT_LINKS: readonly CreditLink[] = [
 ];
 
 @Component({
-  imports: [Button, Field, Icon, Switch],
+  imports: [Button, Field, Icon, Select, Switch],
   styleUrl: './settings.scss',
   templateUrl: './settings.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,6 +60,19 @@ export class Settings {
 
   protected readonly creditLinks = CREDIT_LINKS;
 
+  protected readonly themeOptions = THEME_OPTIONS;
+  protected readonly theme = computed(() => this.store.data()?.settings.theme ?? 'system');
+  protected readonly themeFailed = signal(false);
+
+  protected async onThemeChange(value: string): Promise<void> {
+    try {
+      await this.store.setTheme(value as Theme);
+      this.themeFailed.set(false);
+    } catch {
+      this.themeFailed.set(true);
+    }
+  }
+
   protected readonly motion = inject(ReduceMotion);
   protected readonly reduceMotionFailed = signal(false);
 
@@ -70,6 +90,20 @@ export class Settings {
   protected onInput(event: Event): void {
     this.draft.set((event.target as HTMLInputElement).value);
     this.saveState.set('idle');
+  }
+
+  protected async clearName(): Promise<void> {
+    if (this.saveState() === 'saving') {
+      return;
+    }
+    this.saveState.set('saving');
+    try {
+      await this.store.setName('');
+      this.draft.set(null);
+      this.saveState.set('saved');
+    } catch {
+      this.saveState.set('failed');
+    }
   }
 
   protected async saveName(event: Event): Promise<void> {

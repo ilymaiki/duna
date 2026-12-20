@@ -7,6 +7,7 @@ import { filter, map } from 'rxjs';
 import { AppHeader } from './shared/app-header/app-header';
 import { OpenDialogs } from './shared/dialog/open-dialogs';
 import { GoBack } from './shared/go-back/go-back';
+import { BackgroundPage } from './shared/modal-layout/background-page';
 import { TabBar } from './shared/tab-bar/tab-bar';
 
 export type Frame = 'tabs' | 'full';
@@ -57,6 +58,7 @@ export class App {
   );
 
   constructor() {
+    inject(BackgroundPage);
     if (!Capacitor.isNativePlatform()) {
       return;
     }
@@ -69,7 +71,7 @@ export class App {
       if (action === 'back') {
         this.goBack.go();
       } else if (action === 'home-edit') {
-        void this.router.navigate(['/'], { queryParams: { edit: '1' }, replaceUrl: true });
+        void this.router.navigate(['/'], { queryParams: { edit: '1', add: '1' }, replaceUrl: true });
       } else if (action === 'home') {
         void this.router.navigateByUrl('/');
       } else {
