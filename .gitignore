@@ -1,13 +1,6 @@
+# --- Private ---
 raw/
-schema/
-wiki/
-agents-plan/
-agents.config.json
-CLAUDE.md
-.claude/
-
-# --- Angular / Capacitor ---
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+.claude/settings.local.json
 
 # Compiled output
 /dist
@@ -30,12 +23,7 @@ yarn-error.log
 *.sublime-workspace
 
 # Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-!.vscode/mcp.json
+.vscode/
 .history/*
 
 # Miscellaneous
@@ -58,3 +46,8 @@ Thumbs.db
 /android/local.properties
 /android/capacitor-cordova-android-plugins
 /android/app/src/main/assets/public
+
+
+
+# Python
+__pycache__/
