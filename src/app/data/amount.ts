@@ -2,9 +2,15 @@ import type { Currency } from './models';
 
 const STORED_FORMAT = /^\d+\.\d{2}$/;
 
+const INPUT_FORMAT = /^\d+([.,]\d{1,2})?$/;
+
 const SYMBOLS: Record<Currency, string> = { EUR: '€', GBP: '£', USD: '$' };
 
 const integerFormatter = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
+
+export function currencySymbol(currency: Currency): string {
+  return SYMBOLS[currency];
+}
 
 export function parseAmount(text: string): number | null {
   if (!STORED_FORMAT.test(text)) {
@@ -13,6 +19,20 @@ export function parseAmount(text: string): number | null {
   const [integerPart, decimalPart] = text.split('.');
   const cents = Number(integerPart) * 100 + Number(decimalPart);
   return Number.isSafeInteger(cents) ? cents : null;
+}
+
+export function parseAmountInput(text: string): number | null {
+  const trimmed = text.trim();
+  if (!INPUT_FORMAT.test(trimmed)) {
+    return null;
+  }
+  const [integerPart, decimalPart = ''] = trimmed.split(/[.,]/);
+  const cents = Number(integerPart) * 100 + Number(decimalPart.padEnd(2, '0'));
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+
+export function formatAmountInput(cents: number): string {
+  return formatStoredAmount(cents).replace('.', ',');
 }
 
 export function formatStoredAmount(cents: number): string {

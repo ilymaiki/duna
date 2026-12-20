@@ -1,4 +1,5 @@
 import type { AppData, Category } from './models';
+import { defaultShortcuts } from './shortcuts';
 
 const PREDEFINED: Pick<Category, 'id' | 'name' | 'icon' | 'color' | 'description'>[] = [
   {
@@ -39,10 +40,16 @@ const PREDEFINED: Pick<Category, 'id' | 'name' | 'icon' | 'color' | 'description
 ];
 
 export function createDefaultData(): AppData {
+  const categories = PREDEFINED.map((category) => ({
+    ...category,
+    predefined: true,
+    archived: false,
+  }));
   return {
     version: 1,
     settings: { currency: 'EUR', name: '', welcomed: false, reduceMotion: false },
-    categories: PREDEFINED.map((category) => ({ ...category, predefined: true, archived: false })),
+    categories,
+    shortcuts: defaultShortcuts(categories),
     expenses: [],
     limits: [],
   };

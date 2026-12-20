@@ -11,6 +11,16 @@ describe('createDefaultData', () => {
     expect(data.limits).toEqual([]);
   });
 
+  it('starts with the five predefined shortcuts', () => {
+    expect(createDefaultData().shortcuts).toEqual([
+      'housing',
+      'groceries',
+      'transport',
+      'leisure',
+      'sporadic',
+    ]);
+  });
+
   it('starts with reduce motion off', () => {
     expect(createDefaultData().settings.reduceMotion).toBe(false);
   });

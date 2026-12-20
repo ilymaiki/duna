@@ -1,4 +1,6 @@
-import type { IconName } from '../shared/icon/icons';
+import type { CategoryIcon } from '../shared/icon/icons';
+
+export const MAX_SHORTCUTS = 5;
 
 export type Currency = 'EUR' | 'GBP' | 'USD';
 
@@ -10,7 +12,7 @@ export interface StoredCategory {
   description: string;
   predefined: boolean;
   archived: boolean;
-  icon: IconName;
+  icon: CategoryIcon;
   color: CategoryColor;
 }
 
@@ -26,7 +28,7 @@ export interface StoredExpense {
 export interface StoredLimit {
   categoryId: string;
   month: string;
-  amount: string;
+  amount: string | null;
 }
 
 export interface Settings {
@@ -40,6 +42,7 @@ export interface StoredData {
   version: 1;
   settings: Settings;
   categories: StoredCategory[];
+  shortcuts: string[];
   expenses: StoredExpense[];
   limits: StoredLimit[];
 }
@@ -51,13 +54,14 @@ export interface Expense extends Omit<StoredExpense, 'amount'> {
 }
 
 export interface Limit extends Omit<StoredLimit, 'amount'> {
-  amountCents: number;
+  amountCents: number | null;
 }
 
 export interface AppData {
   version: 1;
   settings: Settings;
   categories: Category[];
+  shortcuts: string[];
   expenses: Expense[];
   limits: Limit[];
 }

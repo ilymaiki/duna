@@ -1,6 +1,7 @@
-import { ICONS, type IconName } from '../shared/icon/icons';
+import { CATEGORY_ICONS, type CategoryIcon } from '../shared/icon/icons';
 import { formatStoredAmount, parseAmount } from './amount';
 import { normalizeName } from './name';
+import { cleanShortcuts, defaultShortcuts } from './shortcuts';
 import type {
   AppData,
   Category,
@@ -18,8 +19,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isIconName(value: unknown): value is IconName {
-  return typeof value === 'string' && Object.hasOwn(ICONS, value);
+function isCategoryIcon(value: unknown): value is CategoryIcon {
+  return typeof value === 'string' && (CATEGORY_ICONS as readonly string[]).includes(value);
 }
 
 function isColor(value: unknown): value is CategoryColor {
@@ -37,7 +38,7 @@ function parseCategory(value: unknown): Category | null {
     typeof description !== 'string' ||
     typeof predefined !== 'boolean' ||
     typeof archived !== 'boolean' ||
-    !isIconName(icon) ||
+    !isCategoryIcon(icon) ||
     !isColor(color)
   ) {
     return null;
@@ -76,7 +77,13 @@ function parseLimit(value: unknown): Limit | null {
     return null;
   }
   const { categoryId, month, amount } = value;
-  if (typeof categoryId !== 'string' || typeof month !== 'string' || typeof amount !== 'string') {
+  if (typeof categoryId !== 'string' || typeof month !== 'string') {
+    return null;
+  }
+  if (amount === null) {
+    return { categoryId, month, amountCents: null };
+  }
+  if (typeof amount !== 'string') {
     return null;
   }
   const amountCents = parseAmount(amount);
@@ -133,10 +140,15 @@ export function parseStoredData(raw: string): AppData | null {
   if (categories === null || expenses === null || limits === null) {
     return null;
   }
+  const rawShortcuts = json['shortcuts'] ?? defaultShortcuts(categories);
+  if (!Array.isArray(rawShortcuts) || !rawShortcuts.every((id) => typeof id === 'string')) {
+    return null;
+  }
   return {
     version: 1,
     settings: { currency: currency as Currency, name, welcomed, reduceMotion },
     categories,
+    shortcuts: cleanShortcuts(rawShortcuts as string[], categories),
     expenses,
     limits,
   };
@@ -152,13 +164,14 @@ export function serializeData(data: AppData): string {
       reduceMotion: data.settings.reduceMotion,
     },
     categories: data.categories.map((category): StoredCategory => ({ ...category })),
+    shortcuts: [...data.shortcuts],
     expenses: data.expenses.map(({ amountCents, ...rest }) => ({
       ...rest,
       amount: formatStoredAmount(amountCents),
     })),
     limits: data.limits.map(({ amountCents, ...rest }) => ({
       ...rest,
-      amount: formatStoredAmount(amountCents),
+      amount: amountCents === null ? null : formatStoredAmount(amountCents),
     })),
   };
   return JSON.stringify(stored, null, 2);
