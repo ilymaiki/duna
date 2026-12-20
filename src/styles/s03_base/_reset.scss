@@ -18,3 +18,11 @@ body {
   font-variant-numeric: tabular-nums;
   font-size: var(--dn-sys-font-size-md);
 }
+
+html:has(.home:not(.home--editing)) {
+  &,
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}

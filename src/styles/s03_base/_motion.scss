@@ -49,6 +49,12 @@
   animation: dn-fade-in var(--dn-sys-duration-welcome) var(--dn-sys-easing-standard) both;
 }
 
+:root.theme-transition::view-transition-old(root),
+:root.theme-transition::view-transition-new(root) {
+  animation-duration: var(--dn-sys-duration-theme);
+  animation-timing-function: var(--dn-sys-easing-gentle);
+}
+
 :root.reduce-motion {
   @each $key, $value in u.$duration {
     --dn-sys-duration-#{$key}: 0s;

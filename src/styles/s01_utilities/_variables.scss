@@ -5,22 +5,56 @@ $breakpoints: (
 );
 
 $colors: (
-  background: #14110d,
-  surface: #1d1914,
-  surface-raised: #27211a,
-  border: #3a3126,
-  text: #f5ebdd,
-  text-secondary: #b5a78f,
-  text-muted: #8a7d68,
-  accent: #fcda92,
-  accent-strong: #f99224,
-  accent-pressed: #fbce79,
+  background: #f2e4c9,
+  surface: #f9f0dc,
+  surface-raised: #fff9ea,
+  border: #d2bb91,
+  scrim: #2a1f14,
+  text: #2a1f14,
+  text-secondary: #5a4a36,
+  text-muted: #6f5d45,
+  accent: #9a5518,
+  accent-strong: #c4701f,
+  accent-pressed: #7f4412,
+  on-accent: #fff8ea,
+  success: #456f32,
+  warning: #80590c,
+  danger: #b03a2e,
+  danger-pressed: #962f25,
+  on-danger: #fff8ea,
+  info: #2c6a86,
+  category-1: #b8691f,
+  category-2: #c45a4c,
+  category-3: #a8629a,
+  category-4: #5f73b8,
+  category-5: #34828f,
+  category-6: #5e8f4a,
+  category-7: #857e1f,
+  category-8: #8f7355,
+  category-9: #a3841f,
+  category-10: #4f7fc0,
+  category-11: #8b5fc0,
+);
+
+// Same keys as $colors, for the dark tone: neutral black, with the dune color kept for the accent.
+$colors-dark: (
+  background: #0b0b0c,
+  surface: #151516,
+  surface-raised: #202022,
+  border: #38383b,
+  scrim: #000000,
+  text: #f4f4f2,
+  text-secondary: #bdbdb9,
+  text-muted: #90908c,
+  accent: #e8b86d,
+  accent-strong: #f0a040,
+  accent-pressed: #d9a55a,
   on-accent: #1a1206,
   success: #8fbf7a,
   warning: #f2c14e,
   danger: #ec6a5e,
   danger-pressed: #e55a4d,
-  on-danger: #1a1206,
+  on-danger: #1a0a08,
   info: #7fb2c9,
   category-1: #e8a05a,
   category-2: #d9786c,
@@ -30,11 +64,14 @@ $colors: (
   category-6: #8fbf7a,
   category-7: #c9c26b,
   category-8: #b79a7a,
+  category-9: #e0c36b,
+  category-10: #7fa6e0,
+  category-11: #b58fe0,
 );
 
 $font-family: (
-  body: "'DM Sans', system-ui, sans-serif",
-  display: "'Fraunces', Georgia, serif",
+  body: "'Inter', system-ui, sans-serif",
+  display: "'Unbounded', system-ui, sans-serif",
 );
 
 $font-weight: (
@@ -77,11 +114,16 @@ $font-size: (
 
 $size: (
   touch: 48px,
+  select: 2.5rem,
   icon: 24px,
   tab-bar: 64px,
   app-header: 56px,
   logo: 32px,
   form-max: 24rem,
+  dialog-max: 30rem,
+  dialog-tall: 40rem,
+  picker: 3.5rem,
+  picker-swatch: 3rem,
   fab: 56px,
   icon-badge: 40px,
   bar: 12px,
@@ -102,52 +144,55 @@ $opacity: (
 $scale: (
   pressed: 0.97,
   welcome-out: 0.94,
+  dialog-in: 0.97,
 );
 
 $duration: (
-  fade: 200ms,
+  fade: 350ms,
   drag: 200ms,
+  edit: 600ms,
   welcome: 600ms,
-  switch: 250ms,
+  theme: 700ms,
+  switch: 400ms,
+  backdrop: 700ms,
+  dialog: 550ms,
+  handoff: 550ms,
 );
 
 $duration-kept: (
-  switch: 400ms,
+  switch: 600ms,
 );
 
 $easing: (
   standard: cubic-bezier(0.2, 0, 0, 1),
+  gentle: cubic-bezier(0.1, 0.6, 0.2, 1),
 );
 
 $tint: (
   icon-badge: 20%,
-  hero-glow: 18%,
-  fab-glow: 55%,
   fab-border: 35%,
   glass: 16%,
   glass-faint: 4%,
   glass-edge: 60%,
   shine: 80%,
   shade: 55%,
-  backdrop: 70%,
+  backdrop: 45%,
   floor-shadow: 75%,
 );
 
-$angle: (
-  surface: 160deg,
-);
-
-$stop: (
-  glow: 60%,
-  glow-strong: 70%,
-);
-
 $layer: (
+  dropdown: 5,
   tab-bar: 10,
   app-header: 10,
 );
 
 $shadow: (
+  card: 0 2px 8px rgb(60 40 15 / 0.14),
+  raised: 0 6px 20px rgb(60 40 15 / 0.2),
+  fab: 0 4px 14px rgb(60 40 15 / 0.22),
+);
+
+$shadow-dark: (
   card: 0 2px 8px rgb(0 0 0 / 0.35),
   raised: 0 6px 20px rgb(0 0 0 / 0.5),
   fab: 0 4px 14px rgb(0 0 0 / 0.55),

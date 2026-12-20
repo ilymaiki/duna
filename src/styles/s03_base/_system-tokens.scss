@@ -1,7 +1,7 @@
 @use '../s01_utilities' as u;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   @each $key, $value in u.$colors {
     --dn-sys-color-#{$key}: #{$value};
@@ -45,16 +45,21 @@
   @each $key, $value in u.$tint {
     --dn-sys-tint-#{$key}: #{$value};
   }
-  @each $key, $value in u.$angle {
-    --dn-sys-angle-#{$key}: #{$value};
-  }
-  @each $key, $value in u.$stop {
-    --dn-sys-stop-#{$key}: #{$value};
-  }
   @each $key, $value in u.$layer {
     --dn-sys-layer-#{$key}: #{$value};
   }
   @each $key, $value in u.$shadow {
+    --dn-sys-shadow-#{$key}: #{$value};
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  @each $key, $value in u.$colors-dark {
+    --dn-sys-color-#{$key}: #{$value};
+  }
+  @each $key, $value in u.$shadow-dark {
     --dn-sys-shadow-#{$key}: #{$value};
   }
 }

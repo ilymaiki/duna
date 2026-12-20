@@ -1,5 +1,5 @@
-=== DM Sans ===
-Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+=== Inter ===
+Copyright The Inter Project Authors (see https://fonts.google.com/specimen/Inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
@@ -94,8 +94,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
-=== Fraunces ===
-Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+=== Unbounded ===
+Copyright The Unbounded Project Authors (see https://fonts.google.com/specimen/Unbounded)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
