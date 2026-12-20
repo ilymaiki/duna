@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import type { CategoryColor } from '../../../data/models';
 import { Icon } from '../../../shared/icon/icon';
 import { CATEGORY_ICONS, type CategoryIcon } from '../../../shared/icon/icons';
+import { categoryColorVar } from '../../../data/color';
 
 export const ICON_LABELS: Record<CategoryIcon, string> = {
   home: 'Hogar',
@@ -13,6 +14,8 @@ export const ICON_LABELS: Record<CategoryIcon, string> = {
   clothes: 'Ropa',
   education: 'Educación',
   travel: 'Viajes',
+  gift: 'Regalos',
+  pets: 'Mascotas',
   other: 'Otros',
 };
 
@@ -32,7 +35,7 @@ export class IconPicker {
 
   protected readonly groupName = `icon-picker-${nextId++}`;
   protected readonly options = CATEGORY_ICONS.map((icon) => ({ icon, label: ICON_LABELS[icon] }));
-  protected readonly colorVar = computed(() => `var(--dn-sys-color-category-${this.color()})`);
+  protected readonly colorVar = computed(() => categoryColorVar(this.color()));
 
   protected select(icon: CategoryIcon): void {
     this.valueChange.emit(icon);

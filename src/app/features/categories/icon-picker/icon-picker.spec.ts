@@ -10,7 +10,7 @@ function render(value: string = 'food') {
 }
 
 describe('IconPicker', () => {
-  it('renders the ten icons as a radio group with Spanish labels', () => {
+  it('renders the twelve icons as a radio group with Spanish labels', () => {
     const el = render().nativeElement as HTMLElement;
     expect(el.querySelector('[role="radiogroup"]')).toBeTruthy();
     const labels = Array.from(el.querySelectorAll('input')).map((i) => i.getAttribute('aria-label'));
@@ -24,6 +24,8 @@ describe('IconPicker', () => {
       'Ropa',
       'Educación',
       'Viajes',
+      'Regalos',
+      'Mascotas',
       'Otros',
     ]);
   });

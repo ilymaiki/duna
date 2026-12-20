@@ -1,8 +1,8 @@
 .icon-picker {
   --icon-picker-color: var(--dn-sys-color-category-1);
-  --icon-picker-gap: var(--dn-sys-space-2);
-  --icon-picker-columns: 5;
-  --icon-picker-size: var(--dn-sys-size-touch);
+  --icon-picker-gap: var(--dn-sys-space-3);
+  --icon-picker-columns: 6;
+  --icon-picker-size: var(--dn-sys-size-picker);
   --icon-picker-radius: var(--dn-sys-radius-field);
   --icon-picker-background: var(--dn-sys-color-surface-raised);
   --icon-picker-ring-color: var(--dn-sys-color-accent);
@@ -12,9 +12,9 @@
   --icon-picker-focus-width: var(--dn-sys-space-1);
 
   display: grid;
-  grid-template-columns: repeat(var(--icon-picker-columns), var(--icon-picker-size));
+  grid-template-columns: repeat(var(--icon-picker-columns), minmax(0, 1fr));
   gap: var(--icon-picker-gap);
-  justify-content: start;
+  justify-items: center;
 
   &__option {
     --icon-picker-privateState-border-color: var(--icon-picker-border-color);
@@ -25,8 +25,9 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    inline-size: var(--icon-picker-size);
-    block-size: var(--icon-picker-size);
+    inline-size: 100%;
+    max-inline-size: var(--icon-picker-size);
+    aspect-ratio: 1;
     border: var(--icon-picker-privateState-border-width) solid var(--icon-picker-privateState-border-color);
     border-radius: var(--icon-picker-radius);
     background: var(--icon-picker-background);

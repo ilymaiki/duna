@@ -1,92 +1,81 @@
 @if (missing()) {
   <ng-container *ngComponentOutlet="notFound" />
-} @else {
-  <main class="category-form">
-    <div class="category-form__header">
-      <button dnButton variant="icon" type="button" aria-label="Volver" (click)="cancel()">
-        <dn-icon name="back" />
-      </button>
-      <h1 class="category-form__title">{{ isEdit ? 'Editar categoría' : 'Nueva categoría' }}</h1>
+} @else if (pinOffer(); as offer) {
+  <dn-dialog #pinDialog [open]="true" title="¿Fijar categoría?" (closed)="declinePin()">
+    <p class="category-form__pin-text">
+      «{{ offer.name }}» ya está creada. ¿Quieres fijarla en Inicio?
+    </p>
+    <div dialogActions class="category-form__actions">
+      <button dnButton variant="text" type="button" (click)="pinDialog.close()">No</button>
+      <button dnButton type="button" [disabled]="pinning()" (click)="confirmPin()">Sí</button>
     </div>
-
+  </dn-dialog>
+} @else {
+  <dn-dialog
+    #dialog
+    [open]="true"
+    [title]="isEdit ? 'Editar categoría' : 'Nueva categoría'"
+    (closed)="cancel()"
+  >
     @if (store.status() === 'ready') {
-      <form class="category-form__card" novalidate (submit)="save($event)">
+      <form class="category-form" id="category-form" novalidate (submit)="save($event)">
         <div class="l-flex l-flex--column l-flex--gap-5">
-          <div class="l-flex l-flex--column l-flex--gap-2">
-            <label class="category-form__label" for="category-form-name">Nombre</label>
-            <input
-              dnField
-              id="category-form-name"
-              type="text"
-              autocapitalize="sentences"
-              enterkeyhint="next"
-              [attr.aria-invalid]="nameError() !== null"
-              [attr.aria-describedby]="nameError() !== null ? 'category-form-name-error' : null"
-              [value]="name()"
-              (input)="onText('name', $event)"
-            />
-            @if (nameError(); as error) {
-              <p class="category-form__error" id="category-form-name-error" role="alert">
-                {{ error }}
-              </p>
-            }
-          </div>
-
-          <div class="l-flex l-flex--column l-flex--gap-2">
-            <label class="category-form__label" for="category-form-description">Descripción</label>
-            <textarea
-              dnField
-              id="category-form-description"
-              autocapitalize="sentences"
-              [value]="description()"
-              (input)="onText('description', $event)"
-            ></textarea>
-            <p class="category-form__hint">Opcional.</p>
-          </div>
-
-          <div class="l-flex l-flex--column l-flex--gap-2">
-            <span class="category-form__label">Icono</span>
-            <dn-icon-picker
-              [value]="icon()"
-              [color]="color()"
-              (valueChange)="setDraft({ icon: $event })"
-            />
-          </div>
-
-          <div class="l-flex l-flex--column l-flex--gap-2">
-            <span class="category-form__label">Color</span>
-            <dn-color-picker [value]="color()" (valueChange)="setDraft({ color: $event })" />
-          </div>
-
-          <div class="l-flex l-flex--column l-flex--gap-2">
-            <label class="category-form__label" for="category-form-limit">Límite del mes</label>
-            <div class="l-flex l-flex--align-items-center l-flex--gap-3">
+          <div class="category-form__pair">
+            <div class="l-flex l-flex--column l-flex--gap-3">
+              <label class="category-form__label" for="category-form-name">
+                Nombre <span class="category-form__required" aria-hidden="true">*</span>
+              </label>
               <input
                 dnField
-                id="category-form-limit"
+                id="category-form-name"
                 type="text"
-                inputmode="decimal"
-                enterkeyhint="done"
-                placeholder="Sin límite"
-                [attr.aria-invalid]="limitError() !== null"
-                [attr.aria-describedby]="limitError() !== null ? 'category-form-limit-error' : null"
-                [value]="limit()"
-                (input)="onText('limit', $event)"
+                autocapitalize="sentences"
+                enterkeyhint="next"
+                required
+                [attr.aria-invalid]="nameError() !== null"
+                [attr.aria-describedby]="nameError() !== null ? 'category-form-name-error' : null"
+                [value]="name()"
+                (input)="onText('name', $event)"
               />
-              <span class="category-form__symbol" aria-hidden="true">{{ symbol() }}</span>
+              @if (nameError(); as error) {
+                <p class="category-form__error" id="category-form-name-error" role="alert">
+                  {{ error }}
+                </p>
+              }
             </div>
-            @if (limitError(); as error) {
-              <p class="category-form__error" id="category-form-limit-error" role="alert">
-                {{ error }}
-              </p>
-            }
+
+            <div class="l-flex l-flex--column l-flex--gap-3">
+              <label class="category-form__label" for="category-form-limit">Límite del mes</label>
+              <div class="l-flex l-flex--align-items-center l-flex--gap-3">
+                <input
+                  dnField
+                  id="category-form-limit"
+                  type="text"
+                  inputmode="decimal"
+                  enterkeyhint="done"
+                  placeholder="Sin límite"
+                  [attr.aria-invalid]="limitError() !== null"
+                  [attr.aria-describedby]="
+                    limitError() !== null ? 'category-form-limit-error' : null
+                  "
+                  [value]="limit()"
+                  (input)="onText('limit', $event)"
+                />
+                <span class="category-form__symbol" aria-hidden="true">{{ symbol() }}</span>
+              </div>
+              @if (limitError(); as error) {
+                <p class="category-form__error" id="category-form-limit-error" role="alert">
+                  {{ error }}
+                </p>
+              }
+            </div>
           </div>
 
           @if (showShortcut) {
-            <div class="l-flex l-flex--column l-flex--gap-2">
+            <div class="l-flex l-flex--column l-flex--gap-3">
               <div class="category-form__row">
                 <label class="category-form__name" for="category-form-shortcut">
-                  Añadir a accesos directos
+                  Añadir a fijadas
                 </label>
                 <input
                   dnSwitch
@@ -100,25 +89,56 @@
               </div>
               @if (shortcutsFull()) {
                 <p class="category-form__hint" id="category-form-shortcut-note">
-                  Ya tienes {{ maxShortcuts }} accesos directos
+                  Ya tienes {{ maxShortcuts }} fijadas
                 </p>
               }
             </div>
           }
 
           <div class="l-flex l-flex--column l-flex--gap-3">
-            <div class="l-flex l-flex--align-items-center l-flex--gap-3">
-              <button dnButton type="submit" [disabled]="saveState() === 'saving'">Guardar</button>
-              <button dnButton variant="text" type="button" (click)="cancel()">Cancelar</button>
-            </div>
-            @if (saveState() === 'failed') {
-              <p class="category-form__error" role="alert">No se ha podido guardar</p>
-            }
+            <dn-icon-picker
+              [value]="icon()"
+              [color]="color()"
+              (valueChange)="setDraft({ icon: $event })"
+            />
           </div>
+
+          <div class="l-flex l-flex--column l-flex--gap-3">
+            <dn-color-picker [value]="color()" (valueChange)="setDraft({ color: $event })" />
+          </div>
+
+          <div class="l-flex l-flex--column l-flex--gap-3">
+            <label class="category-form__label" for="category-form-description">Descripción</label>
+            <textarea
+              dnField
+              id="category-form-description"
+              class="category-form__description"
+              rows="1"
+              placeholder="Opcional"
+              autocapitalize="sentences"
+              [value]="description()"
+              (input)="onText('description', $event)"
+            ></textarea>
+          </div>
+
+          @if (saveState() === 'failed') {
+            <p class="category-form__error" role="alert">No se ha podido guardar</p>
+          }
         </div>
       </form>
     } @else if (store.status() === 'error') {
       <p class="category-form__error">No se han podido leer los datos</p>
     }
-  </main>
+    <div dialogActions class="category-form__actions">
+      <button dnButton variant="text" type="button" (click)="dialog.close()">Cancelar</button>
+      <button
+        dnButton
+        type="submit"
+        form="category-form"
+        [disabled]="saveState() === 'saving' || store.status() !== 'ready'"
+      >
+        Guardar
+      </button>
+    </div>
+  </dn-dialog>
 }

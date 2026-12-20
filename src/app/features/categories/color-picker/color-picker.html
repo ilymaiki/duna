@@ -1,20 +1,75 @@
-<div class="color-picker" role="radiogroup" aria-label="Color">
-  @for (color of options; track color) {
-    <label
-      class="color-picker__option"
-      [class.color-picker__option--selected]="color === value()"
-      [style.--color-picker-color]="'var(--dn-sys-color-category-' + color + ')'"
+<div class="color-picker">
+  <div class="color-picker__options" role="radiogroup" aria-label="Color">
+    @for (color of options; track color) {
+      <label
+        class="color-picker__option"
+        [class.color-picker__option--selected]="color === value()"
+        [style.--color-picker-color]="colorVar(color)"
+      >
+        <input
+          class="color-picker__input"
+          type="radio"
+          [name]="groupName"
+          [value]="color"
+          [checked]="color === value()"
+          [attr.aria-label]="'Color ' + color"
+          (change)="select(color)"
+        />
+        <span class="color-picker__swatch"></span>
+      </label>
+    }
+    <button
+      class="color-picker__option color-picker__option--custom"
+      [class.color-picker__option--selected]="customSelected()"
+      [style.--color-picker-color]="customValue()"
+      type="button"
+      aria-label="Color personalizado"
+      [attr.aria-expanded]="open()"
+      (click)="toggleCustom()"
     >
-      <input
-        class="color-picker__input"
-        type="radio"
-        [name]="groupName"
-        [value]="color"
-        [checked]="color === value()"
-        [attr.aria-label]="'Color ' + color"
-        (change)="select(color)"
-      />
-      <span class="color-picker__swatch"></span>
-    </label>
-  }
+      <span
+        class="color-picker__swatch"
+        [class.color-picker__swatch--add]="!customSelected()"
+      ></span>
+    </button>
+  </div>
+
+  <div
+    class="color-picker__reveal"
+    [class.color-picker__reveal--open]="open()"
+    [attr.inert]="open() ? null : ''"
+  >
+    <div class="color-picker__clip">
+      <div class="color-picker__panel">
+        <div
+          class="color-picker__area"
+          role="slider"
+          tabindex="0"
+          aria-label="Saturación y brillo"
+          [attr.aria-valuetext]="currentHex()"
+          [style.--color-picker-hue-color]="hueColor()"
+          (pointerdown)="onAreaPointer($event)"
+          (pointermove)="onAreaPointer($event)"
+          (keydown)="onAreaKey($event)"
+        >
+          <span
+            class="color-picker__thumb"
+            [style.left.%]="hsv().s * 100"
+            [style.top.%]="(1 - hsv().v) * 100"
+          ></span>
+        </div>
+        <input
+          class="color-picker__hue"
+          type="range"
+          min="0"
+          max="360"
+          step="1"
+          aria-label="Matiz"
+          [value]="hsv().h"
+          (input)="onHue($event)"
+        />
+        <span class="color-picker__hex">{{ currentHex() }}</span>
+      </div>
+    </div>
+  </div>
 </div>

@@ -11,7 +11,26 @@ interface RenderOptions {
   archive?: string[];
   shortcuts?: string[];
   keepActive?: boolean;
+  extra?: number;
+  expenseOn?: string;
 }
+
+const proto = HTMLDialogElement.prototype;
+const original = { showModal: proto.showModal, close: proto.close };
+
+beforeEach(() => {
+  proto.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  proto.close = function (this: HTMLDialogElement) {
+    this.removeAttribute('open');
+  };
+});
+
+afterEach(() => {
+  proto.showModal = original.showModal;
+  proto.close = original.close;
+});
 
 function render(options: RenderOptions = {}) {
   const initial = createDefaultData();
@@ -19,6 +38,22 @@ function render(options: RenderOptions = {}) {
   initial.categories.forEach((c) => {
     c.archived = options.keepActive === false ? true : archive.includes(c.id);
   });
+  for (let i = 0; i < (options.extra ?? 0); i++) {
+    initial.categories.push({
+      ...initial.categories[0],
+      id: `extra-${i}`,
+      name: `Extra ${i}`,
+      predefined: false,
+    });
+  }
+  if (options.expenseOn) {
+    initial.expenses.push({
+      id: 'e1',
+      categoryId: options.expenseOn,
+      amountCents: 100,
+      date: '2020-01-01',
+    } as AppData['expenses'][number]);
+  }
   if (options.shortcuts) {
     initial.shortcuts = options.shortcuts;
   }
@@ -31,7 +66,11 @@ function render(options: RenderOptions = {}) {
   });
   const fixture = TestBed.createComponent(CategoryList);
   fixture.detectChanges();
-  return { el: fixture.nativeElement as HTMLElement, total: initial.categories.length };
+  return { el: fixture.nativeElement as HTMLElement, total: initial.categories.length, fixture };
+}
+
+function renderWithFixture() {
+  return render();
 }
 
 describe('CategoryList', () => {
@@ -46,24 +85,25 @@ describe('CategoryList', () => {
     const { el, total } = render();
     expect(el.querySelectorAll('li a[href^="/categories/"]').length).toBe(total);
     expect(el.querySelector('a[href="/categories/housing"]')).not.toBeNull();
-    expect(el.textContent).toContain('Activas');
     expect(el.textContent).not.toContain('Archivadas');
   });
 
-  it('lists archived categories in their own section', () => {
+  it('links to the archived page instead of listing archived categories', () => {
     const { el, total } = render({ archive: ['housing'] });
-    expect(el.textContent).toContain('Archivadas');
-    const sections = el.querySelectorAll('section');
-    expect(sections[1].querySelectorAll('li').length).toBe(1);
-    expect(sections[0].querySelectorAll('li').length).toBe(total - 1);
+    expect(el.querySelectorAll('.category-list__item').length).toBe(total - 1);
+    expect(el.querySelector('a[href="/categories/housing"]')).toBeNull();
+    expect(el.querySelector('a[href="/categories/archived"]')?.textContent).toContain('Archivadas');
   });
 
-  it('shows the shortcut label only on shortcut rows', () => {
-    const { el } = render({ shortcuts: ['housing'] });
-    const labels = el.querySelectorAll('.category-list__tag');
-    expect(labels.length).toBe(1);
-    expect(labels[0].textContent).toContain('Acceso directo');
-    expect(el.querySelector('a[href="/categories/housing"]')?.textContent).toContain('Acceso directo');
+  it('lists pinned categories first, each with a pin', () => {
+    const { el, total } = render({ shortcuts: ['leisure'] });
+    const rows = el.querySelectorAll('.category-list__item');
+    expect(rows.length).toBe(total);
+    expect(rows[0].querySelector('a[href="/categories/leisure"]')).not.toBeNull();
+    expect(el.querySelectorAll('dn-icon[name="pin"], .category-list__pin').length).toBe(1);
+    expect(rows[0].textContent).toContain('Fijada');
+    expect(rows[1].textContent).not.toContain('Fijada');
+    expect(el.querySelector('.category-list__heading')).toBeNull();
   });
 
   it('shows the empty message without active categories', () => {
@@ -83,5 +123,78 @@ describe('CategoryList', () => {
     expect(el.querySelector('h1')?.textContent).toContain('Categorías');
     expect(el.querySelector('li')).toBeNull();
     expect(el.querySelector('.category-list__error')).toBeNull();
+  });
+
+  it('shows the categories 5 at a time with a pager', () => {
+    const { el, fixture } = render({ extra: 7 });
+    expect(el.querySelectorAll('.category-list__item').length).toBe(5);
+    expect(el.querySelector('.category-list__page')?.textContent).toContain('1 /');
+    const next = el.querySelector<HTMLButtonElement>('button[aria-label="Siguientes"]')!;
+    next.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.category-list__page')?.textContent).toContain('2 /');
+    expect(el.querySelectorAll('.category-list__item').length).toBeGreaterThan(0);
+    expect(el.querySelector<HTMLButtonElement>('button[aria-label="Anteriores"]')!.disabled).toBe(
+      false,
+    );
+  });
+
+  it('has no pager with 5 or fewer categories', () => {
+    const { el } = render({ keepActive: true });
+    if (el.querySelectorAll('.category-list__item').length <= 5) {
+      expect(el.querySelector('.category-list__pager')).toBeNull();
+    }
+  });
+
+  it('selects with a long press and deletes the selected categories', async () => {
+    vi.useFakeTimers();
+    try {
+      const { el, fixture } = render({ extra: 2 });
+      const store = TestBed.inject(DataStore) as unknown as { deleteCategory?: unknown };
+      const deleteCategory = vi.fn(async () => true);
+      store.deleteCategory = deleteCategory;
+      const link = el.querySelector<HTMLAnchorElement>('a[href="/categories/extra-0"]');
+      // extras may be on a later page; go there if needed
+      const target =
+        link ??
+        (() => {
+          el.querySelector<HTMLButtonElement>('button[aria-label="Siguientes"]')!.click();
+          fixture.detectChanges();
+          return el.querySelector<HTMLAnchorElement>('a[href="/categories/extra-0"]')!;
+        })();
+      target.dispatchEvent(new Event('pointerdown'));
+      vi.advanceTimersByTime(500);
+      target.dispatchEvent(new Event('pointerup'));
+      fixture.detectChanges();
+      expect(el.querySelector('.category-list__count')?.textContent).toContain('1');
+      const clickEvent = new MouseEvent('click', { cancelable: true, bubbles: true });
+      target.dispatchEvent(clickEvent);
+      expect(clickEvent.defaultPrevented).toBe(true);
+      fixture.detectChanges();
+      el.querySelector<HTMLButtonElement>('button[aria-label="Borrar seleccionadas"]')!.click();
+      fixture.detectChanges();
+      const confirm = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find(
+        (b) => b.textContent?.trim() === 'Borrar',
+      )!;
+      confirm.click();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(deleteCategory).toHaveBeenCalledWith('extra-0');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('sorts by name when asked', () => {
+    const { el, fixture } = renderWithFixture();
+    el.querySelector<HTMLButtonElement>('.category-list__sort')!.click();
+    fixture.detectChanges();
+    const option = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('.category-list__option'),
+    ).find((o) => o.textContent?.includes('Nombre (Z-A)'))!;
+    option.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.category-list__sort-value')?.textContent).toContain('Nombre (Z-A)');
+    const names = Array.from(el.querySelectorAll('.category-list__name')).map((n) => n.textContent);
+    expect(names).toEqual([...names].sort((a, b) => b!.localeCompare(a!, 'es')));
   });
 });

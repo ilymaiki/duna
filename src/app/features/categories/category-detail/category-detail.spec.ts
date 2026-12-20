@@ -72,6 +72,8 @@ function render(options: RenderOptions = {}) {
     archiveCategory: vi.fn(outcome),
     unarchiveCategory: vi.fn(outcome),
     deleteCategory: vi.fn(outcome),
+    addShortcut: vi.fn(outcome),
+    removeShortcut: vi.fn(outcome),
   };
   const goBack = { go: vi.fn() };
   TestBed.configureTestingModule({
@@ -93,7 +95,7 @@ function render(options: RenderOptions = {}) {
 }
 
 function openDialog(el: HTMLElement): HTMLDialogElement | null {
-  return el.querySelector<HTMLDialogElement>('dialog[open]');
+  return el.querySelectorAll<HTMLDialogElement>('dialog[open]')[1] ?? null;
 }
 
 function action(el: HTMLElement, text: string): HTMLButtonElement | undefined {
@@ -136,13 +138,32 @@ describe('CategoryDetail', () => {
     expect(el.textContent).not.toContain('Aún no hay gastos');
   });
 
-  it('links to edit and goes back with the back button', () => {
+  it('links to edit and goes back when the modal closes', () => {
     const { el, goBack } = render();
     const edit = el.querySelector<HTMLAnchorElement>('a[href="/categories/housing/edit"]');
     expect(edit?.textContent).toContain('Editar');
-    const back = el.querySelector<HTMLButtonElement>('button[aria-label="Volver"]')!;
+    const back = el.querySelector<HTMLButtonElement>('button[aria-label="Cerrar"]')!;
     back.click();
     expect(goBack.go).toHaveBeenCalled();
+  });
+
+  it('pins a category that is not pinned', async () => {
+    const { el, store, fixture } = render();
+    button(el, 'Fijar').click();
+    await fixture.whenStable();
+    expect(store.addShortcut).toHaveBeenCalledWith('housing');
+  });
+
+  it('unpins a pinned category', async () => {
+    const { el, store, fixture } = render({ shortcut: true });
+    button(el, 'Quitar de fijadas').click();
+    await fixture.whenStable();
+    expect(store.removeShortcut).toHaveBeenCalledWith('housing');
+  });
+
+  it('does not offer pinning for an archived category', () => {
+    const { el } = render({ archived: true });
+    expect(button(el, 'Fijar')).toBeUndefined();
   });
 
   it('archives directly without a shortcut', async () => {
@@ -150,7 +171,7 @@ describe('CategoryDetail', () => {
     button(el, 'Archivar').click();
     await fixture.whenStable();
     expect(store.archiveCategory).toHaveBeenCalledWith('housing');
-    expect(el.querySelector('dialog[open]')).toBeNull();
+    expect(openDialog(el)).toBeNull();
   });
 
   it('asks for confirmation when it has a shortcut', async () => {
@@ -159,31 +180,31 @@ describe('CategoryDetail', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(store.archiveCategory).not.toHaveBeenCalled();
-    const dialog = el.querySelector('dialog[open]')!;
+    const dialog = openDialog(el)!;
     expect(dialog.textContent).toContain('¿Archivar Piso?');
-    expect(dialog.textContent).toContain('Saldrá de tus accesos directos.');
+    expect(dialog.textContent).toContain('Saldrá de tus fijadas.');
   });
 
   it('archives after confirming', async () => {
     const { el, store, fixture } = render({ shortcut: true });
     button(el, 'Archivar').click();
     fixture.detectChanges();
-    button(el, 'Archivar', el.querySelector('dialog')!).click();
+    button(el, 'Archivar', el.querySelectorAll('dialog')[1]).click();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(store.archiveCategory).toHaveBeenCalledWith('housing');
-    expect(el.querySelector('dialog[open]')).toBeNull();
+    expect(openDialog(el)).toBeNull();
   });
 
   it('does not archive when cancelling', async () => {
     const { el, store, fixture } = render({ shortcut: true });
     button(el, 'Archivar').click();
     fixture.detectChanges();
-    button(el, 'Cancelar', el.querySelector('dialog')!).click();
+    button(el, 'Cancelar', el.querySelectorAll('dialog')[1]).click();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(store.archiveCategory).not.toHaveBeenCalled();
-    expect(el.querySelector('dialog[open]')).toBeNull();
+    expect(openDialog(el)).toBeNull();
   });
 
   it('unarchives without confirmation', async () => {
@@ -193,7 +214,7 @@ describe('CategoryDetail', () => {
     button(el, 'Desarchivar').click();
     await fixture.whenStable();
     expect(store.unarchiveCategory).toHaveBeenCalledWith('housing');
-    expect(el.querySelector('dialog[open]')).toBeNull();
+    expect(openDialog(el)).toBeNull();
   });
 
   it('shows an error when archiving fails', async () => {
@@ -304,12 +325,50 @@ describe('CategoryDetail', () => {
   it('shows the read error', () => {
     const { el } = render({ status: 'error' });
     expect(el.textContent).toContain('No se han podido leer los datos');
-    expect(el.querySelector('button[aria-label="Volver"]')).not.toBeNull();
+    expect(el.querySelector('button[aria-label="Cerrar"]')).not.toBeNull();
   });
 
   it('shows no content while loading', () => {
     const { el } = render({ status: 'loading' });
     expect(el.querySelector('h1')).toBeNull();
     expect(el.querySelector('.category-detail__error')).toBeNull();
+  });
+});
+
+describe('CategoryDetail actions layout', () => {
+  const proto2 = HTMLDialogElement.prototype;
+  const saved = { showModal: proto2.showModal, close: proto2.close };
+
+  beforeEach(() => {
+    proto2.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    proto2.close = function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
+
+  afterEach(() => {
+    proto2.showModal = saved.showModal;
+    proto2.close = saved.close;
+  });
+
+  it('makes edit wide on a predefined category', () => {
+    const { el } = render();
+    const edit = el.querySelector('a.category-detail__action')!;
+    expect(edit.classList.contains('category-detail__action--wide')).toBe(true);
+  });
+
+  it('keeps edit narrow on a custom category', () => {
+    const { el } = render({ custom: true });
+    const edit = el.querySelector('a.category-detail__action')!;
+    expect(edit.classList.contains('category-detail__action--wide')).toBe(false);
+  });
+
+  it('makes delete wide on an archived custom category', () => {
+    const { el } = render({ custom: true, archived: true });
+    const buttons = Array.from(el.querySelectorAll<HTMLElement>('.category-detail__action'));
+    const del = buttons.find((b) => b.textContent?.includes('Borrar'))!;
+    expect(del.classList.contains('category-detail__action--wide')).toBe(true);
   });
 });

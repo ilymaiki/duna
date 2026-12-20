@@ -7,9 +7,10 @@ import { DataStore } from '../../../data/data-store';
 import { MAX_SHORTCUTS, type CategoryColor } from '../../../data/models';
 import { limitFor, monthKey } from '../../../data/month';
 import { Button } from '../../../shared/button/button';
+import { Dialog } from '../../../shared/dialog/dialog';
+import { OpenDialogs } from '../../../shared/dialog/open-dialogs';
 import { Field } from '../../../shared/field/field';
 import { GoBack } from '../../../shared/go-back/go-back';
-import { Icon } from '../../../shared/icon/icon';
 import type { CategoryIcon } from '../../../shared/icon/icons';
 import { Switch } from '../../../shared/switch/switch';
 import { NotFound } from '../../not-found/not-found';
@@ -29,7 +30,7 @@ interface Draft {
 }
 
 @Component({
-  imports: [Button, ColorPicker, Field, Icon, IconPicker, NgComponentOutlet, Switch],
+  imports: [Button, ColorPicker, Dialog, Field, IconPicker, NgComponentOutlet, Switch],
   styleUrl: './category-form.scss',
   templateUrl: './category-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +39,7 @@ export class CategoryForm {
   protected readonly store = inject(DataStore);
   private readonly router = inject(Router);
   private readonly goBack = inject(GoBack);
+  private readonly openDialogs = inject(OpenDialogs);
 
   private readonly route = inject(ActivatedRoute).snapshot;
   private readonly id = this.route.paramMap.get('id');
@@ -66,6 +68,8 @@ export class CategoryForm {
   private readonly draft = signal<Draft>({});
   protected readonly submitted = signal(false);
   protected readonly saveState = signal<SaveState>('idle');
+  protected readonly pinOffer = signal<{ id: string; name: string } | null>(null);
+  protected readonly pinning = signal(false);
 
   protected readonly name = computed(
     () => this.draft().name ?? this.category()?.name ?? this.initialName,
@@ -125,16 +129,35 @@ export class CategoryForm {
     this.setDraft({ shortcut: (event.target as HTMLInputElement).checked });
   }
 
-  private backToHome(): Promise<boolean> {
-    return this.router.navigate(['/'], { queryParams: { edit: '1' }, replaceUrl: true });
+  private backToHome(reopenAdd = false): Promise<boolean> {
+    const queryParams = reopenAdd ? { edit: '1', add: '1' } : { edit: '1' };
+    return this.router.navigate(['/'], { queryParams, replaceUrl: true });
   }
 
   protected cancel(): void {
     if (this.fromHome) {
-      void this.backToHome();
+      void this.backToHome(true);
     } else {
       this.goBack.go();
     }
+  }
+
+  protected declinePin(): void {
+    void this.backToHome(true);
+  }
+
+  protected async confirmPin(): Promise<void> {
+    const offer = this.pinOffer();
+    if (offer === null || this.pinning()) {
+      return;
+    }
+    this.pinning.set(true);
+    try {
+      await this.store.addShortcut(offer.id);
+    } finally {
+      this.pinning.set(false);
+    }
+    await this.backToHome();
   }
 
   protected async save(event: Event): Promise<void> {
@@ -155,7 +178,7 @@ export class CategoryForm {
     try {
       if (this.id === null) {
         const id = await this.store.createCategory(input, {
-          addShortcut: this.fromHome || this.shortcut(),
+          addShortcut: !this.fromHome && this.shortcut(),
         });
         if (id === null) {
           this.saveState.set('failed');
@@ -163,7 +186,8 @@ export class CategoryForm {
         }
         this.saveState.set('idle');
         if (this.fromHome) {
-          await this.backToHome();
+          await this.openDialogs.leaveTop();
+          this.pinOffer.set({ id, name: validation.name });
         } else {
           await this.router.navigate(['/categories', id], { replaceUrl: true });
         }

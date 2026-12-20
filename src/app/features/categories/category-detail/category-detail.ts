@@ -11,6 +11,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { formatMoney } from '../../../data/amount';
 import { canDeleteCategory } from '../../../data/categories';
 import { DataStore } from '../../../data/data-store';
+import { MAX_SHORTCUTS } from '../../../data/models';
 import { monthKey } from '../../../data/month';
 import { Button } from '../../../shared/button/button';
 import { Dialog } from '../../../shared/dialog/dialog';
@@ -20,6 +21,7 @@ import { CategoryCard } from '../../home/category-card/category-card';
 import { categoryMonthExpenses, summarizeCategory } from '../../home/month-summary';
 import { NotFound } from '../../not-found/not-found';
 import { expenseDateLabel } from './expense-date';
+import { categoryColorVar } from '../../../data/color';
 
 @Component({
   imports: [Button, CategoryCard, Dialog, Icon, NgComponentOutlet, RouterLink],
@@ -49,8 +51,12 @@ export class CategoryDetail {
   protected readonly missing = computed(
     () => this.store.status() === 'ready' && this.category() === null,
   );
-  protected readonly colorVar = computed(
-    () => `var(--dn-sys-color-category-${this.category()?.color ?? 1})`,
+  protected readonly colorVar = computed(() => categoryColorVar(this.category()?.color ?? 1));
+  protected readonly pinned = computed(
+    () => this.store.data()?.shortcuts.includes(this.id) ?? false,
+  );
+  protected readonly pinsFull = computed(
+    () => (this.store.data()?.shortcuts.length ?? 0) >= MAX_SHORTCUTS,
   );
   protected readonly canDelete = computed(() => {
     const data = this.store.data();
@@ -92,6 +98,12 @@ export class CategoryDetail {
     this.archiveDialogOpen.set(false);
   }
 
+  protected async togglePin(): Promise<void> {
+    await this.change(() =>
+      this.pinned() ? this.store.removeShortcut(this.id) : this.store.addShortcut(this.id),
+    );
+  }
+
   protected async unarchive(): Promise<void> {
     await this.change(() => this.store.unarchiveCategory(this.id));
   }
@@ -103,10 +115,7 @@ export class CategoryDetail {
 
   protected async confirmDelete(): Promise<void> {
     this.deleteDialogOpen.set(false);
-    const deleted = await this.change(
-      () => this.store.deleteCategory(this.id),
-      this.deleteFailed,
-    );
+    const deleted = await this.change(() => this.store.deleteCategory(this.id), this.deleteFailed);
     if (deleted) {
       await this.router.navigate(['/categories'], { replaceUrl: true });
     }

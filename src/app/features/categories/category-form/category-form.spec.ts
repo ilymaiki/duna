@@ -7,6 +7,23 @@ import type { AppData } from '../../../data/models';
 import { GoBack } from '../../../shared/go-back/go-back';
 import { CategoryForm } from './category-form';
 
+const proto = HTMLDialogElement.prototype;
+const original = { showModal: proto.showModal, close: proto.close };
+
+beforeEach(() => {
+  proto.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  proto.close = function (this: HTMLDialogElement) {
+    this.removeAttribute('open');
+  };
+});
+
+afterEach(() => {
+  proto.showModal = original.showModal;
+  proto.close = original.close;
+});
+
 interface RenderOptions {
   id?: string;
   query?: Record<string, string>;
@@ -24,6 +41,7 @@ function render(options: RenderOptions = {}) {
     data: signal<AppData | null>(initial),
     createCategory: vi.fn(options.createCategory ?? (async () => 'new-id')),
     updateCategory: vi.fn(options.updateCategory ?? (async () => true)),
+    addShortcut: vi.fn(async () => true),
   };
   const router = { navigate: vi.fn(async () => true) };
   const goBack = { go: vi.fn() };
@@ -65,7 +83,7 @@ function render(options: RenderOptions = {}) {
 describe('CategoryForm', () => {
   it('starts a new category with other, the first free color and no limit', () => {
     const { el, field } = render();
-    expect(el.querySelector('h1')?.textContent).toContain('Nueva categoría');
+    expect(el.querySelector('h2')?.textContent).toContain('Nueva categoría');
     expect(field('name')!.value).toBe('');
     expect(field('limit')!.placeholder).toBe('Sin límite');
     expect(field('limit')!.value).toBe('');
@@ -94,7 +112,7 @@ describe('CategoryForm', () => {
       shortcuts: ['housing', 'groceries', 'transport', 'leisure', 'sporadic'],
     });
     expect(field('shortcut')!.disabled).toBe(true);
-    expect(el.textContent).toContain('Ya tienes 5 accesos directos');
+    expect(el.textContent).toContain('Ya tienes 5 fijadas');
   });
 
   it('shows the errors only after trying to save, and saves nothing', async () => {
@@ -125,29 +143,58 @@ describe('CategoryForm', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/categories', 'new-id'], { replaceUrl: true });
   });
 
-  it('creates with a shortcut and returns to home in edit mode with from=home', async () => {
-    const { type, submit, store, router, goBack } = render({ query: { from: 'home' } });
+  it('creates without a shortcut and asks to pin it with from=home', async () => {
+    const { el, type, submit, store, router, goBack } = render({ query: { from: 'home' } });
     type('name', 'Gimnasio');
     await submit();
     expect(store.createCategory).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Gimnasio' }),
-      { addShortcut: true },
+      { addShortcut: false },
     );
+    expect(el.querySelector('h2')?.textContent).toContain('¿Fijar categoría?');
+    expect(el.textContent).toContain('Gimnasio');
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(goBack.go).not.toHaveBeenCalled();
+  });
+
+  it('pins the new category and returns to home in edit mode when answering yes', async () => {
+    const { el, fixture, type, submit, store, router } = render({ query: { from: 'home' } });
+    type('name', 'Gimnasio');
+    await submit();
+    Array.from(el.querySelectorAll<HTMLButtonElement>('button'))
+      .find((b) => b.textContent?.trim() === 'Sí')!
+      .click();
+    await fixture.whenStable();
+    expect(store.addShortcut).toHaveBeenCalledWith('new-id');
     expect(router.navigate).toHaveBeenCalledWith(['/'], {
       queryParams: { edit: '1' },
       replaceUrl: true,
     });
-    expect(goBack.go).not.toHaveBeenCalled();
   });
 
-  it('cancels and goes back without creating with from=home', () => {
+  it('goes back to the add dialog without pinning when answering no', async () => {
+    const { el, fixture, type, submit, store, router } = render({ query: { from: 'home' } });
+    type('name', 'Gimnasio');
+    await submit();
+    Array.from(el.querySelectorAll<HTMLButtonElement>('button'))
+      .find((b) => b.textContent?.trim() === 'No')!
+      .click();
+    await fixture.whenStable();
+    expect(store.addShortcut).not.toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith(['/'], {
+      queryParams: { edit: '1', add: '1' },
+      replaceUrl: true,
+    });
+  });
+
+  it('cancels and reopens the add dialog on home without creating with from=home', () => {
     const { el, store, router, goBack } = render({ query: { from: 'home' } });
     const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('button'));
     buttons.find((b) => b.textContent?.trim() === 'Cancelar')!.click();
-    el.querySelector<HTMLButtonElement>('button[aria-label="Volver"]')!.click();
+    el.querySelector<HTMLButtonElement>('button[aria-label="Cerrar"]')!.click();
     expect(router.navigate).toHaveBeenCalledTimes(2);
     expect(router.navigate).toHaveBeenCalledWith(['/'], {
-      queryParams: { edit: '1' },
+      queryParams: { edit: '1', add: '1' },
       replaceUrl: true,
     });
     expect(store.createCategory).not.toHaveBeenCalled();
@@ -173,7 +220,7 @@ describe('CategoryForm', () => {
 
   it('fills the form when editing, with the limit in force this month', () => {
     const { el, field } = render({ id: 'leisure' });
-    expect(el.querySelector('h1')?.textContent).toContain('Editar categoría');
+    expect(el.querySelector('h2')?.textContent).toContain('Editar categoría');
     expect(field('name')!.value).toBe('Ocio');
     expect(field('limit')!.value).toBe('120,50');
     expect(field('shortcut')).toBeNull();
@@ -210,7 +257,7 @@ describe('CategoryForm', () => {
     const { el, goBack } = render();
     const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('button'));
     buttons.find((b) => b.textContent?.trim() === 'Cancelar')!.click();
-    el.querySelector<HTMLButtonElement>('button[aria-label="Volver"]')!.click();
+    el.querySelector<HTMLButtonElement>('button[aria-label="Cerrar"]')!.click();
     expect(goBack.go).toHaveBeenCalledTimes(2);
   });
 });
