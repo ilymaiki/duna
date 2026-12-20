@@ -1,6 +1,6 @@
-import { PRESET_COLORS } from './color';
-import type { AppData, Category, CategoryColor, Limit } from './models';
-import { limitFor } from './month';
+import { PRESET_COLORS } from '../values/color';
+import type { AppData, Category, CategoryColor, Limit } from '../models';
+import { limitFor } from '../values/month';
 
 const COLORS: CategoryColor[] = [...PRESET_COLORS];
 

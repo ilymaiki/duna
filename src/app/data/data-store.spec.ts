@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Preferences } from '@capacitor/preferences';
-import { createDefaultData } from './default-data';
+import { createDefaultData } from './storage/default-data';
 import { DataStore, type CategoryInput } from './data-store';
+import type { ExpenseInput } from './expenses/expenses';
 import type { AppData } from './models';
-import { serializeData } from './stored-data';
+import { serializeData } from './storage/stored-data';
 
 vi.mock('@capacitor/preferences', () => ({
   Preferences: { get: vi.fn(), set: vi.fn() },
@@ -110,6 +111,31 @@ describe('DataStore', () => {
     expect(Preferences.set).not.toHaveBeenCalled();
   });
 
+  it('saves the currency and updates the data', async () => {
+    vi.mocked(Preferences.get).mockResolvedValue({ value: serializeData(createDefaultData()) });
+    const store = TestBed.inject(DataStore);
+    await store.load();
+    expect(await store.setCurrency('GBP')).toBe(true);
+    expect(store.data()?.settings.currency).toBe('GBP');
+    const saved = vi.mocked(Preferences.set).mock.calls[0][0];
+    expect(JSON.parse(saved.value).settings.currency).toBe('GBP');
+  });
+
+  it('does not save the currency before the data is loaded', async () => {
+    const store = TestBed.inject(DataStore);
+    expect(await store.setCurrency('USD')).toBe(false);
+    expect(Preferences.set).not.toHaveBeenCalled();
+  });
+
+  it('keeps the saved currency when writing it fails', async () => {
+    vi.mocked(Preferences.get).mockResolvedValue({ value: serializeData(createDefaultData()) });
+    const store = TestBed.inject(DataStore);
+    await store.load();
+    vi.mocked(Preferences.set).mockRejectedValue(new Error('disk full'));
+    await expect(store.setCurrency('USD')).rejects.toThrow('disk full');
+    expect(store.data()?.settings.currency).toBe('EUR');
+  });
+
   it('saves reduce motion and updates the data', async () => {
     vi.mocked(Preferences.get).mockResolvedValue({ value: serializeData(createDefaultData()) });
     const store = TestBed.inject(DataStore);
@@ -123,9 +149,9 @@ describe('DataStore', () => {
 
     expect(await store.setReduceMotion(false)).toBe(true);
     expect(store.data()?.settings.reduceMotion).toBe(false);
-    expect(JSON.parse(vi.mocked(Preferences.set).mock.calls[1][0].value).settings.reduceMotion).toBe(
-      false,
-    );
+    expect(
+      JSON.parse(vi.mocked(Preferences.set).mock.calls[1][0].value).settings.reduceMotion,
+    ).toBe(false);
   });
 
   it('does not save reduce motion without data', async () => {
@@ -223,7 +249,9 @@ describe('DataStore', () => {
     await store.load();
     expect(await store.setName('')).toBe(true);
     expect(store.data()?.settings.welcomed).toBe(true);
-    expect(JSON.parse(vi.mocked(Preferences.set).mock.calls[0][0].value).settings.welcomed).toBe(true);
+    expect(JSON.parse(vi.mocked(Preferences.set).mock.calls[0][0].value).settings.welcomed).toBe(
+      true,
+    );
   });
 
   describe('categories and shortcuts', () => {
@@ -296,8 +324,13 @@ describe('DataStore', () => {
 
       it('writes the limit in the current month', async () => {
         const store = await loaded();
-        const id = await store.createCategory({ ...input, limitCents: 5050 }, { addShortcut: false });
-        expect(store.data()?.limits).toEqual([{ categoryId: id, month: '2026-12', amountCents: 5050 }]);
+        const id = await store.createCategory(
+          { ...input, limitCents: 5050 },
+          { addShortcut: false },
+        );
+        expect(store.data()?.limits).toEqual([
+          { categoryId: id, month: '2026-12', amountCents: 5050 },
+        ]);
         expect(savedData().limits).toEqual([{ categoryId: id, month: '2026-12', amount: '50.50' }]);
       });
 
@@ -335,7 +368,9 @@ describe('DataStore', () => {
         data.categories[0].archived = true;
         data.shortcuts = data.shortcuts.filter((id) => id !== 'housing');
         const store = await loaded(data);
-        expect(await store.createCategory({ ...input, name: 'PISO' }, { addShortcut: false })).toBeNull();
+        expect(
+          await store.createCategory({ ...input, name: 'PISO' }, { addShortcut: false }),
+        ).toBeNull();
         expect(Preferences.set).not.toHaveBeenCalled();
       });
 
@@ -350,7 +385,9 @@ describe('DataStore', () => {
         ['fractional limit', { limitCents: 1.5 }],
       ])('does not create a category with an invalid input (%s)', async (_label, overrides) => {
         const store = await loaded();
-        expect(await store.createCategory({ ...input, ...overrides }, { addShortcut: false })).toBeNull();
+        expect(
+          await store.createCategory({ ...input, ...overrides }, { addShortcut: false }),
+        ).toBeNull();
         expect(Preferences.set).not.toHaveBeenCalled();
       });
 
@@ -364,7 +401,80 @@ describe('DataStore', () => {
         const store = await loaded();
         const before = store.data();
         vi.mocked(Preferences.set).mockRejectedValue(new Error('disk full'));
-        await expect(store.createCategory(input, { addShortcut: true })).rejects.toThrow('disk full');
+        await expect(store.createCategory(input, { addShortcut: true })).rejects.toThrow(
+          'disk full',
+        );
+        expect(store.data()).toBe(before);
+      });
+    });
+
+    describe('addExpense', () => {
+      const expense: ExpenseInput = {
+        categoryId: 'housing',
+        title: 'Rent',
+        amountCents: 3050,
+        date: '2026-12-10',
+        description: '',
+      };
+
+      it('creates the expense at the end and saves it', async () => {
+        const store = await loaded();
+        const id = await store.addExpense(expense);
+        expect(id).toEqual(expect.any(String));
+        expect(store.data()?.expenses.at(-1)).toEqual({
+          id,
+          categoryId: 'housing',
+          title: 'Rent',
+          amountCents: 3050,
+          date: '2026-12-10',
+        });
+        expect(Preferences.set).toHaveBeenCalledTimes(1);
+        const saved = savedData().expenses.at(-1);
+        expect(saved.id).toBe(id);
+        expect(saved.amount).toBe('30.50');
+        expect(saved).not.toHaveProperty('description');
+      });
+
+      it('saves the trimmed description', async () => {
+        const store = await loaded();
+        await store.addExpense({ ...expense, description: '  First month  ' });
+        expect(store.data()?.expenses.at(-1)?.description).toBe('First month');
+        expect(savedData().expenses.at(-1).description).toBe('First month');
+      });
+
+      it.each([
+        ['unknown category', { categoryId: 'nope' }],
+        ['archived category', { categoryId: 'archived' }],
+        ['empty title', { title: '   ' }],
+        ['zero amount', { amountCents: 0 }],
+        ['future date', { date: '2026-12-16' }],
+        ['invalid date', { date: '2026-02-30' }],
+        ['long description', { description: 'a'.repeat(201) }],
+      ])('does not add an expense with an invalid input (%s)', async (_label, overrides) => {
+        const data = customData();
+        data.categories.push({
+          ...data.categories[0],
+          id: 'archived',
+          name: 'Old',
+          archived: true,
+        });
+        const store = await loaded(data);
+        expect(await store.addExpense({ ...expense, ...overrides })).toBeNull();
+        expect(store.data()?.expenses).toEqual([]);
+        expect(Preferences.set).not.toHaveBeenCalled();
+      });
+
+      it('does nothing without data', async () => {
+        const store = TestBed.inject(DataStore);
+        expect(await store.addExpense(expense)).toBeNull();
+        expect(Preferences.set).not.toHaveBeenCalled();
+      });
+
+      it('keeps the data when writing fails', async () => {
+        const store = await loaded();
+        const before = store.data();
+        vi.mocked(Preferences.set).mockRejectedValue(new Error('disk full'));
+        await expect(store.addExpense(expense)).rejects.toThrow('disk full');
         expect(store.data()).toBe(before);
       });
     });
@@ -430,33 +540,49 @@ describe('DataStore', () => {
 
       it('writes a new limit in the current month', async () => {
         const store = await loaded(customData());
-        expect(await store.updateCategory('custom', { ...input, name: 'Gym', limitCents: 3000 })).toBe(true);
-        expect(store.data()?.limits).toEqual([{ categoryId: 'custom', month: '2026-12', amountCents: 3000 }]);
+        expect(
+          await store.updateCategory('custom', { ...input, name: 'Gym', limitCents: 3000 }),
+        ).toBe(true);
+        expect(store.data()?.limits).toEqual([
+          { categoryId: 'custom', month: '2026-12', amountCents: 3000 },
+        ]);
       });
 
       it('writes null in the current month when removing an inherited limit', async () => {
         const data = customData();
         data.limits = [{ categoryId: 'custom', month: '2026-10', amountCents: 3000 }];
         const store = await loaded(data);
-        expect(await store.updateCategory('custom', { ...input, name: 'Gym', limitCents: null })).toBe(true);
+        expect(
+          await store.updateCategory('custom', { ...input, name: 'Gym', limitCents: null }),
+        ).toBe(true);
         expect(store.data()?.limits).toEqual([
           { categoryId: 'custom', month: '2026-10', amountCents: 3000 },
           { categoryId: 'custom', month: '2026-12', amountCents: null },
         ]);
-        expect(savedData().limits[1]).toEqual({ categoryId: 'custom', month: '2026-12', amount: null });
+        expect(savedData().limits[1]).toEqual({
+          categoryId: 'custom',
+          month: '2026-12',
+          amount: null,
+        });
       });
 
       it('does not add a limit entry when the limit is the same', async () => {
         const data = customData();
         data.limits = [{ categoryId: 'custom', month: '2026-10', amountCents: 3000 }];
         const store = await loaded(data);
-        expect(await store.updateCategory('custom', { ...input, name: 'Gym', limitCents: 3000 })).toBe(true);
-        expect(store.data()?.limits).toEqual([{ categoryId: 'custom', month: '2026-10', amountCents: 3000 }]);
+        expect(
+          await store.updateCategory('custom', { ...input, name: 'Gym', limitCents: 3000 }),
+        ).toBe(true);
+        expect(store.data()?.limits).toEqual([
+          { categoryId: 'custom', month: '2026-10', amountCents: 3000 },
+        ]);
       });
 
       it('does not add a limit entry when there is no limit and none is given', async () => {
         const store = await loaded(customData());
-        expect(await store.updateCategory('custom', { ...input, name: 'Gym', limitCents: null })).toBe(true);
+        expect(
+          await store.updateCategory('custom', { ...input, name: 'Gym', limitCents: null }),
+        ).toBe(true);
         expect(store.data()?.limits).toEqual([]);
       });
 
@@ -464,8 +590,12 @@ describe('DataStore', () => {
         const data = customData();
         data.limits = [{ categoryId: 'custom', month: '2026-12', amountCents: 3000 }];
         const store = await loaded(data);
-        expect(await store.updateCategory('custom', { ...input, name: 'Gym', limitCents: 4000 })).toBe(true);
-        expect(store.data()?.limits).toEqual([{ categoryId: 'custom', month: '2026-12', amountCents: 4000 }]);
+        expect(
+          await store.updateCategory('custom', { ...input, name: 'Gym', limitCents: 4000 }),
+        ).toBe(true);
+        expect(store.data()?.limits).toEqual([
+          { categoryId: 'custom', month: '2026-12', amountCents: 4000 },
+        ]);
       });
 
       it('does nothing without data', async () => {
@@ -478,7 +608,9 @@ describe('DataStore', () => {
         const store = await loaded(customData());
         const before = store.data();
         vi.mocked(Preferences.set).mockRejectedValue(new Error('disk full'));
-        await expect(store.updateCategory('custom', { ...input, name: 'Gym 2' })).rejects.toThrow('disk full');
+        await expect(store.updateCategory('custom', { ...input, name: 'Gym 2' })).rejects.toThrow(
+          'disk full',
+        );
         expect(store.data()).toBe(before);
       });
     });
@@ -536,6 +668,24 @@ describe('DataStore', () => {
       });
     });
 
+    describe('deleteAllExpenses and resetAll', () => {
+      it('deleteAllExpenses empties the expenses and keeps the rest', async () => {
+        const store = await loaded();
+        const before = store.data()!;
+        expect(await store.deleteAllExpenses()).toBe(true);
+        expect(store.data()!.expenses).toEqual([]);
+        expect(store.data()!.categories).toEqual(before.categories);
+        expect(store.data()!.settings).toEqual(before.settings);
+      });
+
+      it('resetAll goes back to the default data, welcome included', async () => {
+        const store = await loaded();
+        await store.completeWelcome('Ana');
+        expect(await store.resetAll()).toBe(true);
+        expect(store.data()).toEqual(createDefaultData());
+      });
+    });
+
     describe('deleteCategory', () => {
       it('deletes a custom category with its limits and shortcut', async () => {
         const data = customData();
@@ -549,7 +699,9 @@ describe('DataStore', () => {
         expect(await store.deleteCategory('custom')).toBe(true);
         expect(store.data()?.categories.some((c) => c.id === 'custom')).toBe(false);
         expect(store.data()?.shortcuts).toEqual(['housing']);
-        expect(store.data()?.limits).toEqual([{ categoryId: 'housing', month: '2026-10', amountCents: 500 }]);
+        expect(store.data()?.limits).toEqual([
+          { categoryId: 'housing', month: '2026-10', amountCents: 500 },
+        ]);
         expect(savedData().categories.some((c: { id: string }) => c.id === 'custom')).toBe(false);
       });
 
@@ -639,10 +791,28 @@ describe('DataStore', () => {
       it('moves a shortcut forward and backward', async () => {
         const store = await loaded();
         expect(await store.moveShortcut(0, 2)).toBe(true);
-        expect(store.data()?.shortcuts).toEqual(['groceries', 'transport', 'housing', 'leisure', 'sporadic']);
+        expect(store.data()?.shortcuts).toEqual([
+          'groceries',
+          'transport',
+          'housing',
+          'leisure',
+          'sporadic',
+        ]);
         expect(await store.moveShortcut(4, 1)).toBe(true);
-        expect(store.data()?.shortcuts).toEqual(['groceries', 'sporadic', 'transport', 'housing', 'leisure']);
-        expect(savedData().shortcuts).toEqual(['groceries', 'sporadic', 'transport', 'housing', 'leisure']);
+        expect(store.data()?.shortcuts).toEqual([
+          'groceries',
+          'sporadic',
+          'transport',
+          'housing',
+          'leisure',
+        ]);
+        expect(savedData().shortcuts).toEqual([
+          'groceries',
+          'sporadic',
+          'transport',
+          'housing',
+          'leisure',
+        ]);
       });
 
       it.each([

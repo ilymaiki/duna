@@ -1,8 +1,10 @@
-import { isCategoryColor } from './color';
-import { CATEGORY_ICONS, type CategoryIcon } from '../shared/icon/icons';
-import { formatStoredAmount, parseAmount } from './amount';
-import { normalizeName } from './name';
-import { cleanShortcuts, defaultShortcuts } from './shortcuts';
+import { isCategoryColor } from '../values/color';
+import { CATEGORY_ICONS, type CategoryIcon } from '../../shared/icon/icons';
+import { formatStoredAmount, parseAmount } from '../values/amount';
+import { isValidIsoDate } from '../values/date';
+import { normalizeName } from '../values/name';
+import { cleanShortcuts, defaultShortcuts } from '../categories/shortcuts';
+import { MAX_MONTH_START_DAY } from '../models';
 import type {
   AppData,
   Category,
@@ -10,13 +12,15 @@ import type {
   Currency,
   Expense,
   Limit,
+  MoneyFormat,
   StoredCategory,
   StoredData,
   Theme,
-} from './models';
+} from '../models';
 
 const CURRENCIES: readonly string[] = ['EUR', 'GBP', 'USD'];
 const THEMES: readonly string[] = ['light', 'dark', 'system'];
+const MONEY_FORMATS: readonly string[] = ['comma', 'plain', 'point'];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -61,7 +65,7 @@ function parseExpense(value: unknown): Expense | null {
     return null;
   }
   const amountCents = parseAmount(amount);
-  if (amountCents === null) {
+  if (amountCents === null || amountCents === 0 || !isValidIsoDate(date) || title.trim() === '') {
     return null;
   }
   const expense: Expense = { id, categoryId, title, amountCents, date };
@@ -133,8 +137,21 @@ export function parseStoredData(raw: string): AppData | null {
   if (typeof reduceMotion !== 'boolean') {
     return null;
   }
-  const theme = json['settings']['theme'] ?? 'system';
+  const theme = json['settings']['theme'] ?? 'dark';
   if (typeof theme !== 'string' || !THEMES.includes(theme)) {
+    return null;
+  }
+  const monthStartDay = json['settings']['monthStartDay'] ?? 1;
+  if (
+    typeof monthStartDay !== 'number' ||
+    !Number.isInteger(monthStartDay) ||
+    monthStartDay < 1 ||
+    monthStartDay > MAX_MONTH_START_DAY
+  ) {
+    return null;
+  }
+  const moneyFormat = json['settings']['moneyFormat'] ?? 'comma';
+  if (typeof moneyFormat !== 'string' || !MONEY_FORMATS.includes(moneyFormat)) {
     return null;
   }
   const categories = parseList(json['categories'], parseCategory);
@@ -143,13 +160,25 @@ export function parseStoredData(raw: string): AppData | null {
   if (categories === null || expenses === null || limits === null) {
     return null;
   }
+  const categoryIds = new Set(categories.map((category) => category.id));
+  if (expenses.some((expense) => !categoryIds.has(expense.categoryId))) {
+    return null;
+  }
   const rawShortcuts = json['shortcuts'] ?? defaultShortcuts(categories);
   if (!Array.isArray(rawShortcuts) || !rawShortcuts.every((id) => typeof id === 'string')) {
     return null;
   }
   return {
     version: 1,
-    settings: { currency: currency as Currency, name, welcomed, reduceMotion, theme: theme as Theme },
+    settings: {
+      currency: currency as Currency,
+      name,
+      welcomed,
+      reduceMotion,
+      theme: theme as Theme,
+      monthStartDay,
+      moneyFormat: moneyFormat as MoneyFormat,
+    },
     categories,
     shortcuts: cleanShortcuts(rawShortcuts as string[], categories),
     expenses,
@@ -166,6 +195,8 @@ export function serializeData(data: AppData): string {
       welcomed: data.settings.welcomed,
       reduceMotion: data.settings.reduceMotion,
       theme: data.settings.theme,
+      monthStartDay: data.settings.monthStartDay,
+      moneyFormat: data.settings.moneyFormat,
     },
     categories: data.categories.map((category): StoredCategory => ({ ...category })),
     shortcuts: [...data.shortcuts],

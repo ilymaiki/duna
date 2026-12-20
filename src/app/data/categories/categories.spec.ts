@@ -6,15 +6,10 @@ import {
   isCategoryNameTaken,
   setLimitForMonth,
 } from './categories';
-import { createDefaultData } from './default-data';
-import type { Category, CategoryColor, Limit } from './models';
+import { createDefaultData } from '../storage/default-data';
+import type { Category, CategoryColor, Limit } from '../models';
 
-function custom(
-  id: string,
-  name = id,
-  color: CategoryColor = 1,
-  archived = false,
-): Category {
+function custom(id: string, name = id, color: CategoryColor = 1, archived = false): Category {
   return { id, name, description: '', predefined: false, archived, icon: 'other', color };
 }
 
@@ -61,7 +56,9 @@ describe('firstFreeColor', () => {
   });
 
   it('returns 1 when all colors are used', () => {
-    const all = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as CategoryColor[]).map((c) => custom(`c${c}`, `c${c}`, c));
+    const all = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as CategoryColor[]).map((c) =>
+      custom(`c${c}`, `c${c}`, c),
+    );
     expect(firstFreeColor(all)).toBe(1);
   });
 });
@@ -119,10 +116,7 @@ describe('setLimitForMonth', () => {
 
   it('replaces the entry of that category and month', () => {
     const result = setLimitForMonth(limits, 'b', '2026-12', 2000);
-    expect(result).toEqual([
-      limits[0],
-      { categoryId: 'b', month: '2026-12', amountCents: 2000 },
-    ]);
+    expect(result).toEqual([limits[0], { categoryId: 'b', month: '2026-12', amountCents: 2000 }]);
   });
 
   it('writes null to remove an inherited limit', () => {

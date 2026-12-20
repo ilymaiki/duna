@@ -41,9 +41,12 @@ describe('parseAmountInput', () => {
     expect(parseAmountInput(text)).toBe(cents);
   });
 
-  it.each(['', '   ', ',5', '1,', '1,234', '-1', '1,2,3', 'abc', '1 000', '1e3'])('rejects %j', (text) => {
-    expect(parseAmountInput(text)).toBeNull();
-  });
+  it.each(['', '   ', ',5', '1,', '1,234', '-1', '1,2,3', 'abc', '1 000', '1e3'])(
+    'rejects %j',
+    (text) => {
+      expect(parseAmountInput(text)).toBeNull();
+    },
+  );
 
   it('rejects amounts above the safe integer limit', () => {
     expect(parseAmountInput('99999999999999999999')).toBeNull();
@@ -78,8 +81,15 @@ describe('formatMoney', () => {
     expect(formatMoney(0, 'EUR')).toBe('0,00 €');
   });
 
-  it('groups thousands as Intl does for es-ES', () => {
-    expect(formatMoney(123400, 'EUR')).toBe('1234,00 €');
+  it('groups every thousand with a point', () => {
+    expect(formatMoney(123400, 'EUR')).toBe('1.234,00 €');
     expect(formatMoney(1234500, 'EUR')).toBe('12.345,00 €');
+  });
+
+  it('formats the other styles', () => {
+    expect(formatMoney(3050, 'USD', 'point')).toBe('$30.50');
+    expect(formatMoney(1234500, 'GBP', 'point')).toBe('£12,345.00');
+    expect(formatMoney(123400, 'EUR', 'plain')).toBe('1234,00 €');
+    expect(formatMoney(1234500, 'EUR', 'plain')).toBe('12345,00 €');
   });
 });

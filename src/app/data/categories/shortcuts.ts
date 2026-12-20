@@ -1,4 +1,4 @@
-import { MAX_SHORTCUTS, type Category } from './models';
+import { MAX_SHORTCUTS, type Category } from '../models';
 
 const DEFAULT_SHORTCUT_IDS: readonly string[] = [
   'housing',

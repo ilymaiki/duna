@@ -1,14 +1,25 @@
-import { isCategoryColor } from './color';
+import { isCategoryColor } from './values/color';
 import { Injectable, signal } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
-import { createDefaultData } from './default-data';
-import { newId } from './id';
+import { createDefaultData } from './storage/default-data';
+import { newId } from './values/id';
 import { CATEGORY_ICONS, type CategoryIcon } from '../shared/icon/icons';
-import { canDeleteCategory, isCategoryNameTaken, setLimitForMonth } from './categories';
-import { MAX_SHORTCUTS, type AppData, type Category, type CategoryColor, type Theme } from './models';
-import { monthKey } from './month';
-import { normalizeName, normalizeOptionalName } from './name';
-import { parseStoredData, serializeData } from './stored-data';
+import { canDeleteCategory, isCategoryNameTaken, setLimitForMonth } from './categories/categories';
+import {
+  MAX_MONTH_START_DAY,
+  MAX_SHORTCUTS,
+  type AppData,
+  type Category,
+  type CategoryColor,
+  type Currency,
+  type MoneyFormat,
+  type Theme,
+} from './models';
+import { isoDate } from './values/date';
+import { cleanExpenseInput, type ExpenseInput } from './expenses/expenses';
+import { monthKey } from './values/month';
+import { normalizeName, normalizeOptionalName } from './values/name';
+import { parseStoredData, serializeData } from './storage/stored-data';
 
 const STORAGE_KEY = 'duna-data';
 
@@ -31,8 +42,7 @@ function cleanCategoryInput(
     isCategoryNameTaken(name, categories, exceptId) ||
     !CATEGORY_ICONS.includes(input.icon) ||
     !isCategoryColor(input.color) ||
-    (input.limitCents !== null &&
-      (!Number.isSafeInteger(input.limitCents) || input.limitCents < 0))
+    (input.limitCents !== null && (!Number.isSafeInteger(input.limitCents) || input.limitCents < 0))
   ) {
     return null;
   }
@@ -116,7 +126,58 @@ export class DataStore {
     return true;
   }
 
-  async createCategory(input: CategoryInput, options: { addShortcut: boolean }): Promise<string | null> {
+  async setCurrency(value: Currency): Promise<boolean> {
+    const data = this.dataState();
+    if (data === null) {
+      return false;
+    }
+    const next: AppData = { ...data, settings: { ...data.settings, currency: value } };
+    await Preferences.set({ key: STORAGE_KEY, value: serializeData(next) });
+    this.dataState.set(next);
+    return true;
+  }
+
+  async setMonthStartDay(value: number): Promise<boolean> {
+    const data = this.dataState();
+    if (data === null || !Number.isInteger(value) || value < 1 || value > MAX_MONTH_START_DAY) {
+      return false;
+    }
+    await this.commit({ ...data, settings: { ...data.settings, monthStartDay: value } });
+    return true;
+  }
+
+  async setMoneyFormat(value: MoneyFormat): Promise<boolean> {
+    const data = this.dataState();
+    if (data === null) {
+      return false;
+    }
+    await this.commit({ ...data, settings: { ...data.settings, moneyFormat: value } });
+    return true;
+  }
+
+  // Softer erase: the expenses go, categories, limits, shortcuts and settings stay.
+  async deleteAllExpenses(): Promise<boolean> {
+    const data = this.dataState();
+    if (data === null) {
+      return false;
+    }
+    await this.commit({ ...data, expenses: [] });
+    return true;
+  }
+
+  // Harder erase: back to a fresh install (welcome included).
+  async resetAll(): Promise<boolean> {
+    if (this.dataState() === null) {
+      return false;
+    }
+    await this.commit(createDefaultData());
+    return true;
+  }
+
+  async createCategory(
+    input: CategoryInput,
+    options: { addShortcut: boolean },
+  ): Promise<string | null> {
     const data = this.dataState();
     const clean = data === null ? null : cleanCategoryInput(input, data.categories);
     if (data === null || clean === null) {
@@ -140,9 +201,26 @@ export class DataStore {
       limits:
         clean.limitCents === null
           ? data.limits
-          : setLimitForMonth(data.limits, id, monthKey(new Date()), clean.limitCents),
+          : setLimitForMonth(
+              data.limits,
+              id,
+              monthKey(new Date(), data.settings.monthStartDay),
+              clean.limitCents,
+            ),
     };
     await this.commit(next);
+    return id;
+  }
+
+  async addExpense(input: ExpenseInput): Promise<string | null> {
+    const data = this.dataState();
+    const clean =
+      data === null ? null : cleanExpenseInput(input, data.categories, isoDate(new Date()));
+    if (data === null || clean === null) {
+      return null;
+    }
+    const id = newId();
+    await this.commit({ ...data, expenses: [...data.expenses, { id, ...clean }] });
     return id;
   }
 
@@ -168,7 +246,12 @@ export class DataStore {
             }
           : c,
       ),
-      limits: setLimitForMonth(data.limits, id, monthKey(new Date()), clean.limitCents),
+      limits: setLimitForMonth(
+        data.limits,
+        id,
+        monthKey(new Date(), data.settings.monthStartDay),
+        clean.limitCents,
+      ),
     };
     await this.commit(next);
     return true;
@@ -246,7 +329,14 @@ export class DataStore {
       return false;
     }
     const last = data.shortcuts.length - 1;
-    if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from > last || to > last) {
+    if (
+      !Number.isInteger(from) ||
+      !Number.isInteger(to) ||
+      from < 0 ||
+      to < 0 ||
+      from > last ||
+      to > last
+    ) {
       return false;
     }
     const shortcuts = [...data.shortcuts];

@@ -1,0 +1,45 @@
+import type { Category, Expense } from '../models';
+import { isValidIsoDate } from '../values/date';
+import { normalizeName } from '../values/name';
+
+export const MAX_DESCRIPTION_LENGTH = 200;
+
+export interface ExpenseInput {
+  categoryId: string;
+  title: string;
+  amountCents: number;
+  date: string;
+  description: string;
+}
+
+export function cleanExpenseInput(
+  input: ExpenseInput,
+  categories: Category[],
+  today: string,
+): Omit<Expense, 'id'> | null {
+  const category = categories.find((item) => item.id === input.categoryId);
+  const title = normalizeName(input.title);
+  const description = input.description.trim();
+  if (
+    category === undefined ||
+    category.archived ||
+    title === null ||
+    !Number.isSafeInteger(input.amountCents) ||
+    input.amountCents <= 0 ||
+    !isValidIsoDate(input.date) ||
+    input.date > today ||
+    Array.from(description).length > MAX_DESCRIPTION_LENGTH
+  ) {
+    return null;
+  }
+  const expense: Omit<Expense, 'id'> = {
+    categoryId: category.id,
+    title,
+    amountCents: input.amountCents,
+    date: input.date,
+  };
+  if (description !== '') {
+    expense.description = description;
+  }
+  return expense;
+}

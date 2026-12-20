@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createDefaultData } from './default-data';
-import { MAX_SHORTCUTS, type Category } from './models';
+import { createDefaultData } from '../storage/default-data';
+import { MAX_SHORTCUTS, type Category } from '../models';
 import { cleanShortcuts, defaultShortcuts } from './shortcuts';
 
 function custom(id: string, archived = false): Category {

@@ -3,7 +3,15 @@ import { parseStoredData, serializeData } from './stored-data';
 
 const valid = {
   version: 1,
-  settings: { currency: 'EUR', name: 'Ana', welcomed: true, reduceMotion: true, theme: 'dark' },
+  settings: {
+    currency: 'EUR',
+    name: 'Ana',
+    welcomed: true,
+    reduceMotion: true,
+    theme: 'dark',
+    monthStartDay: 1,
+    moneyFormat: 'comma',
+  },
   categories: [
     {
       id: 'food',
@@ -74,7 +82,7 @@ describe('parseStoredData', () => {
     const { shortcuts: _omitted, ...withoutShortcuts } = valid;
 
     function parseWithout(categories: unknown[]): ReturnType<typeof parseStoredData> {
-      return parseStoredData(JSON.stringify({ ...withoutShortcuts, categories }));
+      return parseStoredData(JSON.stringify({ ...withoutShortcuts, categories, expenses: [] }));
     }
 
     it('fills the active predefined categories when missing', () => {
@@ -88,7 +96,9 @@ describe('parseStoredData', () => {
     });
 
     it('leaves out an archived predefined category when missing', () => {
-      const categories = predefined.map((c) => (c.id === 'groceries' ? { ...c, archived: true } : c));
+      const categories = predefined.map((c) =>
+        c.id === 'groceries' ? { ...c, archived: true } : c,
+      );
       expect(parseWithout(categories)?.shortcuts).toEqual([
         'housing',
         'transport',
@@ -100,8 +110,11 @@ describe('parseStoredData', () => {
     it('cleans unknown, archived and duplicate ids', () => {
       const categories = [...predefined, { ...valid.categories[0], id: 'old', archived: true }];
       expect(
-        parse({ categories, shortcuts: ['nope', 'old', 'housing', 'housing', 'leisure'] })
-          ?.shortcuts,
+        parse({
+          categories,
+          expenses: [],
+          shortcuts: ['nope', 'old', 'housing', 'housing', 'leisure'],
+        })?.shortcuts,
       ).toEqual(['housing', 'leisure']);
     });
 
@@ -112,7 +125,9 @@ describe('parseStoredData', () => {
         { ...valid.categories[0], id: 'extra2' },
       ];
       const shortcuts = categories.map((c) => c.id);
-      expect(parse({ categories, shortcuts })?.shortcuts).toEqual(shortcuts.slice(0, 5));
+      expect(parse({ categories, expenses: [], shortcuts })?.shortcuts).toEqual(
+        shortcuts.slice(0, 5),
+      );
     });
 
     it('accepts an empty list', () => {
@@ -148,10 +163,34 @@ describe('parseStoredData', () => {
   });
 
   it('rejects a badly formatted amount', () => {
-    expect(
-      parse({ expenses: [{ ...valid.expenses[0], amount: '30,5' }] }),
-    ).toBeNull();
+    expect(parse({ expenses: [{ ...valid.expenses[0], amount: '30,5' }] })).toBeNull();
     expect(parse({ limits: [{ ...valid.limits[0], amount: '10' }] })).toBeNull();
+  });
+
+  it('rejects an expense of zero cents', () => {
+    expect(parse({ expenses: [{ ...valid.expenses[0], amount: '0.00' }] })).toBeNull();
+  });
+
+  it('rejects an expense with an invalid date', () => {
+    expect(parse({ expenses: [{ ...valid.expenses[0], date: '2026-02-30' }] })).toBeNull();
+    expect(parse({ expenses: [{ ...valid.expenses[0], date: 'hoy' }] })).toBeNull();
+  });
+
+  it('rejects an expense with an empty title', () => {
+    expect(parse({ expenses: [{ ...valid.expenses[0], title: '   ' }] })).toBeNull();
+  });
+
+  it('rejects an expense of an unknown category', () => {
+    expect(parse({ expenses: [{ ...valid.expenses[0], categoryId: 'nope' }] })).toBeNull();
+  });
+
+  it('accepts an expense of an archived category', () => {
+    const categories = [{ ...valid.categories[0], archived: true }];
+    expect(parse({ categories })).not.toBeNull();
+  });
+
+  it('accepts an expense with a future date', () => {
+    expect(parse({ expenses: [{ ...valid.expenses[0], date: '2999-01-01' }] })).not.toBeNull();
   });
 
   it('accepts a custom hex color', () => {
@@ -199,10 +238,11 @@ describe('parseStoredData', () => {
 
   it('rejects a reduceMotion that is not a boolean', () => {
     expect(parse({ settings: { currency: 'EUR', name: 'Ana', reduceMotion: 'yes' } })).toBeNull();
-    expect(parse({ settings: { currency: 'EUR', name: 'Ana', reduceMotion: 1 } })).toBeNull();  });
+    expect(parse({ settings: { currency: 'EUR', name: 'Ana', reduceMotion: 1 } })).toBeNull();
+  });
 
-  it('reads a file saved before the theme existed as the system theme', () => {
-    expect(parse({ settings: { currency: 'EUR', name: 'Ana' } })?.settings.theme).toBe('system');
+  it('reads a file saved before the theme existed as the dark theme', () => {
+    expect(parse({ settings: { currency: 'EUR', name: 'Ana' } })?.settings.theme).toBe('dark');
   });
 
   it('rejects a theme that is not light, dark or system', () => {
@@ -241,9 +281,9 @@ describe('parseStoredData', () => {
   });
 
   it('keeps a saved welcomed whatever the name', () => {
-    expect(parse({ settings: { currency: 'EUR', name: '', welcomed: true } })?.settings.welcomed).toBe(
-      true,
-    );
+    expect(
+      parse({ settings: { currency: 'EUR', name: '', welcomed: true } })?.settings.welcomed,
+    ).toBe(true);
     expect(
       parse({ settings: { currency: 'EUR', name: 'Ana', welcomed: false } })?.settings.welcomed,
     ).toBe(false);
@@ -262,8 +302,35 @@ describe('parseStoredData', () => {
     expect(JSON.parse(text).settings.welcomed).toBe(true);
     expect(JSON.parse(text)).toEqual(stored);
     const notYet = { ...valid, settings: { ...valid.settings, welcomed: false } };
-    expect(JSON.parse(serializeData(parseStoredData(JSON.stringify(notYet))!)).settings.welcomed).toBe(
-      false,
+    expect(
+      JSON.parse(serializeData(parseStoredData(JSON.stringify(notYet))!)).settings.welcomed,
+    ).toBe(false);
+  });
+});
+
+describe('monthStartDay and moneyFormat', () => {
+  const settings = (extra: object) => ({ ...valid, settings: { ...valid.settings, ...extra } });
+
+  it('defaults to day 1 and the comma format when missing', () => {
+    const { monthStartDay, moneyFormat, ...rest } = valid.settings;
+    const data = parseStoredData(JSON.stringify({ ...valid, settings: rest }));
+    expect(data?.settings.monthStartDay).toBe(1);
+    expect(data?.settings.moneyFormat).toBe('comma');
+  });
+
+  it('round-trips valid values', () => {
+    const data = parseStoredData(
+      JSON.stringify(settings({ monthStartDay: 25, moneyFormat: 'point' })),
     );
+    expect(data?.settings.monthStartDay).toBe(25);
+    expect(data?.settings.moneyFormat).toBe('point');
+    expect(JSON.parse(serializeData(data!)).settings.monthStartDay).toBe(25);
+  });
+
+  it('rejects invalid values', () => {
+    for (const day of [0, 29, 1.5, '5']) {
+      expect(parseStoredData(JSON.stringify(settings({ monthStartDay: day })))).toBeNull();
+    }
+    expect(parseStoredData(JSON.stringify(settings({ moneyFormat: 'x' })))).toBeNull();
   });
 });

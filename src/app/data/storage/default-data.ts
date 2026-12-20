@@ -1,5 +1,5 @@
-import type { AppData, Category } from './models';
-import { defaultShortcuts } from './shortcuts';
+import type { AppData, Category } from '../models';
+import { defaultShortcuts } from '../categories/shortcuts';
 
 const PREDEFINED: Pick<Category, 'id' | 'name' | 'icon' | 'color' | 'description'>[] = [
   {
@@ -47,7 +47,15 @@ export function createDefaultData(): AppData {
   }));
   return {
     version: 1,
-    settings: { currency: 'EUR', name: '', welcomed: false, reduceMotion: false, theme: 'system' },
+    settings: {
+      currency: 'EUR',
+      name: '',
+      welcomed: false,
+      reduceMotion: false,
+      theme: 'dark',
+      monthStartDay: 1,
+      moneyFormat: 'comma',
+    },
     categories,
     shortcuts: defaultShortcuts(categories),
     expenses: [],

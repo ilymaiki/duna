@@ -1,4 +1,4 @@
-import type { CategoryColor, CustomColor, PresetColor } from './models';
+import type { CategoryColor, CustomColor, PresetColor } from '../models';
 
 export const PRESET_COLORS: readonly PresetColor[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
@@ -41,7 +41,7 @@ export function hexToHsv(hex: CustomColor): Hsv {
       h = (r - g) / delta + 4;
     }
   }
-  return { h: Math.round(((h * 60) + 360) % 360), s: max === 0 ? 0 : delta / max, v: max };
+  return { h: Math.round((h * 60 + 360) % 360), s: max === 0 ? 0 : delta / max, v: max };
 }
 
 export function hsvToHex({ h, s, v }: Hsv): CustomColor {

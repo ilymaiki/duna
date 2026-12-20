@@ -4,6 +4,10 @@ export const MAX_SHORTCUTS = 5;
 
 export type Currency = 'EUR' | 'GBP' | 'USD';
 
+export type MoneyFormat = 'comma' | 'plain' | 'point';
+
+export const MAX_MONTH_START_DAY = 28;
+
 export type Theme = 'light' | 'dark' | 'system';
 
 export type PresetColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
@@ -41,6 +45,8 @@ export interface Settings {
   welcomed: boolean;
   reduceMotion: boolean;
   theme: Theme;
+  monthStartDay: number;
+  moneyFormat: MoneyFormat;
 }
 
 export interface StoredData {
