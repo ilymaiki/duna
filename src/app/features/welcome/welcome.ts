@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataStore } from '../../data/data-store';
-import { MAX_NAME_LENGTH, normalizeOptionalName } from '../../data/name';
+import { MAX_NAME_LENGTH, normalizeOptionalName } from '../../data/values/name';
 import { Button } from '../../shared/button/button';
 import { Field } from '../../shared/field/field';
+import { FirstGreeting } from '../../shared/first-greeting/first-greeting';
 import { Icon } from '../../shared/icon/icon';
 
 @Component({
@@ -15,6 +16,7 @@ import { Icon } from '../../shared/icon/icon';
 export class Welcome {
   private readonly store = inject(DataStore);
   private readonly router = inject(Router);
+  private readonly firstGreeting = inject(FirstGreeting);
 
   protected readonly maxLength = MAX_NAME_LENGTH;
   protected readonly name = signal('');
@@ -47,6 +49,7 @@ export class Welcome {
     this.saving.set(true);
     try {
       if (await this.store.completeWelcome(name)) {
+        this.firstGreeting.mark();
         await this.router.navigateByUrl('/', { replaceUrl: true });
       }
     } catch {

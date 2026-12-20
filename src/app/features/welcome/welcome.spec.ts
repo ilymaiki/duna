@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { DataStore } from '../../data/data-store';
+import { FirstGreeting } from '../../shared/first-greeting/first-greeting';
 import { Welcome } from './welcome';
 
 async function render(completeWelcome: (name: string) => Promise<boolean>) {
@@ -55,6 +56,18 @@ describe('Welcome', () => {
     await submit();
     expect(completeWelcome).toHaveBeenCalledWith('Ana');
     expect(navigate).toHaveBeenCalledWith('/', { replaceUrl: true });
+  });
+
+  it('marks the first greeting only when the welcome is completed', async () => {
+    const failing = await render(vi.fn().mockRejectedValue(new Error('disk full')));
+    failing.type('Ana');
+    await failing.submit();
+    expect(TestBed.inject(FirstGreeting).take()).toBe(false);
+    TestBed.resetTestingModule();
+    const ok = await render(vi.fn().mockResolvedValue(true));
+    ok.type('Ana');
+    await ok.submit();
+    expect(TestBed.inject(FirstGreeting).take()).toBe(true);
   });
 
   it('shows an error and stays when saving fails', async () => {
@@ -113,9 +126,7 @@ describe('Welcome', () => {
 
   it('disables both buttons while saving and saves only once', async () => {
     let finish!: (ok: boolean) => void;
-    const completeWelcome = vi.fn(
-      () => new Promise<boolean>((resolve) => (finish = resolve)),
-    );
+    const completeWelcome = vi.fn(() => new Promise<boolean>((resolve) => (finish = resolve)));
     const { fixture, button, skipButton, type, navigate } = await render(completeWelcome);
     type('Ana');
     skipButton.click();

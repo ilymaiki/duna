@@ -1,6 +1,12 @@
 <main class="not-found">
   <div class="l-flex l-flex--column l-flex--align-items-center l-flex--gap-5">
-    <svg class="not-found__illustration" viewBox="0 0 200 200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg
+      class="not-found__illustration"
+      viewBox="0 0 200 200"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id="not-found-hero" x1="0" y1="0" x2="0.4" y2="1">
           <stop class="not-found__stop not-found__stop--raised" offset="0" />
@@ -34,24 +40,38 @@
           <stop class="not-found__stop not-found__stop--strong" offset="1" />
         </linearGradient>
         <clipPath id="not-found-bulbs">
-          <path d="M72 46 H128 C128 74 106 88 104 100 C106 112 128 126 128 154 H72 C72 126 94 112 96 100 C94 88 72 74 72 46 Z" />
+          <path
+            d="M72 46 H128 C128 74 106 88 104 100 C106 112 128 126 128 154 H72 C72 126 94 112 96 100 C94 88 72 74 72 46 Z"
+          />
         </clipPath>
         <mask id="not-found-break">
           <rect width="200" height="200" fill="white" />
-          <path d="M110 124 L115 118 L120 122 L132 118 L134 142 L124 145 L117 138 L113 130 Z" fill="black" />
+          <path
+            d="M110 124 L115 118 L120 122 L132 118 L134 142 L124 145 L117 138 L113 130 Z"
+            fill="black"
+          />
         </mask>
       </defs>
 
       <circle class="not-found__medallion" cx="100" cy="100" r="82" />
       <circle class="not-found__glow" cx="100" cy="100" r="82" />
 
-      <path class="not-found__sparkle" d="M34 44 Q34 52 42 52 Q34 52 34 60 Q34 52 26 52 Q34 52 34 44 Z" />
-      <path class="not-found__sparkle" d="M168 66 Q168 71 173 71 Q168 71 168 76 Q168 71 163 71 Q168 71 168 66 Z" />
+      <path
+        class="not-found__sparkle"
+        d="M34 44 Q34 52 42 52 Q34 52 34 60 Q34 52 26 52 Q34 52 34 44 Z"
+      />
+      <path
+        class="not-found__sparkle"
+        d="M168 66 Q168 71 173 71 Q168 71 168 76 Q168 71 163 71 Q168 71 168 66 Z"
+      />
 
       <ellipse class="not-found__floor-shadow" cx="102" cy="171" rx="70" ry="5" />
 
       <g mask="url(#not-found-break)">
-        <path class="not-found__glass" d="M72 46 H128 C128 74 106 88 104 100 C106 112 128 126 128 154 H72 C72 126 94 112 96 100 C94 88 72 74 72 46 Z" />
+        <path
+          class="not-found__glass"
+          d="M72 46 H128 C128 74 106 88 104 100 C106 112 128 126 128 154 H72 C72 126 94 112 96 100 C94 88 72 74 72 46 Z"
+        />
         <g clip-path="url(#not-found-bulbs)">
           <path class="not-found__sand" d="M60 70 Q100 80 140 70 V100 H60 Z" />
           <rect class="not-found__sand" x="99" y="98" width="2" height="30" />
@@ -60,7 +80,10 @@
       </g>
 
       <g clip-path="url(#not-found-bulbs)">
-        <path class="not-found__crack" d="M110 124 L115 118 L120 122 L132 118 M134 142 L124 145 L117 138 L113 130 L110 124" />
+        <path
+          class="not-found__crack"
+          d="M110 124 L115 118 L120 122 L132 118 M134 142 L124 145 L117 138 L113 130 L110 124"
+        />
         <path class="not-found__crack" d="M110 124 L102 119 M113 130 L103 136" />
       </g>
 
@@ -81,7 +104,9 @@
     <div class="l-flex l-flex--column l-flex--align-items-center l-flex--gap-3">
       <p class="not-found__badge">Error 404</p>
       <h1 class="not-found__title">Página no encontrada</h1>
-      <p class="not-found__text">Se ha roto el reloj: esta pantalla no existe o todavía no está lista.</p>
+      <p class="not-found__text">
+        Se ha roto el reloj: esta pantalla no existe o todavía no está lista.
+      </p>
     </div>
     <a dnButton routerLink="/">
       <span class="l-flex l-flex--align-items-center l-flex--gap-2">

@@ -5,8 +5,16 @@
 .not-found {
   --not-found-text-secondary: var(--dn-sys-color-text-secondary);
   --not-found-text-max: var(--dn-sys-size-form-max);
-  --not-found-badge-border: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-fab-border), transparent);
-  --not-found-badge-background: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-icon-badge), transparent);
+  --not-found-badge-border: color-mix(
+    in srgb,
+    var(--dn-sys-color-accent) var(--dn-sys-tint-fab-border),
+    transparent
+  );
+  --not-found-badge-background: color-mix(
+    in srgb,
+    var(--dn-sys-color-accent) var(--dn-sys-tint-icon-badge),
+    transparent
+  );
   --not-found-illustration-size: var(--dn-sys-size-illustration);
   --not-found-padding-inline: var(--dn-sys-space-4);
   --not-found-padding-block: var(--dn-sys-space-7);
@@ -14,7 +22,11 @@
   --not-found-surface: var(--dn-sys-color-surface);
   --not-found-border: var(--dn-sys-color-border);
   --not-found-border-width: var(--dn-sys-border-width-thin);
-  --not-found-glow: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-fab-border), transparent);
+  --not-found-glow: color-mix(
+    in srgb,
+    var(--dn-sys-color-accent) var(--dn-sys-tint-fab-border),
+    transparent
+  );
   --not-found-accent: var(--dn-sys-color-accent);
   --not-found-strong: var(--dn-sys-color-accent-strong);
   --not-found-shade: color-mix(
@@ -22,10 +34,26 @@
     var(--dn-sys-color-accent-strong),
     var(--dn-sys-color-background) var(--dn-sys-tint-shade)
   );
-  --not-found-glass: color-mix(in srgb, var(--dn-sys-color-text) var(--dn-sys-tint-glass), transparent);
-  --not-found-glass-faint: color-mix(in srgb, var(--dn-sys-color-text) var(--dn-sys-tint-glass-faint), transparent);
-  --not-found-glass-edge: color-mix(in srgb, var(--dn-sys-color-text) var(--dn-sys-tint-glass-edge), transparent);
-  --not-found-shine: color-mix(in srgb, var(--dn-sys-color-text) var(--dn-sys-tint-shine), transparent);
+  --not-found-glass: color-mix(
+    in srgb,
+    var(--dn-sys-color-text) var(--dn-sys-tint-glass),
+    transparent
+  );
+  --not-found-glass-faint: color-mix(
+    in srgb,
+    var(--dn-sys-color-text) var(--dn-sys-tint-glass-faint),
+    transparent
+  );
+  --not-found-glass-edge: color-mix(
+    in srgb,
+    var(--dn-sys-color-text) var(--dn-sys-tint-glass-edge),
+    transparent
+  );
+  --not-found-shine: color-mix(
+    in srgb,
+    var(--dn-sys-color-text) var(--dn-sys-tint-shine),
+    transparent
+  );
   --not-found-floor-shadow: color-mix(
     in srgb,
     var(--dn-sys-color-background) var(--dn-sys-tint-floor-shadow),

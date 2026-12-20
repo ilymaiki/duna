@@ -13,7 +13,11 @@
   --welcome-logo-color: var(--dn-sys-color-accent);
   --welcome-logo-background: var(--dn-sys-color-surface-raised);
   --welcome-logo-border-width: var(--dn-sys-border-width-thin);
-  --welcome-logo-border: color-mix(in srgb, var(--dn-sys-color-accent) var(--dn-sys-tint-fab-border), transparent);
+  --welcome-logo-border: color-mix(
+    in srgb,
+    var(--dn-sys-color-accent) var(--dn-sys-tint-fab-border),
+    transparent
+  );
   --welcome-logo-shadow: var(--dn-sys-shadow-fab);
   --welcome-min-size: var(--dn-sys-size-screen);
   --welcome-font-family-display: var(--dn-sys-font-family-display);
