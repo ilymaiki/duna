@@ -2,9 +2,9 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { DataStore } from '../../../data/data-store';
-import { createDefaultData } from '../../../data/default-data';
+import { createDefaultData } from '../../../data/storage/default-data';
 import type { AppData } from '../../../data/models';
-import { monthKey } from '../../../data/month';
+import { monthKey } from '../../../data/values/month';
 import { GoBack } from '../../../shared/go-back/go-back';
 import { CategoryDetail } from './category-detail';
 
@@ -13,6 +13,7 @@ interface RenderOptions {
   status?: string;
   archived?: boolean;
   withExpenses?: boolean;
+  extraExpenses?: number;
   shortcut?: boolean;
   custom?: boolean;
   result?: boolean | Error;
@@ -60,6 +61,15 @@ function render(options: RenderOptions = {}) {
       { id: 'e2', categoryId: id, title: 'Luz', date: `${month}-09`, amountCents: 3050 },
       { id: 'e3', categoryId: 'leisure', title: 'Cine', date: `${month}-09`, amountCents: 900 },
     ];
+  }
+  for (let index = 0; index < (options.extraExpenses ?? 0); index++) {
+    initial.expenses.push({
+      id: `x${index}`,
+      categoryId: id,
+      title: `Extra ${index}`,
+      date: `${month}-01`,
+      amountCents: 100,
+    });
   }
   initial.shortcuts = options.shortcut ? [id] : [];
   const outcome = () =>
@@ -138,6 +148,24 @@ describe('CategoryDetail', () => {
     expect(el.textContent).not.toContain('Aún no hay gastos');
   });
 
+  it('shows no history link with three expenses or fewer', () => {
+    const { el } = render({ withExpenses: true, extraExpenses: 1 });
+    expect(el.querySelectorAll('li').length).toBe(3);
+    expect(el.querySelector('a[href^="/history"]')).toBeNull();
+  });
+
+  it('shows the three newest expenses and a link to the history with more', () => {
+    const { el } = render({ withExpenses: true, extraExpenses: 3 });
+    const items = Array.from(el.querySelectorAll('li'));
+    expect(items.length).toBe(4);
+    expect(items[0].textContent).toContain('Luz');
+    expect(items[2].textContent).toContain('Extra');
+    const link = el.querySelector<HTMLAnchorElement>('a[href^="/history"]')!;
+    expect(link.getAttribute('href')).toBe('/history?category=housing');
+    expect(link.textContent).toContain('Ver todos los gastos');
+    expect(items[3].contains(link)).toBe(true);
+  });
+
   it('links to edit and goes back when the modal closes', () => {
     const { el, goBack } = render();
     const edit = el.querySelector<HTMLAnchorElement>('a[href="/categories/housing/edit"]');
@@ -145,6 +173,17 @@ describe('CategoryDetail', () => {
     const back = el.querySelector<HTMLButtonElement>('button[aria-label="Cerrar"]')!;
     back.click();
     expect(goBack.go).toHaveBeenCalled();
+  });
+
+  it('links to add an expense with its category when active', () => {
+    const { el } = render();
+    const add = el.querySelector<HTMLAnchorElement>('a[aria-label="Añadir gasto"]');
+    expect(add?.getAttribute('href')).toBe('/expenses/new?category=housing');
+  });
+
+  it('does not offer adding an expense for an archived category', () => {
+    const { el } = render({ archived: true });
+    expect(el.querySelector('a[aria-label="Añadir gasto"]')).toBeNull();
   });
 
   it('pins a category that is not pinned', async () => {

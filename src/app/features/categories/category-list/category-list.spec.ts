@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { DataStore } from '../../../data/data-store';
-import { createDefaultData } from '../../../data/default-data';
+import { createDefaultData } from '../../../data/storage/default-data';
 import type { AppData } from '../../../data/models';
 import { CategoryList } from './category-list';
 

@@ -8,11 +8,11 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { formatMoney } from '../../../data/amount';
-import { canDeleteCategory } from '../../../data/categories';
+import { formatMoney } from '../../../data/values/amount';
+import { canDeleteCategory } from '../../../data/categories/categories';
 import { DataStore } from '../../../data/data-store';
 import { MAX_SHORTCUTS } from '../../../data/models';
-import { monthKey } from '../../../data/month';
+import { monthKey } from '../../../data/values/month';
 import { Button } from '../../../shared/button/button';
 import { Dialog } from '../../../shared/dialog/dialog';
 import { GoBack } from '../../../shared/go-back/go-back';
@@ -21,7 +21,9 @@ import { CategoryCard } from '../../home/category-card/category-card';
 import { categoryMonthExpenses, summarizeCategory } from '../../home/month-summary';
 import { NotFound } from '../../not-found/not-found';
 import { expenseDateLabel } from './expense-date';
-import { categoryColorVar } from '../../../data/color';
+import { categoryColorVar } from '../../../data/values/color';
+
+const VISIBLE_EXPENSES = 3;
 
 @Component({
   imports: [Button, CategoryCard, Dialog, Icon, NgComponentOutlet, RouterLink],
@@ -35,7 +37,6 @@ export class CategoryDetail {
   private readonly router = inject(Router);
 
   protected readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
-  private readonly month = monthKey(new Date());
 
   protected readonly archiveDialogOpen = signal(false);
   protected readonly deleteDialogOpen = signal(false);
@@ -44,6 +45,12 @@ export class CategoryDetail {
   protected readonly deleteFailed = signal(false);
 
   protected readonly notFound = NotFound;
+  private readonly month = computed(() =>
+    monthKey(new Date(), this.store.data()?.settings.monthStartDay ?? 1),
+  );
+  protected readonly moneyFormat = computed(
+    () => this.store.data()?.settings.moneyFormat ?? 'comma',
+  );
   protected readonly currency = computed(() => this.store.data()?.settings.currency ?? 'EUR');
   protected readonly category = computed(
     () => this.store.data()?.categories.find((c) => c.id === this.id) ?? null,
@@ -64,21 +71,24 @@ export class CategoryDetail {
   });
   protected readonly summary = computed(() => {
     const data = this.store.data();
-    return data === null ? null : summarizeCategory(data, this.id, this.month);
+    return data === null ? null : summarizeCategory(data, this.id, this.month());
   });
   protected readonly expenses = computed(() => {
     const data = this.store.data();
     if (data === null) {
       return [];
     }
-    return categoryMonthExpenses(data, this.id, this.month).map((expense) => ({
+    return categoryMonthExpenses(data, this.id, this.month()).map((expense) => ({
       id: expense.id,
       title: expense.title,
       date: expense.date,
       dateLabel: expenseDateLabel(expense.date),
-      amount: formatMoney(expense.amountCents, this.currency()),
+      amount: formatMoney(expense.amountCents, this.currency(), this.moneyFormat()),
     }));
   });
+
+  protected readonly visibleExpenses = computed(() => this.expenses().slice(0, VISIBLE_EXPENSES));
+  protected readonly hasMoreExpenses = computed(() => this.expenses().length > VISIBLE_EXPENSES);
 
   protected async archive(): Promise<void> {
     if (this.store.data()?.shortcuts.includes(this.id)) {

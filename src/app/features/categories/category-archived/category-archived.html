@@ -12,7 +12,10 @@
         @for (row of archived(); track row.id) {
           <li class="category-list__item">
             <a class="category-list__link" [routerLink]="['/categories', row.id]">
-              <span class="category-list__icon" [style.--category-list-color]="row.color | categoryColor">
+              <span
+                class="category-list__icon"
+                [style.--category-list-color]="row.color | categoryColor"
+              >
                 <dn-icon [name]="row.icon" />
               </span>
               <span class="category-list__name">{{ row.name }}</span>

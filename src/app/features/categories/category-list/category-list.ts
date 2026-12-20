@@ -7,12 +7,12 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { canDeleteCategory } from '../../../data/categories';
+import { canDeleteCategory } from '../../../data/categories/categories';
 import { DataStore } from '../../../data/data-store';
 import { Button } from '../../../shared/button/button';
 import { Icon } from '../../../shared/icon/icon';
-import { formatMoney } from '../../../data/amount';
-import { monthKey } from '../../../data/month';
+import { formatMoney } from '../../../data/values/amount';
+import { isInMonth, monthKey } from '../../../data/values/month';
 import { groupCategories } from './category-groups';
 import { SORT_OPTIONS, sortRows, type SortKey } from './category-sort';
 import { CategoryColorPipe } from '../../../shared/category-color/category-color.pipe';
@@ -47,17 +47,21 @@ export class CategoryList {
     if (data === null) {
       return { active: [], archived: [] };
     }
-    const month = monthKey(new Date());
+    const month = monthKey(new Date(), data.settings.monthStartDay);
     const currency = data.settings.currency;
     const { active, archived } = groupCategories(data.categories, data.shortcuts);
     const rows = active.map((row) => {
       const spentCents = data.expenses
-        .filter((expense) => expense.categoryId === row.id && expense.date.startsWith(month))
+        .filter(
+          (expense) =>
+            expense.categoryId === row.id &&
+            isInMonth(expense.date, month, data.settings.monthStartDay),
+        )
         .reduce((sum, expense) => sum + expense.amountCents, 0);
       return {
         ...row,
         spentCents,
-        spent: formatMoney(spentCents, currency),
+        spent: formatMoney(spentCents, currency, data.settings.moneyFormat),
         deletable: canDeleteCategory(data, row.id),
       };
     });

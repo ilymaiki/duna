@@ -1,7 +1,7 @@
-import { parseAmountInput } from '../../../data/amount';
-import { isCategoryNameTaken } from '../../../data/categories';
+import { parseAmountInput } from '../../../data/values/amount';
+import { isCategoryNameTaken } from '../../../data/categories/categories';
 import type { Category } from '../../../data/models';
-import { MAX_NAME_LENGTH } from '../../../data/name';
+import { MAX_NAME_LENGTH } from '../../../data/values/name';
 
 export interface CategoryFormValues {
   name: string;
@@ -35,5 +35,11 @@ export function validateCategoryForm(
   const limitCents = limitText === '' ? null : parseAmountInput(limitText);
   const limitError = limitText !== '' && limitCents === null ? 'Importe no válido' : null;
 
-  return { nameError, limitError, name, limitCents, valid: nameError === null && limitError === null };
+  return {
+    nameError,
+    limitError,
+    name,
+    limitCents,
+    valid: nameError === null && limitError === null,
+  };
 }

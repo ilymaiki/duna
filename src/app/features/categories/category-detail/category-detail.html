@@ -1,7 +1,7 @@
 @if (missing()) {
   <ng-container *ngComponentOutlet="notFound" />
 } @else {
-  <dn-dialog [open]="true" [tall]="true" title="Categoría" (closed)="back()">
+  <dn-dialog [open]="true" title="Categoría" (closed)="back()">
     <div class="category-detail" [style.--category-detail-color]="colorVar()">
       @if (store.status() === 'ready') {
         @if (category(); as current) {
@@ -20,18 +20,35 @@
                 </div>
               </div>
               @if (summary(); as month) {
-                <dn-category-card [category]="month" [currency]="currency()" [bare]="true" />
+                <dn-category-card
+                  [category]="month"
+                  [currency]="currency()"
+                  [moneyFormat]="moneyFormat()"
+                  [bare]="true"
+                />
               }
             </section>
 
-            <section
-              class="category-detail__expenses"
-              aria-labelledby="category-detail-expenses"
-            >
-              <h2 class="category-detail__heading" id="category-detail-expenses">Gastos del mes</h2>
+            <section class="category-detail__expenses" aria-labelledby="category-detail-expenses">
+              <div class="category-detail__expenses-header">
+                <h2 class="category-detail__heading" id="category-detail-expenses">
+                  Gastos del mes
+                </h2>
+                @if (!current.archived) {
+                  <a
+                    dnButton
+                    variant="icon"
+                    aria-label="Añadir gasto"
+                    [routerLink]="['/expenses/new']"
+                    [queryParams]="{ category: current.id }"
+                  >
+                    <dn-icon name="add" />
+                  </a>
+                }
+              </div>
               @if (expenses().length > 0) {
                 <ul class="category-detail__list">
-                  @for (expense of expenses(); track expense.id) {
+                  @for (expense of visibleExpenses(); track expense.id) {
                     <li class="category-detail__item">
                       <div class="category-detail__item-text">
                         <span class="category-detail__item-title">{{ expense.title }}</span>
@@ -40,6 +57,18 @@
                         </time>
                       </div>
                       <span class="category-detail__item-amount">{{ expense.amount }}</span>
+                    </li>
+                  }
+                  @if (hasMoreExpenses()) {
+                    <li class="category-detail__item category-detail__item--link">
+                      <a
+                        class="category-detail__more"
+                        [routerLink]="['/history']"
+                        [queryParams]="{ category: current.id }"
+                      >
+                        <span>Ver todos los gastos</span>
+                        <dn-icon name="chevron" />
+                      </a>
                     </li>
                   }
                 </ul>

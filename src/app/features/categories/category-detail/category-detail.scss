@@ -32,21 +32,25 @@
   --category-detail-space-6: var(--dn-sys-space-6);
 
   display: block;
-  block-size: 100%;
 
   &__content {
     display: flex;
     flex-direction: column;
     gap: var(--category-detail-space-6);
-    block-size: 100%;
   }
 
   &__expenses {
     display: flex;
-    flex: 1;
     flex-direction: column;
     gap: var(--category-detail-space-4);
-    min-block-size: 0;
+  }
+
+  &__expenses-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--category-detail-space-3);
   }
 
   &__summary {
@@ -126,7 +130,7 @@
   &__list {
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
+    overflow: hidden;
     margin: 0;
     padding: 0;
     border: var(--category-detail-border-width) solid var(--category-detail-border-color);
@@ -136,16 +140,45 @@
   }
 
   &__item {
+    --category-detail-item-block-size: calc(
+      var(--dn-sys-size-touch) + 2 * var(--category-detail-space-3)
+    );
+
     flex: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--category-detail-space-4);
-    padding: var(--category-detail-space-4) var(--category-detail-space-5);
+    box-sizing: border-box;
+    min-block-size: var(--category-detail-item-block-size);
+    padding: var(--category-detail-space-3) var(--category-detail-space-5);
 
     & + & {
       border-block-start: var(--category-detail-border-width) solid
         var(--category-detail-border-color);
+    }
+  }
+
+  &__item--link {
+    padding: 0;
+  }
+
+  &__more {
+    display: flex;
+    flex: 1;
+    box-sizing: border-box;
+    min-block-size: var(--category-detail-item-block-size);
+    padding: var(--category-detail-space-3) var(--category-detail-space-5);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--category-detail-space-3);
+    align-self: stretch;
+    color: inherit;
+    font-weight: var(--category-detail-font-weight-medium);
+    text-decoration: none;
+
+    dn-icon {
+      color: var(--category-detail-text-secondary);
     }
   }
 
@@ -167,6 +200,7 @@
 
   &__item-amount {
     flex: none;
+    font-family: var(--category-detail-font-family-display);
     font-weight: var(--category-detail-font-weight-semibold);
   }
 

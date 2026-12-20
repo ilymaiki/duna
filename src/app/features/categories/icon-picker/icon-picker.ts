@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import type { CategoryColor } from '../../../data/models';
 import { Icon } from '../../../shared/icon/icon';
 import { CATEGORY_ICONS, type CategoryIcon } from '../../../shared/icon/icons';
-import { categoryColorVar } from '../../../data/color';
+import { categoryColorVar } from '../../../data/values/color';
 
 export const ICON_LABELS: Record<CategoryIcon, string> = {
   home: 'Hogar',

@@ -1,6 +1,14 @@
-<div class="icon-picker" role="radiogroup" aria-label="Icono" [style.--icon-picker-color]="colorVar()">
+<div
+  class="icon-picker"
+  role="radiogroup"
+  aria-label="Icono"
+  [style.--icon-picker-color]="colorVar()"
+>
   @for (option of options; track option.icon) {
-    <label class="icon-picker__option" [class.icon-picker__option--selected]="option.icon === value()">
+    <label
+      class="icon-picker__option"
+      [class.icon-picker__option--selected]="option.icon === value()"
+    >
       <input
         class="icon-picker__input"
         type="radio"

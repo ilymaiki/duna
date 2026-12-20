@@ -120,6 +120,10 @@
     font-size: var(--category-list-font-size-sm);
   }
 
+  &__spent {
+    font-family: var(--category-list-font-family-display);
+  }
+
   &__sort-wrap {
     position: relative;
   }

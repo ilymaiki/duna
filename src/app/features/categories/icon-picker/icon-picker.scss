@@ -28,7 +28,8 @@
     inline-size: 100%;
     max-inline-size: var(--icon-picker-size);
     aspect-ratio: 1;
-    border: var(--icon-picker-privateState-border-width) solid var(--icon-picker-privateState-border-color);
+    border: var(--icon-picker-privateState-border-width) solid
+      var(--icon-picker-privateState-border-color);
     border-radius: var(--icon-picker-radius);
     background: var(--icon-picker-background);
     color: var(--icon-picker-color);

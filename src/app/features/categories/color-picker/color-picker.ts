@@ -6,7 +6,7 @@ import {
   isCustomColor,
   PRESET_COLORS,
   type Hsv,
-} from '../../../data/color';
+} from '../../../data/values/color';
 import type { CategoryColor } from '../../../data/models';
 
 let nextId = 0;

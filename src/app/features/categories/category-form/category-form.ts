@@ -1,11 +1,11 @@
 import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { currencySymbol, formatAmountInput } from '../../../data/amount';
-import { firstFreeColor } from '../../../data/categories';
+import { currencySymbol, formatAmountInput } from '../../../data/values/amount';
+import { firstFreeColor } from '../../../data/categories/categories';
 import { DataStore } from '../../../data/data-store';
 import { MAX_SHORTCUTS, type CategoryColor } from '../../../data/models';
-import { limitFor, monthKey } from '../../../data/month';
+import { limitFor, monthKey } from '../../../data/values/month';
 import { Button } from '../../../shared/button/button';
 import { Dialog } from '../../../shared/dialog/dialog';
 import { OpenDialogs } from '../../../shared/dialog/open-dialogs';
@@ -43,7 +43,6 @@ export class CategoryForm {
 
   private readonly route = inject(ActivatedRoute).snapshot;
   private readonly id = this.route.paramMap.get('id');
-  private readonly month = monthKey(new Date());
 
   protected readonly notFound = NotFound;
   protected readonly maxShortcuts = MAX_SHORTCUTS;
@@ -95,7 +94,7 @@ export class CategoryForm {
     if (this.id === null || data === null) {
       return '';
     }
-    const cents = limitFor(data.limits, this.id, this.month);
+    const cents = limitFor(data.limits, this.id, monthKey(new Date(), data.settings.monthStartDay));
     return cents === null ? '' : formatAmountInput(cents);
   });
   protected readonly shortcut = computed(
