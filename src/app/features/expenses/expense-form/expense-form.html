@@ -1,0 +1,209 @@
+<dn-dialog #dialog [open]="true" [anchorTop]="true" title="Añadir gasto" (closed)="cancel()">
+  @if (store.status() === 'ready') {
+    <form class="expense-form" id="expense-form" novalidate (submit)="save($event)">
+      <div class="l-flex l-flex--column l-flex--gap-4">
+        <div class="l-flex l-flex--column l-flex--gap-2">
+          <label class="expense-form__label" for="expense-form-title">
+            Título <span class="expense-form__required" aria-hidden="true">*</span>
+          </label>
+          <input
+            dnField
+            id="expense-form-title"
+            type="text"
+            autocapitalize="sentences"
+            enterkeyhint="next"
+            placeholder="Ej. Café"
+            required
+            [attr.aria-invalid]="titleError() !== null"
+            [attr.aria-describedby]="titleError() !== null ? 'expense-form-title-error' : null"
+            [value]="title()"
+            (input)="onText('title', $event)"
+          />
+          @if (titleError(); as error) {
+            <p class="expense-form__error" id="expense-form-title-error" role="alert">
+              {{ error }}
+            </p>
+          }
+        </div>
+
+        <div class="l-flex l-flex--column l-flex--gap-2">
+          <label class="expense-form__label" for="expense-form-amount">
+            Importe <span class="expense-form__required" aria-hidden="true">*</span>
+          </label>
+          <div class="l-flex l-flex--align-items-center l-flex--gap-2">
+            <input
+              dnField
+              class="expense-form__amount"
+              id="expense-form-amount"
+              type="text"
+              inputmode="decimal"
+              enterkeyhint="next"
+              placeholder="0,00"
+              required
+              [attr.aria-invalid]="amountError() !== null"
+              [attr.aria-describedby]="amountError() !== null ? 'expense-form-amount-error' : null"
+              [value]="amount()"
+              (input)="onText('amount', $event)"
+            />
+            <span class="expense-form__symbol" aria-hidden="true">{{ symbol() }}</span>
+          </div>
+          @if (amountError(); as error) {
+            <p class="expense-form__error" id="expense-form-amount-error" role="alert">
+              {{ error }}
+            </p>
+          }
+        </div>
+
+        <div class="l-flex l-flex--column l-flex--gap-2">
+          <span class="expense-form__label" id="expense-form-category-label">
+            Categoría <span class="expense-form__required" aria-hidden="true">*</span>
+          </span>
+          <div
+            class="expense-form__categories"
+            role="radiogroup"
+            aria-label="Categoría"
+            [attr.aria-invalid]="categoryError() !== null"
+            [attr.aria-describedby]="
+              categoryError() !== null ? 'expense-form-category-error' : null
+            "
+          >
+            @for (category of chips(); track category.id) {
+              <label
+                class="expense-form__chip"
+                [class.expense-form__chip--selected]="category.id === categoryId()"
+                [style.--expense-form-chip-color]="category.color | categoryColor"
+              >
+                <input
+                  class="expense-form__chip-input"
+                  type="radio"
+                  name="expense-form-category"
+                  [value]="category.id"
+                  [checked]="category.id === categoryId()"
+                  (change)="setDraft({ categoryId: category.id })"
+                />
+                <dn-icon [name]="category.icon" />
+                <span class="expense-form__chip-name">{{ category.name }}</span>
+              </label>
+            }
+            <button
+              class="expense-form__chip expense-form__chip--more"
+              type="button"
+              aria-haspopup="dialog"
+              (click)="pickerOpen.set(true)"
+            >
+              <dn-icon name="categories" />
+              <span class="expense-form__chip-name">Más</span>
+            </button>
+          </div>
+          @if (categoryError(); as error) {
+            <p class="expense-form__error" id="expense-form-category-error" role="alert">
+              {{ error }}
+            </p>
+          }
+        </div>
+
+        <div class="l-flex l-flex--column l-flex--gap-2">
+          <span class="expense-form__label" id="expense-form-date-label">
+            Fecha <span class="expense-form__required" aria-hidden="true">*</span>
+          </span>
+          <div class="l-flex l-flex--align-items-center l-flex--gap-2">
+            <button
+              dnButton
+              variant="outline"
+              class="expense-form__quick"
+              type="button"
+              [attr.aria-pressed]="date() === today"
+              (click)="setDraft({ date: today })"
+            >
+              Hoy
+            </button>
+            <button
+              dnButton
+              variant="outline"
+              class="expense-form__quick"
+              type="button"
+              [attr.aria-pressed]="date() === yesterday"
+              (click)="setDraft({ date: yesterday })"
+            >
+              Ayer
+            </button>
+            <button
+              dnButton
+              variant="outline"
+              class="expense-form__date"
+              type="button"
+              aria-haspopup="dialog"
+              [attr.aria-pressed]="date() !== today && date() !== yesterday"
+              [attr.aria-invalid]="dateError() !== null"
+              [attr.aria-describedby]="dateError() !== null ? 'expense-form-date-error' : null"
+              (click)="datePickerOpen.set(true)"
+            >
+              <dn-icon name="calendar" />
+              <span class="expense-form__date-text">{{ dateLabel() }}</span>
+            </button>
+          </div>
+          @if (dateError(); as error) {
+            <p class="expense-form__error" id="expense-form-date-error" role="alert">
+              {{ error }}
+            </p>
+          }
+        </div>
+
+        <div class="l-flex l-flex--column l-flex--gap-2">
+          <label class="expense-form__label" for="expense-form-description">
+            Descripción <span class="expense-form__optional">(opcional)</span>
+          </label>
+          <textarea
+            dnField
+            id="expense-form-description"
+            class="expense-form__description"
+            rows="1"
+            autocapitalize="sentences"
+            [attr.aria-invalid]="descriptionError() !== null"
+            [attr.aria-describedby]="
+              descriptionError() !== null ? 'expense-form-description-error' : null
+            "
+            [value]="description()"
+            (input)="onText('description', $event)"
+          ></textarea>
+          @if (descriptionError(); as error) {
+            <p class="expense-form__error" id="expense-form-description-error" role="alert">
+              {{ error }}
+            </p>
+          }
+        </div>
+
+        @if (saveState() === 'failed') {
+          <p class="expense-form__error" role="alert">No se ha podido guardar</p>
+        }
+      </div>
+    </form>
+  } @else if (store.status() === 'error') {
+    <p class="expense-form__error">No se han podido leer los datos</p>
+  }
+  <div dialogActions class="expense-form__actions">
+    <button dnButton variant="text" type="button" (click)="dialog.close()">Cancelar</button>
+    <button
+      dnButton
+      type="submit"
+      form="expense-form"
+      [disabled]="saveState() === 'saving' || store.status() !== 'ready'"
+    >
+      Añadir
+    </button>
+  </div>
+</dn-dialog>
+<dn-date-picker
+  [open]="datePickerOpen()"
+  [value]="date()"
+  [max]="today"
+  (closed)="datePickerOpen.set(false)"
+  (chosen)="pickDate($event)"
+/>
+<dn-category-picker
+  [open]="pickerOpen()"
+  [options]="categories()"
+  [selectedId]="categoryId()"
+  (closed)="pickerOpen.set(false)"
+  (chosen)="pickCategory($event)"
+/>

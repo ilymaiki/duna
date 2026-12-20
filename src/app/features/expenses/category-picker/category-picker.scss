@@ -1,0 +1,145 @@
+:host {
+  display: contents;
+}
+
+.category-picker {
+  --category-picker-text-secondary: var(--dn-sys-color-text-secondary);
+  --category-picker-surface: var(--dn-sys-color-surface);
+  --category-picker-border-width: var(--dn-sys-border-width-thin);
+  --category-picker-border-color: var(--dn-sys-color-border);
+  --category-picker-radius: var(--dn-sys-radius-card);
+  --category-picker-badge-size: var(--dn-sys-size-icon-badge);
+  --category-picker-color: var(--dn-sys-color-category-1);
+  --category-picker-badge-background: color-mix(
+    in srgb,
+    var(--category-picker-color) var(--dn-sys-tint-icon-badge),
+    var(--dn-sys-color-surface)
+  );
+  --category-picker-option-block-size: max(
+    var(--dn-sys-size-touch),
+    calc(var(--dn-sys-size-icon-badge) + 2 * var(--dn-sys-space-3))
+  );
+  --category-picker-focus-color: var(--dn-sys-color-accent);
+  --category-picker-focus-width: var(--dn-sys-space-1);
+  --category-picker-font-size-sm: var(--dn-sys-font-size-sm);
+  --category-picker-font-size-md: var(--dn-sys-font-size-md);
+  --category-picker-font-weight-medium: var(--dn-sys-font-weight-medium);
+  --category-picker-space-2: var(--dn-sys-space-2);
+  --category-picker-space-3: var(--dn-sys-space-3);
+  --category-picker-space-4: var(--dn-sys-space-4);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--category-picker-space-3);
+
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: var(--category-picker-space-2);
+  }
+
+  &__search-icon {
+    color: var(--category-picker-text-secondary);
+  }
+
+  &__field {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border: var(--category-picker-border-width) solid var(--category-picker-border-color);
+    border-radius: var(--category-picker-radius);
+    background: var(--category-picker-surface);
+    list-style: none;
+    overflow: hidden;
+
+    &--paged {
+      min-block-size: calc(
+        5 * var(--category-picker-option-block-size) + 4 * var(--category-picker-border-width)
+      );
+    }
+  }
+
+  &__item {
+    & + & {
+      border-block-start: var(--category-picker-border-width) solid
+        var(--category-picker-border-color);
+    }
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: var(--category-picker-space-3);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--category-picker-option-block-size);
+    padding: var(--category-picker-space-3) var(--category-picker-space-4);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--category-picker-font-size-md);
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    &:focus-visible {
+      outline: var(--category-picker-focus-width) solid var(--category-picker-focus-color);
+      outline-offset: calc(-1 * var(--category-picker-focus-width));
+    }
+  }
+
+  &__option--selected {
+    background: color-mix(in srgb, var(--category-picker-focus-color) 14%, transparent);
+  }
+
+  &__check {
+    flex: none;
+    color: var(--category-picker-focus-color);
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--category-picker-badge-size);
+    block-size: var(--category-picker-badge-size);
+    border-radius: var(--category-picker-radius);
+    background: var(--category-picker-badge-background);
+    color: var(--category-picker-color);
+  }
+
+  &__name {
+    flex: 1;
+    min-inline-size: 0;
+    font-weight: var(--category-picker-font-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--category-picker-text-secondary);
+  }
+
+  &__pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__page {
+    color: var(--category-picker-text-secondary);
+    font-size: var(--category-picker-font-size-sm);
+  }
+
+  &__prev {
+    transform: rotate(180deg);
+  }
+}
