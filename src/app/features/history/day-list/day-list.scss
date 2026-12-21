@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+
+.day-list {
+  --day-list-padding-inline: var(--dn-sys-space-4);
+  --day-list-text-secondary: var(--dn-sys-color-text-secondary);
+  --day-list-surface: var(--dn-sys-color-surface);
+  --day-list-border-width: var(--dn-sys-border-width-thin);
+  --day-list-border-color: var(--dn-sys-color-border);
+  --day-list-radius: var(--dn-sys-radius-card);
+  --day-list-font-family-display: var(--dn-sys-font-family-display);
+  --day-list-font-size-sm: var(--dn-sys-font-size-sm);
+  --day-list-font-size-lg: var(--dn-sys-font-size-lg);
+  --day-list-font-weight-semibold: var(--dn-sys-font-weight-semibold);
+  --day-list-space-2: var(--dn-sys-space-2);
+  --day-list-space-5: var(--dn-sys-space-5);
+
+  display: block;
+
+  &__month,
+  &__day {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--day-list-space-2);
+    padding-inline: var(--day-list-padding-inline);
+  }
+
+  &__month {
+    margin-block: var(--day-list-space-5) var(--day-list-space-2);
+    font-family: var(--day-list-font-family-display);
+    font-size: var(--day-list-font-size-lg);
+    font-weight: var(--day-list-font-weight-semibold);
+
+    &:first-child {
+      margin-block-start: 0;
+    }
+  }
+
+  &__day {
+    margin-block: var(--day-list-space-2);
+    color: var(--day-list-text-secondary);
+    font-size: var(--day-list-font-size-sm);
+  }
+
+  &__month-title,
+  &__day-title {
+    min-inline-size: 0;
+  }
+
+  &__total {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin: 0 var(--day-list-padding-inline);
+    padding: 0;
+    border: var(--day-list-border-width) solid var(--day-list-border-color);
+    border-radius: var(--day-list-radius);
+    background: var(--day-list-surface);
+    list-style: none;
+  }
+
+  &__item {
+    & + & {
+      border-block-start: var(--day-list-border-width) solid var(--day-list-border-color);
+    }
+  }
+
+  &__sentinel {
+    block-size: var(--day-list-space-5);
+  }
+}

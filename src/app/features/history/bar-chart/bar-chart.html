@@ -1,0 +1,29 @@
+<div class="bar-chart">
+  @for (bar of bars(); track bar.key; let i = $index) {
+    <button
+      class="bar-chart__column"
+      [class.bar-chart__column--selected]="selectedKey() === bar.key"
+      type="button"
+      [attr.aria-label]="bar.ariaLabel"
+      [attr.aria-pressed]="selectedKey() === bar.key"
+      (click)="barSelected.emit(bar.key)"
+    >
+      <span class="bar-chart__track">
+        <span
+          class="bar-chart__bar"
+          [class.bar-chart__bar--empty]="bar.totalCents === 0"
+          [style.block-size.%]="heights()[i]"
+        >
+          @for (segment of bar.segments; track segment.categoryId) {
+            <span
+              class="bar-chart__segment"
+              [style.flex-grow]="segment.cents"
+              [style.background]="segment.color"
+            ></span>
+          }
+        </span>
+      </span>
+      <span class="bar-chart__label">{{ bar.label }}</span>
+    </button>
+  }
+</div>

@@ -1,0 +1,57 @@
+:host {
+  display: block;
+}
+
+.view-switch {
+  --view-switch-margin-inline: var(--dn-sys-space-4);
+  --view-switch-padding: var(--dn-sys-space-1);
+  --view-switch-block-size: var(--dn-sys-size-touch);
+  --view-switch-surface: var(--dn-sys-color-surface);
+  --view-switch-border-width: var(--dn-sys-border-width-thin);
+  --view-switch-border-color: var(--dn-sys-color-border);
+  --view-switch-radius: var(--dn-sys-radius-full);
+  --view-switch-accent: var(--dn-sys-color-accent);
+  --view-switch-on-accent: var(--dn-sys-color-on-accent);
+  --view-switch-font-weight-medium: var(--dn-sys-font-weight-medium);
+  --view-switch-duration: var(--dn-sys-duration-switch);
+  --view-switch-easing: var(--dn-sys-easing-standard);
+
+  display: flex;
+  gap: var(--view-switch-padding);
+  margin-inline: var(--view-switch-margin-inline);
+  margin-block-end: var(--dn-sys-space-4);
+  padding: var(--view-switch-padding);
+  border: var(--view-switch-border-width) solid var(--view-switch-border-color);
+  border-radius: var(--view-switch-radius);
+  background: var(--view-switch-surface);
+
+  &__option {
+    --view-switch-privateState-background: transparent;
+    --view-switch-privateState-color: inherit;
+
+    flex: 1;
+    box-sizing: border-box;
+    min-block-size: var(--view-switch-block-size);
+    padding-inline: var(--view-switch-padding);
+    border: 0;
+    border-radius: var(--view-switch-radius);
+    background: var(--view-switch-privateState-background);
+    color: var(--view-switch-privateState-color);
+    font: inherit;
+    font-weight: var(--view-switch-font-weight-medium);
+    cursor: pointer;
+    transition:
+      background-color var(--view-switch-duration) var(--view-switch-easing),
+      color var(--view-switch-duration) var(--view-switch-easing);
+
+    &--selected {
+      --view-switch-privateState-background: var(--view-switch-accent);
+      --view-switch-privateState-color: var(--view-switch-on-accent);
+    }
+
+    &:focus-visible {
+      outline: var(--dn-sys-space-1) solid var(--view-switch-accent);
+      outline-offset: var(--view-switch-border-width);
+    }
+  }
+}

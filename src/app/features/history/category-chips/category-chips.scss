@@ -1,0 +1,87 @@
+:host {
+  display: block;
+}
+
+.category-chips {
+  --category-chips-color: var(--dn-sys-color-category-1);
+  --category-chips-padding-inline: var(--dn-sys-space-4);
+  --category-chips-gap: var(--dn-sys-space-2);
+  --category-chips-block-size: var(--dn-sys-size-touch);
+  --category-chips-surface: var(--dn-sys-color-surface);
+  --category-chips-border-width: var(--dn-sys-border-width-thin);
+  --category-chips-border-color: var(--dn-sys-color-border);
+  --category-chips-radius: var(--dn-sys-radius-full);
+  --category-chips-accent: var(--dn-sys-color-accent);
+  --category-chips-text-secondary: var(--dn-sys-color-text-secondary);
+  --category-chips-font-size-sm: var(--dn-sys-font-size-sm);
+  --category-chips-font-weight-medium: var(--dn-sys-font-weight-medium);
+  --category-chips-focus-width: var(--dn-sys-space-1);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--category-chips-gap);
+  margin-inline: var(--category-chips-padding-inline);
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--category-chips-gap);
+  }
+
+  &__list {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    justify-items: center;
+    gap: var(--category-chips-gap);
+    min-inline-size: 0;
+  }
+
+  &__chip {
+    --category-chips-privateState-border-color: var(--category-chips-border-color);
+    --category-chips-privateState-background: var(--category-chips-surface);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--category-chips-block-size);
+    block-size: var(--category-chips-block-size);
+    padding: 0;
+    border: var(--category-chips-border-width) solid var(--category-chips-privateState-border-color);
+    border-radius: var(--category-chips-radius);
+    background: var(--category-chips-privateState-background);
+    color: var(--category-chips-color);
+    cursor: pointer;
+
+    &--selected {
+      --category-chips-privateState-border-color: var(--category-chips-accent);
+      --category-chips-privateState-background: color-mix(
+        in srgb,
+        var(--category-chips-accent) 14%,
+        var(--category-chips-surface)
+      );
+    }
+
+    &--all {
+      color: inherit;
+    }
+
+    &--archived {
+      border-style: dashed;
+    }
+
+    &:focus-visible {
+      outline: var(--category-chips-focus-width) solid var(--category-chips-accent);
+      outline-offset: var(--category-chips-border-width);
+    }
+  }
+
+  &__label {
+    margin: 0;
+    color: var(--category-chips-text-secondary);
+    font-size: var(--category-chips-font-size-sm);
+    font-weight: var(--category-chips-font-weight-medium);
+    text-align: center;
+  }
+}

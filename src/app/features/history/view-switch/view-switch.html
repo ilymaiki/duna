@@ -1,0 +1,14 @@
+<div class="view-switch" role="radiogroup" aria-label="Vista">
+  @for (option of options; track option.view) {
+    <button
+      class="view-switch__option"
+      [class.view-switch__option--selected]="view() === option.view"
+      type="button"
+      role="radio"
+      [attr.aria-checked]="view() === option.view"
+      (click)="selected.emit(option.view)"
+    >
+      {{ option.label }}
+    </button>
+  }
+</div>

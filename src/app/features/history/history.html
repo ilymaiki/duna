@@ -1,0 +1,115 @@
+<main class="history">
+  <h1 class="history__title">Historial</h1>
+  @if (store.status() === 'ready') {
+    <dn-view-switch [view]="query()?.view ?? 'days'" (selected)="selectView($event)" />
+    <dn-category-chips
+      [categories]="categories()"
+      [selectedId]="categoryId()"
+      (selected)="selectCategory($event)"
+    />
+    @if (periodView() !== null) {
+      <section class="history__period" aria-label="Periodo">
+        <div class="history__period-nav">
+          <button
+            dnButton
+            variant="icon"
+            type="button"
+            aria-label="Periodo anterior"
+            [disabled]="isOldestPeriod()"
+            (click)="shiftPeriodBy(-1)"
+          >
+            <dn-icon name="back" />
+          </button>
+          <h2 class="history__period-title">{{ title() }}</h2>
+          <button
+            dnButton
+            variant="icon"
+            type="button"
+            aria-label="Periodo siguiente"
+            [disabled]="isCurrentPeriod()"
+            (click)="shiftPeriodBy(1)"
+          >
+            <dn-icon name="chevron" />
+          </button>
+        </div>
+        <p class="history__total">
+          @if (selectedDayLabel(); as label) {
+            <span class="history__total-label">{{ label }}</span>
+          }
+          {{ totalLabel() }}
+        </p>
+        @if (selectedDay() !== null) {
+          <button
+            dnButton
+            variant="text"
+            type="button"
+            class="history__clear"
+            (click)="clearSelection()"
+          >
+            Ver todo el periodo
+          </button>
+        }
+        <dn-bar-chart
+          [bars]="bars()"
+          [selectedKey]="selectedDay()"
+          (barSelected)="selectBar($event)"
+        />
+      </section>
+      @if (breakdown().length > 0) {
+        <dn-category-breakdown
+          class="history__breakdown"
+          [items]="breakdown()"
+          [currency]="store.data()!.settings.currency"
+          [moneyFormat]="store.data()!.settings.moneyFormat"
+        />
+      }
+      @if (periodEmptyMessage(); as message) {
+        <p class="history__message history__message--period">{{ message }}</p>
+      } @else if (showPeriodList()) {
+        <dn-day-list
+          class="history__list"
+          [groups]="periodGroups()"
+          [categories]="allCategories()"
+          [today]="todayIso"
+          [showMonths]="periodView() === 'year'"
+          [showCategory]="categoryId() === null"
+        />
+      }
+    } @else {
+      @if (groups().length > 0) {
+        <dn-day-list
+          class="history__list"
+          [groups]="groups()"
+          [categories]="allCategories()"
+          [today]="todayIso"
+          [showCategory]="categoryId() === null"
+        />
+      } @else {
+        <div class="history__empty">
+          @if (selectedCategory(); as selected) {
+            <p class="history__message">{{ selected.name }} no tiene gastos</p>
+            @if (!selected.archived) {
+              <a
+                dnButton
+                variant="primary"
+                [routerLink]="['/expenses/new']"
+                [queryParams]="{ category: selected.id }"
+              >
+                <dn-icon class="history__add-icon" name="add" />
+                Añadir gasto
+              </a>
+            }
+          } @else {
+            <p class="history__message">Aún no hay gastos</p>
+            <a dnButton variant="primary" routerLink="/expenses/new">
+              <dn-icon class="history__add-icon" name="add" />
+              Añadir gasto
+            </a>
+          }
+        </div>
+      }
+    }
+  } @else if (store.status() === 'error') {
+    <p class="history__error">No se han podido leer los datos</p>
+  }
+</main>
