@@ -224,6 +224,34 @@ export class DataStore {
     return id;
   }
 
+  async updateExpense(id: string, input: ExpenseInput): Promise<boolean> {
+    const data = this.dataState();
+    const current = data?.expenses.find((e) => e.id === id);
+    if (data === null || current === undefined) {
+      return false;
+    }
+    const clean = cleanExpenseInput(input, data.categories, isoDate(new Date()), {
+      allowArchivedCategoryId: current.categoryId,
+    });
+    if (clean === null) {
+      return false;
+    }
+    await this.commit({
+      ...data,
+      expenses: data.expenses.map((e) => (e.id === id ? { id, ...clean } : e)),
+    });
+    return true;
+  }
+
+  async deleteExpense(id: string): Promise<boolean> {
+    const data = this.dataState();
+    if (data === null || !data.expenses.some((e) => e.id === id)) {
+      return false;
+    }
+    await this.commit({ ...data, expenses: data.expenses.filter((e) => e.id !== id) });
+    return true;
+  }
+
   async updateCategory(id: string, input: CategoryInput): Promise<boolean> {
     const data = this.dataState();
     if (data === null || !data.categories.some((c) => c.id === id)) {

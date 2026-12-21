@@ -479,6 +479,140 @@ describe('DataStore', () => {
       });
     });
 
+    describe('updateExpense', () => {
+      const original = {
+        id: 'e2',
+        categoryId: 'housing',
+        title: 'Rent',
+        amountCents: 3050,
+        date: '2026-12-10',
+        description: 'Old note',
+      };
+      const edit: ExpenseInput = {
+        categoryId: 'housing',
+        title: ' Rent 2 ',
+        amountCents: 4000,
+        date: '2026-12-11',
+        description: '',
+      };
+
+      function withExpenses(): AppData {
+        const data = customData();
+        data.categories.push({
+          ...data.categories[0],
+          id: 'archived',
+          name: 'Old',
+          archived: true,
+        });
+        data.expenses = [
+          { id: 'e1', categoryId: 'housing', title: 'A', amountCents: 100, date: '2026-12-01' },
+          original,
+          { id: 'e3', categoryId: 'archived', title: 'C', amountCents: 200, date: '2026-12-02' },
+        ];
+        return data;
+      }
+
+      it('replaces the expense in place, keeping its id, and saves', async () => {
+        const store = await loaded(withExpenses());
+        expect(await store.updateExpense('e2', edit)).toBe(true);
+        const expenses = store.data()!.expenses;
+        expect(expenses.map((e) => e.id)).toEqual(['e1', 'e2', 'e3']);
+        expect(expenses[1]).toEqual({
+          id: 'e2',
+          categoryId: 'housing',
+          title: 'Rent 2',
+          amountCents: 4000,
+          date: '2026-12-11',
+        });
+        expect(Preferences.set).toHaveBeenCalledTimes(1);
+        const saved = savedData().expenses[1];
+        expect(saved.id).toBe('e2');
+        expect(saved.amount).toBe('40.00');
+        expect(saved).not.toHaveProperty('description');
+      });
+
+      it('keeps an archived category when the expense already had it', async () => {
+        const store = await loaded(withExpenses());
+        expect(await store.updateExpense('e3', { ...edit, categoryId: 'archived' })).toBe(true);
+        expect(store.data()!.expenses[2].categoryId).toBe('archived');
+      });
+
+      it.each([
+        ['unknown category', { categoryId: 'nope' }],
+        ['other archived category', { categoryId: 'archived' }],
+        ['empty title', { title: '   ' }],
+        ['zero amount', { amountCents: 0 }],
+        ['future date', { date: '2026-12-16' }],
+      ])('does not update with an invalid input (%s)', async (_label, overrides) => {
+        const store = await loaded(withExpenses());
+        const before = store.data();
+        expect(await store.updateExpense('e2', { ...edit, ...overrides })).toBe(false);
+        expect(store.data()).toBe(before);
+        expect(Preferences.set).not.toHaveBeenCalled();
+      });
+
+      it('does nothing with an unknown id', async () => {
+        const store = await loaded(withExpenses());
+        expect(await store.updateExpense('nope', edit)).toBe(false);
+        expect(Preferences.set).not.toHaveBeenCalled();
+      });
+
+      it('does nothing without data', async () => {
+        const store = TestBed.inject(DataStore);
+        expect(await store.updateExpense('e2', edit)).toBe(false);
+        expect(Preferences.set).not.toHaveBeenCalled();
+      });
+
+      it('keeps the data when writing fails', async () => {
+        const store = await loaded(withExpenses());
+        const before = store.data();
+        vi.mocked(Preferences.set).mockRejectedValue(new Error('disk full'));
+        await expect(store.updateExpense('e2', edit)).rejects.toThrow('disk full');
+        expect(store.data()).toBe(before);
+      });
+    });
+
+    describe('deleteExpense', () => {
+      function withExpenses(): AppData {
+        const data = customData();
+        data.expenses = [
+          { id: 'e1', categoryId: 'housing', title: 'A', amountCents: 100, date: '2026-12-01' },
+          { id: 'e2', categoryId: 'housing', title: 'B', amountCents: 200, date: '2026-12-02' },
+        ];
+        return data;
+      }
+
+      it('removes only that expense and saves', async () => {
+        const store = await loaded(withExpenses());
+        expect(await store.deleteExpense('e1')).toBe(true);
+        expect(store.data()!.expenses.map((e) => e.id)).toEqual(['e2']);
+        expect(Preferences.set).toHaveBeenCalledTimes(1);
+        expect(savedData().expenses.map((e: { id: string }) => e.id)).toEqual(['e2']);
+      });
+
+      it('does nothing with an unknown id', async () => {
+        const store = await loaded(withExpenses());
+        const before = store.data();
+        expect(await store.deleteExpense('nope')).toBe(false);
+        expect(store.data()).toBe(before);
+        expect(Preferences.set).not.toHaveBeenCalled();
+      });
+
+      it('does nothing without data', async () => {
+        const store = TestBed.inject(DataStore);
+        expect(await store.deleteExpense('e1')).toBe(false);
+        expect(Preferences.set).not.toHaveBeenCalled();
+      });
+
+      it('keeps the data when writing fails', async () => {
+        const store = await loaded(withExpenses());
+        const before = store.data();
+        vi.mocked(Preferences.set).mockRejectedValue(new Error('disk full'));
+        await expect(store.deleteExpense('e1')).rejects.toThrow('disk full');
+        expect(store.data()).toBe(before);
+      });
+    });
+
     describe('updateCategory', () => {
       it('updates the fields and saves', async () => {
         const store = await loaded(customData());

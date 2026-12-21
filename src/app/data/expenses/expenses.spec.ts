@@ -72,6 +72,30 @@ describe('cleanExpenseInput', () => {
     expect(cleanExpenseInput(input(patch), categories, today)).toBeNull();
   });
 
+  describe('allowArchivedCategoryId', () => {
+    const withTwoArchived: Category[] = [...categories, { ...categories[1], id: 'c', name: 'Bar' }];
+
+    it('accepts the allowed archived category', () => {
+      expect(
+        cleanExpenseInput(input({ categoryId: 'b' }), withTwoArchived, today, {
+          allowArchivedCategoryId: 'b',
+        })?.categoryId,
+      ).toBe('b');
+    });
+
+    it('rejects another archived category', () => {
+      expect(
+        cleanExpenseInput(input({ categoryId: 'c' }), withTwoArchived, today, {
+          allowArchivedCategoryId: 'b',
+        }),
+      ).toBeNull();
+    });
+
+    it('rejects an archived category without the option', () => {
+      expect(cleanExpenseInput(input({ categoryId: 'b' }), withTwoArchived, today)).toBeNull();
+    });
+  });
+
   it.each([
     ['amount of 1 cent', { amountCents: 1 }],
     ['date equal to today', { date: today }],

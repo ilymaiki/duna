@@ -12,17 +12,23 @@ export interface ExpenseInput {
   description: string;
 }
 
+export interface CleanExpenseOptions {
+  /** Archived category that is still accepted (the one an edited expense already has). */
+  allowArchivedCategoryId?: string;
+}
+
 export function cleanExpenseInput(
   input: ExpenseInput,
   categories: Category[],
   today: string,
+  options: CleanExpenseOptions = {},
 ): Omit<Expense, 'id'> | null {
   const category = categories.find((item) => item.id === input.categoryId);
   const title = normalizeName(input.title);
   const description = input.description.trim();
   if (
     category === undefined ||
-    category.archived ||
+    (category.archived && category.id !== options.allowArchivedCategoryId) ||
     title === null ||
     !Number.isSafeInteger(input.amountCents) ||
     input.amountCents <= 0 ||
