@@ -1,5 +1,5 @@
 ---
-description: "Categorías: listado de activas y archivadas, detalle con el resumen, los 3 últimos gastos del mes con enlace al Historial y acciones para editar, archivar, desarchivar, borrar y añadir gasto, y formulario de crear y editar (nombre, descripción, icono, color, límite del mes e interruptor de acceso directo)."
+description: "Categorías: listado de activas y archivadas, detalle con el resumen, los 3 últimos gastos del mes (pulsables, abren el gasto) con enlace al Historial cuando la categoría tiene gastos, y acciones para editar, archivar, desarchivar, borrar y añadir gasto, y formulario de crear y editar (nombre, descripción, icono, color, límite del mes e interruptor de acceso directo)."
 ---
 
 # Categorías
@@ -60,13 +60,16 @@ marca Categorías en todas las rutas hijas.
 - Acciones en rejilla de 2 columnas. En una predeterminada (no se borra) «Editar» ocupa las dos columnas
   arriba y debajo van «Quitar de fijadas»/«Fijar» y «Archivar». En una personalizada archivada «Borrar»
   ocupa las dos columnas debajo de «Editar» y «Desarchivar».
-- Icono en su color, nombre (Unbounded), etiqueta «Archivada» si lo está y descripción si la hay.
+- Icono en su color, nombre (Roboto Serif), etiqueta «Archivada» si lo está y descripción si la hay.
 - El resumen del mes con `dn-category-card` (gastado, límite, lo que queda), también si está archivada.
-- «Gastos del mes»: título, fecha (`expenseDateLabel`, `es-ES`, día y mes) e importe con `formatMoney`, del
-  más reciente al más antiguo; el importe (`&__item-amount`) con la fuente de títulos (`display`). Solo
-  salen los 3 más recientes (`VISIBLE_EXPENSES`); si hay más, una cuarta fila «Ver todos los gastos» (con
-  chevron) enlaza a `/history?category=<id>`. El Historial aún no existe: hoy esa ruta cae en la 404.
-  Vacío: «Aún no hay gastos este mes». Sin acciones sobre los gastos.
+- «Gastos del mes»: cada gasto es una [fila de gasto](../expenses/index.md#fila-de-gasto) (`dn-expense-row`,
+  sin el nombre de la categoría) con título, fecha (`expenseDateLabel`, `es-ES`, día y mes) e importe, del
+  más reciente al más antiguo. Pulsarla abre el modal «Gasto» (`/expenses/:id`, ver
+  [Gastos](../expenses/index.md#detalle-de-un-gasto)) y al cerrarlo se vuelve a este detalle. Solo
+  salen los 3 más recientes (`VISIBLE_EXPENSES`). Si la categoría tiene algún gasto en cualquier mes
+  (`hasHistory`), la lista acaba con la fila «Ver historial» (con chevron), que enlaza a
+  [`/history?category=<id>`](../history/index.md). Sin gastos este mes: «Aún no hay gastos este mes» (y la
+  fila «Ver historial» si tiene gastos de otros meses). Sin ningún gasto no sale ni la fila.
   A la derecha del título, si la categoría **no** está archivada, un botón «Añadir gasto» (`dnButton`
   `icon`, icono `add`) que abre [Añadir gasto](../expenses/index.md) en `/expenses/new?category=<id>`: sale
   con esa categoría marcada y, al añadir, se vuelve al detalle.
@@ -145,11 +148,5 @@ radios nativos con `aria-label` en español.
 - **2026-12-19** · El listado marca con «Acceso directo» (texto en `text-secondary`) las filas que lo tienen.
   *Por qué:* el usuario lo prefirió a no marcar nada; se ve sin depender del color.
 
-- **2026-12-20** · La lista «Gastos del mes» del detalle se limita a 3 gastos y, si hay más, una cuarta fila «Ver todos los gastos» enlaza al Historial; el detalle ya no es `tall`. Se descartó la lista con scroll interno.
-  *Por qué:* el scroll dentro del modal quedaba feo; el listado completo es cosa del Historial.
-
-## Pendiente
-
-- Historial (aún no existe): según el usuario, mostrará todos los gastos íntegros y luego se podrá filtrar
-  por categoría; «Ver todos los gastos» ya enlaza a `/history?category=<id>`.
-- Gastos: editar y borrar los gastos del detalle (hoy solo se listan y se añaden).
+- **2026-12-20** · La lista «Gastos del mes» del detalle se limita a 3 gastos y la fila «Ver historial» (→ `/history?category=<id>`) sale si la categoría tiene algún gasto en cualquier mes, no solo si hay más de 3 este mes; el detalle ya no es `tall`. Se descartó la lista con scroll interno.
+  *Por qué:* el scroll dentro del modal quedaba feo; el listado completo es cosa del Historial, y se llega a él aunque los gastos sean de otros meses.

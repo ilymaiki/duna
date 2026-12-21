@@ -1,5 +1,5 @@
 ---
-description: "Datos: formato del JSON guardado (ajustes, categorías, accesos directos y límites que pueden ser «sin límite»), categorías predefinidas, servicio DataStore con su estado y mutaciones de ajustes, categorías, accesos directos y gastos (añadir), y funciones de importes, nombre, mes, fechas, categorías, accesos directos y gastos."
+description: "Datos: formato del JSON guardado (ajustes, categorías, accesos directos y límites que pueden ser «sin límite»), categorías predefinidas, servicio DataStore con su estado y mutaciones de ajustes, categorías, accesos directos y gastos (añadir, editar y borrar), y funciones de importes, nombre, mes, fechas, periodos (semana, mes de la app, año), categorías, accesos directos y gastos."
 ---
 
 # Datos
@@ -89,6 +89,8 @@ Mutaciones:
 | `addShortcut(id)` | Al final de `shortcuts`. `false` si no existe, está archivada, ya está o ya hay 5. |
 | `removeShortcut(id)` | La quita de `shortcuts`. `false` si no estaba. |
 | `addExpense(input)` | `Promise<string \| null>`: el id nuevo (`newId()`) o `null` sin escribir (sin datos o `cleanExpenseInput` devuelve `null`). Añade el gasto al final de `expenses`. Si la escritura falla, el error se propaga y la signal no cambia. |
+| `updateExpense(id, input)` | `Promise<boolean>`. Sustituye el gasto en su misma posición de `expenses`, con el mismo `id`. `false` sin escribir si no existe, no hay datos o `cleanExpenseInput` devuelve `null`. Limpia con `allowArchivedCategoryId` = la categoría que el gasto ya tiene, así que sigue valiendo aunque esté archivada. Si la escritura falla, el error se propaga y la signal no cambia. |
+| `deleteExpense(id)` | `Promise<boolean>`. Quita el gasto de `expenses`. `false` sin escribir si no existe o no hay datos. Mismo patrón de escritura. |
 | `moveShortcut(from, to)` | Mueve el acceso directo del índice `from` al `to` (los de `cdkDropListDropped`). `false` con índices no enteros o fuera de rango; con `from === to` escribe igualmente. |
 
 `CategoryInput` = `{ name, description, icon, color, limitCents }`. Vale igual para crear y editar: el nombre
@@ -97,8 +99,8 @@ propio vale); la descripción se recorta; `icon` tiene que estar en `CATEGORY_IC
 `limitCents`, `null` o un entero no negativo (uno negativo o no entero es entrada no válida).
 
 `ExpenseInput` = `{ categoryId, title, amountCents, date, description }`. Lo limpia `cleanExpenseInput(input,
-categories, today)` (`expenses/expenses.ts`), con «hoy» = `isoDate(new Date())`. Devuelve `null` si la categoría
-no existe o está archivada, si el título no pasa `normalizeName`, si `amountCents` no es un entero seguro mayor
+categories, today, options?)` (`expenses/expenses.ts`), con «hoy» = `isoDate(new Date())`. Devuelve `null` si la categoría
+no existe o está archivada (salvo la de `options.allowArchivedCategoryId`, que al editar es la que el gasto ya tenía), si el título no pasa `normalizeName`, si `amountCents` no es un entero seguro mayor
 que 0, si la fecha no es real (`isValidIsoDate`) o es posterior a hoy, o si la descripción recortada pasa de
 `MAX_DESCRIPTION_LENGTH` (200) caracteres. Si no, devuelve el gasto sin `id`, con el título normalizado y la
 descripción recortada; una descripción vacía no lleva la propiedad `description`, así que no se escribe en el JSON.
@@ -147,6 +149,14 @@ rechazan y lo que hay en memoria sigue igual.
   categorías y el límite «del mes actual» usan estas dos con `settings.monthStartDay`. Además `limitFor(limits, categoryId, month)`: el límite de la entrada
   con el mes más reciente `<=` al consultado (herencia). Devuelve `null` si no hay ninguna o si la que manda
   es `amountCents: null` («sin límite»); un importe posterior vuelve a abrir la herencia.
+- `period.ts` (`values/`): funciones puras de periodos, en hora local y sin `Date.parse`, para el Historial.
+  - Semana (de lunes a domingo): `weekStart(iso)` (el lunes de su semana), `weekDays(mondayIso)` (los 7 ISO) e
+    `isValidWeekKey(text)` (fecha real y lunes).
+  - Mes de la app: `monthRange(month, startDay = 1)` → `{ start, end }` ISO inclusivos y `monthDays(month, startDay = 1)`
+    (todos sus días, en orden). Siguen la regla de `isInMonth`: con `startDay` 25, `2026-01` va del 2026-01-25 al
+    2026-02-24. `shiftMonthKey(month, offset)` suma o resta meses y `compareMonthKeys(a, b)` ordena claves `AAAA-MM`.
+  - Año: `yearMonths(year)` (`AAAA-01` … `AAAA-12`).
+  - Claves: `isValidMonthKey(text)` (`AAAA-MM`, mes 1–12) e `isValidYearKey(text)` (4 cifras).
 - `shortcuts.ts`: `defaultShortcuts(categories)` (las predefinidas `housing`, `groceries`, `transport`,
   `leisure`, `sporadic` que existan y no estén archivadas, en ese orden) y `cleanShortcuts(ids, categories)`
   (quita ids que no existen, de archivadas y duplicados, y corta en `MAX_SHORTCUTS`).
@@ -179,10 +189,11 @@ Todo lo anterior tiene test (`*.spec.ts` junto a cada fichero).
   *Por qué:* el JSON aceptaba cualquier icono de la interfaz; la app registra gastos y el ahorro no lo es.
 - **2026-12-20** · Al cargar el JSON se rechaza un gasto con importe 0, fecha que no sea una fecha real `AAAA-MM-DD`, título vacío o `categoryId` inexistente; no se mira la fecha futura ni las longitudes.
   *Por qué:* un gasto así rompería totales y filtros; la fecha futura y las longitudes son reglas del formulario, y un cambio de zona horaria no debe dejar la app sin datos.
+- **2026-12-21** · Al editar un gasto, `cleanExpenseInput` acepta la categoría archivada que ya tenía; crear o mover a una archivada sigue sin valer.
+  *Por qué:* los gastos de una archivada siguen en el Historial y deben poder corregirse sin desarchivarla.
 
 ## Pendiente
 
-- Editar y borrar gastos.
 - `formatMoney` usa siempre `es-ES` sea cual sea la moneda («12,50 $»); el formato propio de USD y GBP está sin decidir (ver [Ajustes](../settings/index.md#pendiente)).
 - Exportar e importar el JSON como copia de seguridad.
 - Recuperación cuando `status` es `error` (la [página principal](../home/index.md) solo avisa).

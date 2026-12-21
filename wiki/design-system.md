@@ -15,7 +15,7 @@ lo que ya está en `src/`. Las vistas previas están en `raw/marca/botones.html`
 | Texto      | `text` #2A1F14, `text-secondary` #5A4A36, `text-muted` #6F5D45            | `text-muted` solo para texto no esencial (5,0:1 sobre `background`) |
 | Acento     | `accent` #9A5518, `accent-strong` #C4701F, `accent-pressed` #7F4412, `on-accent` #FFF8EA            | `accent` (ocre de duna) en botón principal y elemento activo; `accent-strong` (naranja) en énfasis y progreso. Sobre `accent` el texto es `on-accent` (crema), nunca blanco puro |
 | Estado     | `success` #456F32, `warning` #80590C, `danger` #B03A2E, `info` #2C6A86; `danger-pressed` #962F25 y `on-danger` #FFF8EA | Límites: correcto, cerca, superado. `danger-pressed` y `on-danger` son el fondo pulsado y el texto de la variante `danger` de `dnButton` |
-| Categorías | #B8691F, #C45A4C, #A8629A, #5F73B8, #34828F, #5E8F4A, #857E1F, #8F7355 (y #A3841F, #4F7FC0, #8B5FC0)    | Un color por categoría, por orden                         |
+| Categorías | #B8691F, #C45A4C, #A8629A, #5F73B8, #34828F, #5E8F4A, #C29A1F, #9A5518 (el `accent`: guiño al color de DUNA), #3E97D3, #7C4DBD, #D0457C    | Un color por categoría, por orden                         |
 
 - El aviso (`warning`) se parece al acento: el acento solo va en elementos interactivos, y el estado de un
   límite siempre lleva texto o icono además del color.
@@ -79,7 +79,8 @@ convierte en variables CSS `--dn-sys-<escala>-<clave>`. Los componentes no usan 
 | Token                        | Claves                                                                  |
 | ---------------------------- | ----------------------------------------------------------------------- |
 | `--dn-sys-color-*`           | Los colores de la tabla de arriba, más `accent-pressed` (#7F4412) y `category-1` a `category-11` |
-| `--dn-sys-font-family-*`     | `body` (Inter) y `display` (Unbounded)                                 |
+| `--dn-sys-font-family-*`     | `body` (Inter), `display` (Roboto Serif, solo títulos) y `numeric` (Unbounded, todo lo que son cifras) |
+| `--dn-sys-font-stretch-*`    | `display` 110 % (ancho de la serif de los títulos; 100 % es su ancho normal) |
 | `--dn-sys-font-weight-*`     | `regular` 400, `medium` 500, `semibold` 600                             |
 | `--dn-sys-radius-*`          | `field` 8 px, `button` 14 px, `card` 16 px, `full`                      |
 | `--dn-sys-size-*`            | `touch` 48 px, `select` 2 rem (alto del botón de `dn-select`), `control-inline` 7,5 rem (ancho mínimo de los controles de las filas de Ajustes: `dn-select` y botones), `icon` 24 px, `tab-bar` 64 px, `app-header` 56 px, `logo` 32 px, `form-max` 24 rem (ancho máximo de un formulario suelto), `dialog-max` 30 rem (ancho máximo de un diálogo), `dialog-tall` 40 rem (alto fijo de un diálogo `tall`), `picker` 3,5 rem y `picker-swatch` 3 rem (celdas de los selectores de icono y color), `fab` 56 px, `icon-badge` 40 px, `bar` 12 px, `bar-thick` 10 px, `switch-inline` 52 px, `switch-block` 32 px, `switch-thumb` 24 px, `field-multiline` 6 rem (alto mínimo de un `<textarea>` `dnField`), `illustration` 14 rem (ancho de la ilustración de la página 404), `screen` 100dvh (alto mínimo de pantalla) |
@@ -87,7 +88,7 @@ convierte en variables CSS `--dn-sys-<escala>-<clave>`. Los componentes no usan 
 | `--dn-sys-duration-kept-*`   | `switch` 600 ms (más lento que el normal, para que se vea bien al activar «Reducir animaciones»). **Nunca** se reduce: solo para `switch--kept-on`        |
 | `--dn-sys-easing-*`          | `standard` (`cubic-bezier(0.2, 0, 0, 1)`)                               |
 | `--dn-sys-shadow-*`          | `card` (0 2px 8px), `raised` (0 6px 20px), `fab` (0 4px 14px), negro con opacidad 0,35 / 0,5 / 0,55 |
-| `--dn-sys-tint-*`            | Porcentaje de color en `color-mix`: `icon-badge` 20 %, `danger-soft` 45 % (fondo rojo claro del botón «Borrar» de Ajustes), `fab-border` 35 %, `backdrop` 70 % (fondo oscurecido tras el diálogo); para la ilustración 404: `glass` 16 % y `glass-faint` 4 % (cristal), `glass-edge` 60 % (borde del cristal), `shine` 80 % (brillos y grietas), `shade` 55 % (oscurece el dorado), `floor-shadow` 75 % (sombra del suelo) |
+| `--dn-sys-tint-*`            | Porcentaje de color en `color-mix`: `icon-badge` 20 %, `danger-soft` 45 % (fondo rojo claro del botón «Borrar» de Ajustes), `fab-border` 35 %, `backdrop` 70 % (fondo oscurecido tras el diálogo), `dialog-dim` 20 % (oscurece el panel del diálogo: `scrim` mezclado con `surface-raised`); `dialog-dim` 20 % (oscurece el panel del diálogo mezclando `scrim` con `surface-raised`); para la ilustración 404: `glass` 16 % y `glass-faint` 4 % (cristal), `glass-edge` 60 % (borde del cristal), `shine` 80 % (brillos y grietas), `shade` 55 % (oscurece el dorado), `floor-shadow` 75 % (sombra del suelo) |
 | `--dn-sys-layer-*`           | `tab-bar` 10 y `app-header` 10 (`z-index` de las dos barras fijas), `dropdown` 5 (menú desplegable) |
 | `--dn-sys-border-width-thin` | 1 px                                                                    |
 | `--dn-sys-border-width-drawing` | 3.5 px (trazo de la ilustración de la página 404) |
@@ -126,10 +127,10 @@ fría y los pasos del acento distintos de `accent`, `accent-strong` y `accent-pr
 
 ## Tipografía
 
-- Cuerpo: **Inter**. Títulos y nombre: **Unbounded**.
+- Cuerpo: **Inter**. Títulos y nombre: **Roboto Serif** (serif). Cifras (importes, fechas, totales): **Unbounded**, con el token `numeric`. Son tres fuentes: títulos, texto y números.
 - Cifras tabulares en el cuerpo para alinear importes.
 - Escala 12 / 14 / 16 / 20 / 24 / 32 px. Pesos 400, 500 y 600.
-- Las fuentes son variables `.woff2` en `public/fonts/` (`inter.woff2`, `unbounded.woff2`) con su licencia
+- Las fuentes son variables `.woff2` en `public/fonts/` (`inter.woff2`, `unbounded.woff2`, `roboto-serif.woff2`) con su licencia
   OFL en `OFL.txt`. Los `@font-face` están en `src/styles/s03_base/_typography.scss`. El `body` usa Inter
   con cifras tabulares.
 
@@ -189,10 +190,10 @@ fría y los pasos del acento distintos de `accent`, `accent-strong` y `accent-pr
   navegar (ver [Inicio](features/home/index.md#botón-atrás-de-android)).
 - **`dn-icon`** (`src/app/shared/icon/`): pinta un icono de línea fina por su `name`. Tamaño `--icon-size`,
   por defecto `size-icon`. El host es `inline-flex`: si fuera en línea se apoyaría en la línea base del
-  texto y el icono quedaría descentrado dentro de su contenedor. Iconos implementados (25): los 10 de categoría
+  texto y el icono quedaría descentrado dentro de su contenedor. Iconos implementados (29): los 12 de categoría
   (`CATEGORY_ICONS`: `home`, `food`, `transport`, `leisure`, `health`, `shopping`, `clothes`, `education`,
-  `travel`, `other`, los cinco últimos de `health` a `travel` añadidos con la gestión de categorías) y de
-  interfaz `add`, `calendar`, `categories` (cuatro cuadrados), `settings`, `back`, `warning`, `close`,
+  `travel`, `other`, `gift`, `pets`, los cinco últimos de `health` a `travel` añadidos con la gestión de categorías) y de
+  interfaz `add`, `pin`, `chevron` (apunta a la derecha; `back` es su opuesto), `calendar`, `categories` (cuatro cuadrados), `settings`, `back`, `warning`, `close`,
   `delete`, `edit`, `check`, `search` (lupa) y `grip` (asa de 6 puntos para arrastrar; **excepción**: usa
   puntos rellenos con `fill="currentColor"`, no trazo), `logo` (dunas con
   sol, **provisional** hasta que haya logo), y los logos de marca `github` y `x` (rellenos, de Simple Icons,
@@ -205,6 +206,30 @@ fría y los pasos del acento distintos de `accent`, `accent-strong` y `accent-pr
   fecha», que sustituye al `<input type="date">` de Android. Entradas `open`, `value` y `max`; salidas
   `closed` y `chosen`. Cuadrícula de 7 columnas (lunes primero), día elegido con anillo `accent`, hoy
   marcado, días posteriores a `max` desactivados. Detalle de uso en [Gastos](features/expenses/index.md#calendario).
+- **`dn-expense-row`** (`src/app/features/expenses/expense-row/`): fila de gasto, un enlace a `/expenses/:id`.
+  Insignia de `size-icon-badge` con el icono de la categoría en su color (`tint-icon-badge` sobre `surface`),
+  título en `font-weight-medium`, subtítulo en `text-secondary` y `font-size-sm`, e importe con la fuente
+  `display` (`font-stretch-display`, `font-weight-semibold`). Alto mínimo `size-touch` más el relleno
+  vertical. Detalle en [Gastos](features/expenses/index.md#fila-de-gasto).
+- **Componentes del Historial** (`src/app/features/history/`, detalle en
+  [Historial](features/history/index.md)). Todos con tokens `--dn-sys-*` ya existentes:
+  - **`dn-view-switch`**: pastilla segmentada (`role="radiogroup"`) de alto `size-touch`, fondo `surface`,
+    borde `border-width-thin` en `border`, radio `radius-full` y relleno `space-1`. La opción elegida va
+    en `accent` con texto `on-accent` y `font-weight-medium`; el cambio usa `duration-switch` y
+    `easing-standard`.
+  - **`dn-category-chips`**: fila con flechas de icono y 5 círculos de `size-touch` solo con icono
+    (`role="radiogroup"`), fondo `surface`, borde `border-width-thin`, radio `radius-full` y separación
+    `space-2`; el elegido lleva borde `accent` y un tinte `color-mix`, y las archivadas borde discontinuo.
+    Debajo, el nombre del elegido en `font-size-sm` y `text-secondary`.
+  - **`dn-day-list`**: lista de gastos por día; cabeceras de día y de mes con su total y filas
+    `dn-expense-row`.
+  - **`dn-bar-chart`**: barras HTML/CSS. Cada columna es un `button` de pista `space-7` × 4 de alto
+    (`bar-chart-plot-size`), separación `space-1` y radio `radius-field` en la barra; segmentos con el color
+    de la categoría, barra vacía con mínimo `space-1` en `border`, etiqueta en `text-muted` y `font-size-xs`
+    (en `accent` y con fondo `surface-raised` si está marcada). Transición con `duration-switch`.
+  - **`dn-category-breakdown`**: lista de filas con insignia `size-icon-badge` (`tint-icon-badge`), nombre,
+    total y %; en Mes, el % del límite con barra `size-bar-thick` y el color de estado (`success`,
+    `warning`, `danger`).
 - **Estilos de arrastre** (`src/styles/s02_vendor/_cdk-drag-drop.scss`, reenviado desde `_index.scss`): el
   único contenido de `s02_vendor`. Son las clases de `@angular/cdk/drag-drop`: `.cdk-drag-preview` (radio
   `card`, sombra `raised`), `.cdk-drag-placeholder` (`opacity-placeholder`) y `.cdk-drag-animating` /
@@ -213,7 +238,7 @@ fría y los pasos del acento distintos de `accent`, `accent-strong` y `accent-pr
   el modo edición de [Inicio](features/home/index.md#accesos-directos).
 - **`dn-app-header`** (`src/app/shared/app-header/`): barra superior fija, en el shell. Fondo `background`,
   borde inferior `border-width-thin`, alto `size-app-header` más la zona segura. Logo en un cuadrado
-  `size-logo` tintado de `accent` y «DUNA» en Unbounded; a la derecha, la fecha de hoy en `text-secondary`.
+  `size-logo` tintado de `accent` y «DUNA» en Roboto Serif; a la derecha, la fecha de hoy en `text-secondary`.
   Detalle en [la página principal](features/home/index.md).
 - **`dn-tab-bar`** (`src/app/shared/tab-bar/`): barra inferior de navegación, en el shell, flotante: separada
   `space-4` de los lados y `space-2` del suelo (más la zona segura), rectángulo con radio `card` y
@@ -254,6 +279,7 @@ fría y los pasos del acento distintos de `accent`, `accent-strong` y `accent-pr
   *Por qué:* es lo que se probó y prefirió frente a pastilla, rectángulo, tonal y a los iconos con relleno
   suave o trazo grueso.
 
+- **2026-12-21** · Los títulos pasan de Unbounded a Roboto Serif (variable en peso 100-900 y ancho 50-150 %, latino; antes se probaron Playfair Display y Merriweather, descartadas por estrechas y apretadas) con ancho 110 %, token `--dn-sys-font-stretch-display` y nace el token `font-family-numeric` (Unbounded, la fuente que ya tenían) para importes, totales y fechas. *Por qué:* serif de letras anchas y muy usada; las cifras conservan su fuente de siempre.
 - **2026-12-20** · Los títulos pasan de Fraunces a Unbounded (variable, 400-700, subconjunto latino). *Por qué:* Fraunces parecía demasiado «de IA»; se cambia solo el token `font-family-display`.
 - **2026-12-20** · El cuerpo pasa de DM Sans a Inter. *Por qué:* decisión de estilo del usuario, junto con Unbounded en los títulos.
 - **2026-12-19** · Las fuentes Inter y Unbounded van como `.woff2` en `public/fonts/`, no desde Google Fonts ni con `@fontsource`.

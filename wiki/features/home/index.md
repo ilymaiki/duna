@@ -1,5 +1,5 @@
 ---
-description: "Página principal y shell: marcos de pestañas y pantalla completa, transiciones entre pantallas y reducir animaciones, header fijo con logo y fecha, saludo con frases según el contexto, resumen del mes con lo gastado, lo que queda y barra por categorías, accesos directos editables (tarjetas pulsables con lo que queda del límite, modo edición con arrastre, modal de añadir y «Créala»), barra inferior de 5 posiciones, rutas provisionales, página 404 («no encontrada») y botón atrás de Android."
+description: "Página principal y shell: marcos de pestañas y pantalla completa, transiciones entre pantallas y reducir animaciones, header fijo con logo y fecha, saludo con frases según el contexto, resumen del mes con lo gastado, lo que queda y barra por categorías, accesos directos editables (tarjetas pulsables con lo que queda del límite, modo edición con arrastre, modal de añadir y «Créala»), barra inferior de 5 posiciones, rutas, página 404 («no encontrada») y botón atrás de Android."
 ---
 
 # Página principal
@@ -41,7 +41,7 @@ dependencias). Estilos en `src/styles/s03_base/_motion.scss`.
 | Entrar o salir de una ruta modal, o mismo destino con otra URL | Sin transición (`skipTransition()`): el diálogo se anima solo y la View Transition pintaría el header por encima de su fondo oscurecido. |
 
 **Rutas modales.** `MODAL_ROUTE_PATHS` (`app.config.ts`) lista las rutas que son un diálogo: `categories/new`,
-`categories/:id`, `categories/:id/edit` y `expenses/new`. **Toda ruta modal nueva se añade a esa lista**; si
+`categories/:id`, `categories/:id/edit`, `expenses/new`, `expenses/:id` y `expenses/:id/edit`. **Toda ruta modal nueva se añade a esa lista**; si
 no, la View Transition se pinta por encima del modal. Con `expenses/new` fuera de la lista, en el móvil el
 header se veía a medio cargar al abrir «+».
 
@@ -62,16 +62,16 @@ tokens. La única excepción es `duration-kept-switch` (ver [design-system](../.
 
 `dn-app-header` (`src/app/shared/app-header/`), fijo arriba en todas las pestañas:
 
-- Izquierda: logo provisional (icono `logo` en un cuadrado tintado) y «DUNA» en Unbounded.
+- Izquierda: logo provisional (icono `logo` en un cuadrado tintado) y «DUNA» en Roboto Serif.
 - Derecha: la fecha de hoy del móvil, `todayLabel(date)` → `Sábado, 19 de diciembre`, dentro de un
   `<time datetime="2026-12-19">` (`isoDate`, de `data/values/date.ts`). Funciones puras con test en `today-label.ts`.
 - La fecha se calcula al crear el header: si la app sigue abierta al cambiar de día, no se actualiza.
 
 ## Qué muestra
 
-- **Saludo** (ver [más abajo](#saludo)): una frase grande en Unbounded encima de la cabecera, solo con los
+- **Saludo** (ver [más abajo](#saludo)): una frase grande en Roboto Serif encima de la cabecera, solo con los
   datos cargados.
-- **Cabecera** (tarjeta de fondo plano `surface-raised`): el mes actual en Unbounded (`Diciembre 2026`) y,
+- **Cabecera** (tarjeta de fondo plano `surface-raised`): el mes actual en Unbounded (`Diciembre 2026`, token `numeric`) y,
   uno al lado del otro (el segundo baja de línea si no cabe):
   - Izquierda: «Gastado este mes» y el total en Unbounded `xxl`, con la divisa de `settings`.
     Debajo, si hay gasto con la fecha de hoy, una nota «Hoy: 30,50 €» (`today` en `home.ts`). Antes era una
@@ -261,7 +261,7 @@ todas las rutas, fija abajo, de alto `size-tab-bar` más la zona segura inferior
 con el «+» en el centro y dos pestañas a cada lado.
 
 La pestaña activa la calcula `activeTab(url, background)` (`active-tab.ts`, con test): si la ruta es un
-modal (detalle o formulario de categoría, o `/expenses/new`), cuenta la **página de debajo** (`BackgroundPage.url`), no la
+modal (detalle o formulario de categoría, o de gasto: `/expenses/new`, `/expenses/:id`), cuenta la **página de debajo** (`BackgroundPage.url`), no la
 ruta del modal. Así, un modal abierto desde Inicio deja «Inicio» marcada y no salta a «Categorías».
 
 | Posición | Elemento                              | Ruta            |
@@ -284,7 +284,7 @@ Todas cargan con `loadComponent` y llevan `title` en español (`src/app/app.rout
 cuelgan de una ruta padre `''` sin componente con `canActivateChild: [requireWelcome]`; la bienvenida va
 aparte (guards en [bienvenida](../welcome/index.md#guards)). Las pantallas de `categories` están en
 [Categorías](../categories/index.md) y `expenses/new`, un modal bajo `ModalLayout` como los de categoría, en
-[Gastos](../expenses/index.md).
+[Gastos](../expenses/index.md), y `history` en [Historial](../history/index.md).
 
 | Ruta            | Página           | `title`          |
 | --------------- | ---------------- | ---------------- |
@@ -294,10 +294,20 @@ aparte (guards en [bienvenida](../welcome/index.md#guards)). Las pantallas de `c
 | `categories/new` | `CategoryForm`  | Nueva categoría  |
 | `categories/:id` | `CategoryDetail` | Categoría       |
 | `categories/:id/edit` | `CategoryForm` | Editar categoría |
-| `history`       | `NotFound`       | Historial        |
+| `history`       | `History`        | Historial        |
 | `settings`      | `Settings`       | Ajustes          |
 | `expenses/new`  | `ExpenseForm`    | Añadir gasto     |
 | `**`            | `NotFound`       | No encontrada    |
+
+### Modales y página de debajo
+
+Los modales con ruta cuelgan de `ModalLayout`, que pinta debajo la página desde la que se abrieron:
+`BackgroundPage` guarda su URL (`url`) y su componente (`current()`) mientras la ruta no sea de modal
+(`isDialogUrl`). Como el modal tiene su propia URL, el `ActivatedRoute` de la página de debajo vería una
+query vacía. Para las páginas que dependen de su query, `BackgroundPage.queryParamMap()` devuelve la de la
+página de debajo y `ModalLayout` la ofrece con el token `BACKGROUND_QUERY` en un `Injector` hijo de la
+página. Es opt-in: solo [`History`](../history/index.md) lo lee, para no filtrar el filtro del Historial;
+Inicio sigue con su `ActivatedRoute` y sus `?edit=`/`?add=`.
 
 `NotFound` (`src/app/features/not-found/`) muestra, dentro del contenido de la pestaña, una ilustración SVG
 de un reloj de arena roto, con un detalle intermedio: medallón con el degradado y el brillo de acento del
@@ -382,8 +392,6 @@ una navegación anterior en la app (`router.lastSuccessfulNavigation()?.previous
 - Partir los estilos del modo edición de `home.scss` a su propio componente: el build avisa de que supera
   el presupuesto de 6 kB (7,59 kB). Aviso conocido.
 - Probar en el móvil físico el arrastre táctil y el botón atrás del flujo «Créala».
-- La pantalla real de Historial (Añadir gasto ya está en [Gastos](../expenses/index.md); Ajustes ya tiene su [base](../settings/index.md) y
-  Categorías su [página](../categories/index.md)).
 - El logo definitivo para el header.
 - Recuperación de un JSON ilegible (hoy solo se avisa).
 - Comprobación visual a 360 px y en el móvil físico (fuentes sin conexión, botón atrás, barra inferior y cabecera).

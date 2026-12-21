@@ -9,7 +9,7 @@ resto se irá rellenando.
 
 ## Qué muestra
 
-Título «Ajustes» en Unbounded, cuatro secciones (`<section>` con su `<h2>`) en tarjetas, separadas por `space-4`, y los enlaces del autor al final:
+Título «Ajustes» en Roboto Serif, cuatro secciones (`<section>` con su `<h2>`) en tarjetas, separadas por `space-4`, y los enlaces del autor al final:
 
 | Sección            | Contenido                                                                     | Estado       |
 | ------------------ | ----------------------------------------------------------------------------- | ------------ |
@@ -20,7 +20,7 @@ Título «Ajustes» en Unbounded, cuatro secciones (`<section>` con su `<h2>`) e
 |                    | «Primer día del mes»: desplegable con Día 1, 5, 15, 25 u Otro (ver [Primer día del mes](#primer-día-del-mes)) | Funciona |
 |                    | «Tono de la aplicación»: desplegable `dn-select` con Claro, Oscuro y Sistema | Funciona     |
 |                    | «Reducir animaciones» con un interruptor `dn-switch`                           | Funciona     |
-| Acerca de          | «Licencia» (MIT) y «Código fuente» (fila-enlace al repositorio en GitHub)     | Funciona     |
+| Acerca de          | «Licencia» (MIT, abre un diálogo) y «Código fuente» (fila-enlace al repositorio en GitHub)     | Funciona     |
 | Avanzado           | «Exportar datos» e «Importar datos»                                           | Próximamente |
 |                    | «Borrar datos» (botón `danger` pequeño que abre un diálogo, ver [Borrar datos](#borrar-datos))   | Funciona     |
 
@@ -69,7 +69,7 @@ Tres estilos; cada opción es su propio ejemplo (`123456` céntimos) en la moned
 
 ## Acerca de
 
-Licencia (MIT) y fila-enlace «Código fuente» al repositorio. La versión **no sale**: `package.json` (0.0.0) y Android (1.0) no
+«Licencia» (MIT) es una fila-botón que abre un `dn-dialog` pequeño («Licencia MIT», con las mismas animaciones que los otros diálogos de Ajustes): qué permite la licencia, que se ofrece «tal cual», que los datos solo están en el móvil, copyright, tipografías (SIL OFL 1.1) y repositorio; se cierra con «Cerrar». Después, la fila-enlace «Código fuente» al repositorio. La versión **no sale**: `package.json` (0.0.0) y Android (1.0) no
 coinciden y leerla bien pide `@capacitor/app` (dependencia nueva; se pregunta antes).
 
 ## Nombre

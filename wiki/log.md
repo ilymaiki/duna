@@ -1,5 +1,33 @@
 # Log
 
+## [2026-12-21] update | expenses: detalle y edición como rutas modales
+- `features/home/index.md` y `features/expenses/index.md`: `expenses/:id` y `expenses/:id/edit` añadidas a `MODAL_ROUTE_PATHS` (sin View Transition); ADR nueva.
+
+## [2026-12-21] update | history: chips de categoría solo con icono
+- `features/history/index.md` y `design-system.md`: los chips pasan de scroll horizontal a una fila con flechas y 5 círculos solo con icono por página (`chip-pages.ts`), alineada con el selector de vista; el nombre de la marcada sale debajo. Se descartó el texto en el chip (los nombres largos se cortaban o pasaban a dos líneas).
+
+## [2026-12-21] update | history: Semana, Mes y Año
+- `features/history/index.md`: selector `dn-view-switch`, vistas Semana/Mes/Año (`period-nav.ts`, `bars.ts`, `breakdown.ts`), gráfico `dn-bar-chart`, flechas de periodo, pulsar barra (Año→Mes añade entrada; Semana/Mes marcan día), reparto `dn-category-breakdown` con límites en Mes y lista bajo el gráfico; `historyQueryParams` ya no escribe `period` vacío. ADR nuevas: mes/año de la app y semana lunes–domingo; gráfico HTML/CSS propio. Pendiente al día.
+- `design-system.md`: componentes del Historial (`dn-view-switch`, `dn-category-chips`, `dn-day-list`, `dn-bar-chart`, `dn-category-breakdown`), sin tokens nuevos.
+- `overview.md` e `index.md`: descripción del Historial al día.
+
+## [2026-12-21] update | history: página /history con la vista Días
+- Nueva `features/history/index.md`: ruta `/history` y query (`view`, `period`, `category`), chips de categoría, vista Días (separadores de mes, cabeceras de día, carga por tramos de 2 meses), vacíos, estados `loading`/`error` y funciones puras con test. ADR nuevas: estado del Historial en la query; `BACKGROUND_QUERY` para que el fondo conserve el filtro.
+- `features/home/index.md`: `history` ya no es ruta provisional (`History`); nueva sección «Modales y página de debajo» con `BackgroundPage.queryParamMap()` y `BACKGROUND_QUERY`; sale de Pendiente la pantalla de Historial.
+- `features/categories/index.md`: «Ver todos los gastos» pasa a «Ver historial» y sale si la categoría tiene algún gasto en cualquier mes; ADR del 2026-12-20 reescrita; sale el Pendiente del Historial.
+- `features/expenses/index.md`: el listado de gastos ya existe (Historial); sale de Pendiente.
+- `overview.md` e `index.md`: descripciones al día y línea de history.
+
+## [2026-12-21] update | expenses: detalle, edición y borrado de gastos
+- `features/expenses/index.md`: rutas `/expenses/:id` y `/expenses/:id/edit`, modal «Gasto» (`ExpenseDetail`) con editar y borrar con confirmación, modo edición de `ExpenseForm` (categoría archivada propia, aviso «¿Guardar cambios?» si toca un mes anterior), fila de gasto compartida `dn-expense-row` y dos ADR nuevas (detalle con ruta; cuándo se avisa).
+- `features/categories/index.md`: las filas de «Gastos del mes» son `dn-expense-row` y abren el gasto; «editar y borrar los gastos» sale de Pendiente.
+- `design-system.md`: `dn-expense-row` en Componentes.
+- `index.md`: descripciones de expenses y categories al día.
+
+## [2026-12-21] update | data: editar y borrar gastos y funciones de periodos
+- `features/data/index.md`: `updateExpense` y `deleteExpense` en las mutaciones, opción `allowArchivedCategoryId` de `cleanExpenseInput`, funciones de periodos de `period.ts` (semana, mes de la app con `startDay`, año) y ADR de la categoría archivada al editar; «Editar y borrar gastos» sale de Pendiente.
+- `index.md`: descripción de la página de datos al día.
+
 ## [2026-12-20] update | diálogos centrados que no suben con el teclado
 - `features/settings/index.md`: `dn-dialog` fija su posición mientras un campo de texto tiene el foco, así el diálogo centrado no sube con el teclado. «Guardar» y «Borrar nombre» con el mismo ancho. (`adjustNothing` probado y descartado.)
 
@@ -409,3 +437,22 @@
 - `CLAUDE.md` y `schema/` reescritos para DUNA: solo Angular + Capacitor, JSON local, ramas `main` y
   `develop`, un único usuario. Creadas `overview.md`, `index.md` y este log.
 - Pendiente: adaptar `schema/git/scripts/`, `aliases.gitconfig` y las skills de `.claude/skills`.
+
+## [2026-12-21] update | fuente de títulos: Roboto Serif y token numeric
+- `font-family-display` pasa a Roboto Serif (`public/fonts/roboto-serif.woff2`) y nace `font-family-numeric` (Unbounded, que se queda) para importes, totales y fechas en Inicio, categorías, formulario de gasto y selector de fecha. En feature pages, «Roboto Serif» solo vale para los títulos; las cifras que citan van en Unbounded.
+- Formulario de gasto: el ejemplo del título cambia cada vez (10 ejemplos).
+
+## [2026-12-21] update | calendario de tamaño fijo
+- `features/expenses/index.md`: el selector de fecha reserva seis filas de semanas y mantiene el botón «Hoy» oculto en vez de quitarlo, para que el modal no cambie de alto según el mes.
+
+## [2026-12-21] update | diálogo de licencia en Ajustes
+- `features/settings/index.md`: la fila «Licencia» abre un diálogo con la información de la licencia MIT y los créditos.
+
+## [2026-12-21] update | panel de los diálogos más oscuro
+- `dialog.scss`: el fondo del panel mezcla `scrim` al 20 % (`tint-dialog-dim`) con `surface-raised`, en todos los diálogos.
+
+## [2026-12-21] update | colores de categoría 7 a 11
+- `design-system.md`: la segunda fila de colores de categoría era casi igual a la primera (oliva, mostaza, dos azules y un morado). Ahora: dorado, marrón, azul cielo, violeta y rosa, en claro y oscuro. Los colores 1 a 6 no cambian.
+
+## [2026-12-21] update | color 8 de categoría = acento de DUNA
+- `design-system.md`: el color 8 (marrón) pasa a ser el `accent` de cada tono (#9A5518 claro, #E8B86D oscuro), como guiño al color de DUNA.

@@ -1,25 +1,30 @@
 ---
-description: "Gastos: pantalla «Añadir gasto» como modal con ruta (título, importe, categoría en chips de las fijadas más «Más» con modal paginado, fecha con «Hoy», «Ayer» y calendario propio, y descripción opcional), su validación y las dos entradas (el «+» de la barra y el detalle de categoría)."
+description: "Gastos: «Añadir gasto» como modal con ruta (título, importe, categoría en chips de las fijadas más «Más» con modal paginado, fecha con «Hoy», «Ayer» y calendario propio, y descripción opcional), su validación y entradas, el detalle de un gasto con editar (mismo formulario, con aviso si cambia un mes anterior) y borrar con confirmación, y la fila de gasto compartida."
 ---
 
 # Gastos
 
-Pantalla «Añadir gasto», en `src/app/features/expenses/expense-form/`. Escribe con `DataStore.addExpense`
-(ver [data](../data/index.md)). Las reglas de negocio de los gastos están en `schema/logic.md`. Editar,
-borrar y listar gastos aún no existe.
+Pantallas de un gasto, en `src/app/features/expenses/`: «Añadir gasto» y «Editar gasto» (`expense-form/`, el
+mismo formulario), el detalle del gasto (`expense-detail/`) y la fila de gasto compartida (`expense-row/`).
+Escriben con `DataStore.addExpense`, `updateExpense` y `deleteExpense` (ver [data](../data/index.md)). Las
+reglas de negocio de los gastos están en `schema/logic.md`. El listado de todos los gastos es el
+[Historial](../history/index.md), desde el que se abre el detalle.
 
 ## Ruta y entradas
 
-| Ruta            | Página        | `title`      |
-| --------------- | ------------- | ------------ |
-| `/expenses/new` | `ExpenseForm` | Añadir gasto |
+| Ruta                 | Página          | `title`      |
+| -------------------- | --------------- | ------------ |
+| `/expenses/new`      | `ExpenseForm`   | Añadir gasto |
+| `/expenses/:id`      | `ExpenseDetail` | Gasto        |
+| `/expenses/:id/edit` | `ExpenseForm`   | Editar gasto |
 
-Es un modal con ruta: cuelga de `ModalLayout` (ver [Categorías](../categories/index.md#detalle)), con
-`canDeactivate: [leaveDialogs]`, y `isDialogUrl` la reconoce (con o sin query). La página de debajo se
+Las tres son modales con ruta: cuelgan de `ModalLayout` (ver [Categorías](../categories/index.md#detalle)),
+con `canDeactivate: [leaveDialogs]`, y `isDialogUrl` las reconoce (con o sin query). La página de debajo se
 oscurece y, al cerrar, se vuelve a ella; la pestaña marcada es la de esa página (ver
-[Inicio](../home/index.md)).
+[Inicio](../home/index.md)). Un `:id` que no existe muestra la 404 (`NotFound`) en el detalle y en la
+edición.
 
-Hay dos entradas:
+«Añadir gasto» tiene dos entradas:
 
 - El «+» de la barra inferior: sin categoría marcada.
 - El botón «Añadir gasto» del [detalle de una categoría](../categories/index.md#detalle) activa: abre el
@@ -27,7 +32,7 @@ Hay dos entradas:
 
 ## Formulario
 
-`ExpenseForm`: un `dn-dialog` «Añadir gasto» siempre abierto sobre la ruta (sin `tall`, con `anchorTop`: queda anclado arriba, ver [ADR](#decisiones)). Borrador en
+`ExpenseForm`: un `dn-dialog` «Añadir gasto» (o «Editar gasto», ver [Editar](#editar-un-gasto)) siempre abierto sobre la ruta (sin `tall`, con `anchorTop`: queda anclado arriba, ver [ADR](#decisiones)). Borrador en
 signals, como el formulario de categoría. Campos, en este orden:
 
 | Campo       | Control                                                         | Reglas y textos                                                                                   |
@@ -56,11 +61,57 @@ signals, como el formulario de categoría. Campos, en este orden:
   que el modal puede hacer scroll en pantallas pequeñas.
 - Estilos: bloque BEM `.expense-form` sobre tokens `--dn-sys-*`.
 
+## Detalle de un gasto
+
+`ExpenseDetail` (`expense-detail/`, con test): un `dn-dialog` «Gasto» siempre abierto sobre la ruta, como el
+[detalle de categoría](../categories/index.md#detalle); cerrarlo (X, Esc, fuera o atrás de Android) llama a
+`GoBack.go()` al acabar la animación. El relevo con el formulario de edición es el de los demás modales.
+
+- Contenido: importe grande (`formatMoney`, fuente de títulos), título, categoría con su icono y color (y la
+  etiqueta «Archivada» si lo está), fecha larga (`longDateLabel`, `long-date-label.ts`, con test:
+  «lunes, 14 de diciembre de 2026») y la descripción si la hay.
+- «Editar» (`outline`) lleva a `/expenses/:id/edit`. «Borrar» (`outline`, icono `delete`) abre un `dn-dialog`
+  hermano «¿Borrar <título>?» con «Esta acción no se puede deshacer.» y los botones «Borrar» (`danger`) y
+  «Cancelar» (`text`).
+- Al confirmar se borra y se vuelve a la página de debajo (`GoBack`). Mientras guarda, los botones salen
+  desactivados y el detalle conserva una copia del gasto: sin ella, al desaparecer de los datos mostraría la
+  404 un instante antes de volver. Fallo: «No se ha podido borrar» y se queda.
+- `loading`: solo el diálogo. `error`: «No se han podido leer los datos».
+
+## Editar un gasto
+
+Es `ExpenseForm` en la ruta `/expenses/:id/edit` (se distingue por el parámetro `:id`): el mismo formulario,
+relleno con el gasto (importe con `formatAmountInput`), con título «Editar gasto» y botón «Guardar» en lugar
+de «Añadir».
+
+- La categoría archivada del gasto se puede conservar: `CategoryPicker` la ofrece (con la etiqueta
+  «Archivada») además de las activas, y sale su chip marcado. No se ofrece ninguna otra archivada.
+  `validateExpenseForm` recibe esa categoría como no archivada para darla por buena (ver
+  [data](../data/index.md)).
+- Guarda con `updateExpense`. Fallo: «No se ha podido guardar».
+- Aviso: `editWarningMonths(originalDate, newDate, today, startDay)` (`edit-warning-months.ts`, con test)
+  devuelve los meses de la app anteriores al actual que toca la edición (el de la fecha original y el de la
+  nueva, ordenados y sin repetir). Si hay alguno, «Guardar» abre un `dn-dialog` «¿Guardar cambios?» con
+  «Cambiará el total de noviembre 2026.» (o «Cambiará los totales de octubre 2026 y noviembre 2026.») y los
+  botones «Guardar» (`primary`) y «Cancelar» (`text`). Si las dos fechas son del mes en curso (o posteriores),
+  guarda sin avisar.
+- Tras guardar se vuelve atrás (al detalle ya actualizado; sin navegación previa, a `/expenses/:id`).
+  «Cancelar» y cerrar vuelven igual y no guardan.
+
+## Fila de gasto
+
+`dn-expense-row` (`expense-row/`, con test): una fila pulsable que enlaza a `/expenses/:id` y que comparten las
+listas de gastos. Entradas: `expense`, `category` (da el icono y el color), `showCategory` (pone el nombre de
+la categoría bajo el título) y `dateLabel` (opcional, bajo el título). Pinta el icono en su color, el título,
+el subtítulo (`expenseRowSubtitle`: categoría y fecha separadas por « · ») y el importe con `formatMoney`
+(fuente de títulos). Zona táctil `size-touch` y `aria-label` con título, importe y fecha
+(`expenseRowAriaLabel`). Hoy la usa el [detalle de categoría](../categories/index.md#detalle).
+
 ## Selector de categoría
 
 `CategoryPicker` (`dn-category-picker`, `features/expenses/category-picker/`, con test): un `dn-dialog`
 «Elegir categoría» **anidado** en el formulario (no es una ruta). Entradas `open`, `options` (las
-categorías activas) y `selectedId`; salidas `closed` y `chosen`. Lleva un buscador («Buscar categoría», sin
+categorías activas y, al editar, la archivada del gasto, que lleva la etiqueta «Archivada») y `selectedId`; salidas `closed` y `chosen`. Lleva un buscador («Buscar categoría», sin
 tildes ni mayúsculas con `categoryNameKey`) y una lista paginada de 5 en 5 (`PAGE_SIZE`) con anterior,
 siguiente y «n / total»; la elegida lleva un `check`. Sin resultados: «No hay resultados»; sin categorías:
 «No hay categorías». Al elegir, cierra y marca la categoría en el formulario.
@@ -75,6 +126,7 @@ diálogo anidado «Elegir fecha» (no es una ruta) con entradas `open`, `value` 
 - Lunes primero (L M X J V S D), meses en español, y arranca en el mes de la fecha elegida.
 - Los días posteriores a `max` salen desactivados; hoy lleva `aria-current` y el elegido `aria-pressed`.
 - Botón «Hoy» y flechas de mes; «Mes siguiente» se desactiva en el mes de `max`.
+- El modal mide siempre lo mismo: la rejilla reserva la fila de días de la semana y seis filas de semanas (`grid-template-rows`), y «Hoy» se oculta con `visibility` (con `inert`) en vez de quitarse.
 - Usa `daysInMonth`, `firstWeekdayIndex` y `shiftMonth` ([data](../data/index.md)).
 
 ## Decisiones
@@ -99,10 +151,14 @@ diálogo anidado «Elegir fecha» (no es una ruta) con entradas `open`, `value` 
   *Por qué:* con todo junto resultaba incómodo.
 - **2026-12-20** · Los textos de ejemplo de la app no son de ningún país (placeholder «Ej. Café»).
   *Por qué:* la app tiene un enfoque global.
+- **2026-12-21** · Pulsar un gasto abre un modal de detalle con ruta (`/expenses/:id`) y desde él se edita (`/expenses/:id/edit`, el mismo formulario de añadir) o se borra; tras editar se vuelve al detalle.
+  *Por qué:* con ruta, el atrás de Android y la vuelta tras editar funcionan igual que en categorías; el usuario prefirió ver el gasto antes de editarlo.
+- **2026-12-21** · Borrar un gasto siempre pide confirmación; editarlo solo avisa si la fecha original o la nueva cae en un mes de la app anterior al actual.
+  *Por qué:* `logic.md` pide aviso porque cambian totales cerrados; en el mes en curso sería ruido.
 
 ## Pendiente
 
-- Editar y borrar gastos, y un listado de todos los gastos del mes.
 - Probar en el móvil físico (Android): que el importe no se mueve al salir el teclado y que Título y Descripción se alcanzan con él (si Android no redimensiona el viewport habría que `adjustResize` o `@capacitor/keyboard`, que necesita permiso del usuario); el atrás con diálogos anidados (selector de categoría y calendario), el teclado decimal y el calendario.
 - Calendario: las celdas miden ~38 px de ancho por 48 de alto; revisar.
 - No se muestra en el formulario lo que queda del límite de la categoría (por ahora).
+- **2026-12-21** · `expenses/:id` y `expenses/:id/edit` también están en `MODAL_ROUTE_PATHS`. *Por qué:* sin ellas, abrir el detalle desde el Historial o una categoría hacía View Transition: el header se pintaba sobre el fondo oscurecido, tarde y sin animación.

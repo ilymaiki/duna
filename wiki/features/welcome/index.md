@@ -14,7 +14,7 @@ para el saludo de la [página principal](../home/index.md#saludo); se cambia o s
 Pantalla completa, **sin header ni barra inferior** (el shell la pinta en modo `full`), centrada y con
 fondo plano:
 
-- Logo provisional en un cuadrado con fondo de superficie destacada, «DUNA» en Unbounded y
+- Logo provisional en un cuadrado con fondo de superficie destacada, «DUNA» en Roboto Serif y
   «Tus gastos del mes, bajo control.» (una línea).
 - «¿Cómo te llamas?» con un campo `dnField` (`autocomplete="given-name"`, máximo `MAX_NAME_LENGTH`) y la
   ayuda «Opcional. DUNA lo usará para saludarte.» (una línea).
