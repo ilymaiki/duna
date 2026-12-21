@@ -1,6 +1,19 @@
-import { DestroyRef, Injectable, inject, signal, type Type } from '@angular/core';
+import {
+  DestroyRef,
+  Injectable,
+  InjectionToken,
+  inject,
+  signal,
+  type Type,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  convertToParamMap,
+  NavigationEnd,
+  Router,
+  type ParamMap,
+} from '@angular/router';
 import { filter } from 'rxjs';
 import { isDialogUrl } from '../dialog/open-dialogs';
 
@@ -36,4 +49,12 @@ export class BackgroundPage {
   current(): Type<unknown> | null {
     return this.page;
   }
+
+  queryParamMap(): ParamMap {
+    const url = this.url();
+    return url === null ? convertToParamMap({}) : this.router.parseUrl(url).queryParamMap;
+  }
 }
+
+// Query of the page under a dialog: the dialog's own URL carries a different one.
+export const BACKGROUND_QUERY = new InjectionToken<ParamMap>('BACKGROUND_QUERY');

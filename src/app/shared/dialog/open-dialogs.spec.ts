@@ -1,5 +1,28 @@
 import { TestBed } from '@angular/core/testing';
-import { OpenDialog, OpenDialogs } from './open-dialogs';
+import { OpenDialog, OpenDialogs, isDialogUrl } from './open-dialogs';
+
+describe('isDialogUrl', () => {
+  it.each([
+    '/expenses/new',
+    '/expenses/abc',
+    '/expenses/abc/edit',
+    '/expenses/abc?x=1',
+    '/categories/new',
+    '/categories/abc/edit',
+  ])('recognises %s', (url) => {
+    expect(isDialogUrl(url)).toBe(true);
+  });
+
+  it.each([
+    '/expenses',
+    '/expenses/abc/other',
+    '/expenses/abc/edit/x',
+    '/categories/archived',
+    '/history',
+  ])('ignores %s', (url) => {
+    expect(isDialogUrl(url)).toBe(false);
+  });
+});
 
 function fakeDialog(log: string[], name: string): OpenDialog {
   return { close: () => log.push(name) };

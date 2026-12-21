@@ -39,6 +39,15 @@ describe('BackgroundPage', () => {
     expect(background.current()).toBe(Other);
   });
 
+  it('keeps the query of the page underneath while a dialog route is open', async () => {
+    const { router, background } = setup();
+    expect(background.queryParamMap().keys).toEqual([]);
+    await router.navigateByUrl('/categories?view=days&category=x');
+    await router.navigateByUrl('/categories/abc');
+    expect(background.queryParamMap().get('category')).toBe('x');
+    expect(background.queryParamMap().get('view')).toBe('days');
+  });
+
   it('keeps the page underneath while a dialog route is open', async () => {
     const { router, background } = setup();
     await router.navigateByUrl('/');
