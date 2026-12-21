@@ -74,6 +74,21 @@ describe('appConfig view transitions', () => {
     expect(skipTransition).toHaveBeenCalledTimes(1);
   });
 
+  it('skips the fade when entering the expense detail', () => {
+    const { skipTransition } = runTransition(false, '', 'expenses/:id');
+    expect(skipTransition).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips the fade when leaving the expense detail', () => {
+    const { skipTransition } = runTransition(false, 'expenses/:id', '');
+    expect(skipTransition).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips the fade when going from the detail to the edit modal', () => {
+    const { skipTransition } = runTransition(false, 'expenses/:id', 'expenses/:id/edit');
+    expect(skipTransition).toHaveBeenCalledTimes(1);
+  });
+
   it('skips the fade when motion is reduced', () => {
     const { skipTransition } = runTransition(true);
     expect(skipTransition).toHaveBeenCalledTimes(1);

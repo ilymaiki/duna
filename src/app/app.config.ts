@@ -28,6 +28,8 @@ const MODAL_ROUTE_PATHS = new Set([
   'categories/:id',
   'categories/:id/edit',
   'expenses/new',
+  'expenses/:id',
+  'expenses/:id/edit',
 ]);
 
 function leafPath(snapshot: ActivatedRouteSnapshot): string | undefined {
