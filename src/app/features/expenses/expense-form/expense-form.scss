@@ -8,7 +8,7 @@
   --expense-form-font-size-sm: var(--dn-sys-font-size-sm);
   --expense-form-font-size-xs: var(--dn-sys-font-size-xs);
   --expense-form-font-size-amount: var(--dn-sys-font-size-xl);
-  --expense-form-font-family-display: var(--dn-sys-font-family-display);
+  --expense-form-font-family-numeric: var(--dn-sys-font-family-numeric);
   --expense-form-font-weight-medium: var(--dn-sys-font-weight-medium);
   --expense-form-space-3: var(--dn-sys-space-3);
   --expense-form-multiline-block-size: var(--dn-sys-size-touch);
@@ -24,11 +24,18 @@
     gap: var(--expense-form-actions-gap);
   }
 
+  &__dialog-text {
+    --expense-form-dialog-text-color: var(--dn-sys-color-text-secondary);
+
+    margin: 0;
+    color: var(--expense-form-dialog-text-color);
+  }
+
   &__amount {
     --field-font-size: var(--expense-form-font-size-amount);
     --field-block-size: var(--expense-form-amount-block-size);
 
-    font-family: var(--expense-form-font-family-display);
+    font-family: var(--expense-form-font-family-numeric);
     font-weight: var(--expense-form-font-weight-medium);
   }
 
@@ -75,7 +82,7 @@
   }
 
   &__date-text {
-    font-family: var(--expense-form-font-family-display);
+    font-family: var(--expense-form-font-family-numeric);
     font-size: var(--expense-form-font-size-xs);
     white-space: nowrap;
   }
@@ -95,7 +102,7 @@
 
   &__symbol {
     color: var(--expense-form-text-secondary);
-    font-family: var(--expense-form-font-family-display);
+    font-family: var(--expense-form-font-family-numeric);
     font-size: var(--expense-form-font-size-amount);
   }
 

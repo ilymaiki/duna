@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { DataStore } from '../../../data/data-store';
-import type { AppData } from '../../../data/models';
+import type { AppData, Expense } from '../../../data/models';
 import { createDefaultData } from '../../../data/storage/default-data';
 import { addDays, isoDate } from '../../../data/values/date';
 import { shortDateLabel } from './short-date-label';
@@ -32,6 +32,9 @@ interface RenderOptions {
   extra?: number;
   shortcuts?: string[];
   addExpense?: (...args: unknown[]) => Promise<string | null>;
+  id?: string;
+  expense?: Partial<Expense>;
+  updateExpense?: (...args: unknown[]) => Promise<boolean>;
 }
 
 function render(options: RenderOptions = {}) {
@@ -49,10 +52,22 @@ function render(options: RenderOptions = {}) {
   if (options.shortcuts) {
     initial.shortcuts = options.shortcuts;
   }
+  if (options.expense) {
+    initial.expenses.push({
+      id: 'e1',
+      categoryId: 'leisure',
+      title: 'Cine',
+      amountCents: 1250,
+      date: isoDate(new Date()),
+      description: 'Con amigos',
+      ...options.expense,
+    });
+  }
   const store = {
     status: signal('ready'),
     data: signal<AppData | null>(initial),
     addExpense: vi.fn(options.addExpense ?? (async () => 'new-id')),
+    updateExpense: vi.fn(options.updateExpense ?? (async () => true)),
   };
   const goBack = { go: vi.fn() };
   TestBed.configureTestingModule({
@@ -61,7 +76,12 @@ function render(options: RenderOptions = {}) {
       { provide: GoBack, useValue: goBack },
       {
         provide: ActivatedRoute,
-        useValue: { snapshot: { queryParamMap: convertToParamMap(options.query ?? {}) } },
+        useValue: {
+          snapshot: {
+            queryParamMap: convertToParamMap(options.query ?? {}),
+            paramMap: convertToParamMap(options.id ? { id: options.id } : {}),
+          },
+        },
       },
     ],
   });
@@ -87,6 +107,12 @@ function render(options: RenderOptions = {}) {
     )!;
   const dateButton = () => el.querySelector<HTMLButtonElement>('.expense-form__date')!;
   const datePicker = () => el.querySelector('dn-date-picker dialog')!;
+  const setDate = (iso: string) => {
+    (fixture.componentInstance as unknown as { setDraft(patch: { date: string }): void }).setDraft({
+      date: iso,
+    });
+    fixture.detectChanges();
+  };
   const submit = async () => {
     el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
@@ -102,6 +128,7 @@ function render(options: RenderOptions = {}) {
     radios,
     pick,
     submit,
+    setDate,
     more,
     dateButton,
     datePicker,
@@ -294,5 +321,180 @@ describe('ExpenseForm', () => {
     el.querySelector<HTMLButtonElement>('button[aria-label="Cerrar"]')!.click();
     expect(goBack.go).toHaveBeenCalledTimes(2);
     expect(goBack.go).toHaveBeenCalledWith('/');
+  });
+
+  describe('edit mode', () => {
+    const saveButton = (el: HTMLElement) =>
+      Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find(
+        (b) => b.textContent?.trim() === 'Guardar',
+      );
+
+    it('fills the draft from the expense and uses the edit texts', () => {
+      const { el, field, radios, dateButton } = render({ id: 'e1', expense: {} });
+      expect(el.querySelector('h2')?.textContent).toContain('Editar gasto');
+      expect(saveButton(el)).toBeTruthy();
+      expect(field('title').value).toBe('Cine');
+      expect(field('amount').value).toBe('12,50');
+      expect(field('description').value).toBe('Con amigos');
+      expect(dateButton().textContent).toContain(shortDateLabel(isoDate(new Date())));
+      expect(radios().find((r) => r.checked)?.value).toBe('leisure');
+    });
+
+    it('shows NotFound for an unknown id', () => {
+      const { el } = render({ id: 'nope' });
+      expect(el.querySelector('dn-expense-form form')).toBeNull();
+      expect(el.querySelector('form')).toBeNull();
+    });
+
+    it('saves through updateExpense and goes back to the detail', async () => {
+      const { type, submit, store, goBack } = render({ id: 'e1', expense: {} });
+      type('amount', '20');
+      await submit();
+      expect(store.addExpense).not.toHaveBeenCalled();
+      expect(store.updateExpense).toHaveBeenCalledWith('e1', {
+        categoryId: 'leisure',
+        title: 'Cine',
+        amountCents: 2000,
+        date: isoDate(new Date()),
+        description: 'Con amigos',
+      });
+      expect(goBack.go).toHaveBeenCalledWith('/expenses/e1');
+    });
+
+    it('keeps the archived category of the expense and saves it', async () => {
+      const { radios, submit, store, el } = render({
+        id: 'e1',
+        expense: {},
+        archived: 'leisure',
+      });
+      expect(radios().find((r) => r.checked)?.value).toBe('leisure');
+      await submit();
+      expect(el.textContent).not.toContain('Elige una categoría');
+      expect(store.updateExpense).toHaveBeenCalledWith(
+        'e1',
+        expect.objectContaining({ categoryId: 'leisure' }),
+      );
+    });
+
+    it('offers the own archived category in the picker but no other archived one', () => {
+      const { el, fixture, more, store } = render({ id: 'e1', expense: {}, archived: 'leisure' });
+      store.data.update((data) => ({
+        ...data!,
+        categories: data!.categories.map((c) =>
+          c.id === 'housing' ? { ...c, archived: true } : c,
+        ),
+      }));
+      fixture.detectChanges();
+      more().click();
+      fixture.detectChanges();
+      const names = Array.from(el.querySelectorAll('dn-category-picker .category-picker__name'));
+      const texts = names.map((n) => n.textContent?.trim());
+      expect(texts).toContain('Ocio');
+      expect(texts).not.toContain('Piso');
+      const tags = el.querySelectorAll('dn-category-picker .category-picker__tag');
+      expect(tags.length).toBe(1);
+      expect(
+        el.querySelector('dn-category-picker .category-picker__option--selected')?.textContent,
+      ).toContain('Archivada');
+    });
+
+    it('says it could not save when updating fails', async () => {
+      const { el, submit, goBack } = render({
+        id: 'e1',
+        expense: {},
+        updateExpense: async () => false,
+      });
+      await submit();
+      expect(el.textContent).toContain('No se ha podido guardar');
+      expect(goBack.go).not.toHaveBeenCalled();
+    });
+
+    describe('past month warning', () => {
+      const confirmDialog = (el: HTMLElement) =>
+        Array.from(el.querySelectorAll('dialog')).find(
+          (d) => d.querySelector('h2')?.textContent?.trim() === '¿Guardar cambios?',
+        )!;
+      const confirmButton = (el: HTMLElement, label: string) =>
+        Array.from(confirmDialog(el).querySelectorAll<HTMLButtonElement>('button')).find(
+          (b) => b.textContent?.trim() === label,
+        )!;
+
+      it('saves without asking when the date is in the current month', async () => {
+        const { el, submit, store } = render({ id: 'e1', expense: {} });
+        await submit();
+        expect(confirmDialog(el).hasAttribute('open')).toBe(false);
+        expect(store.updateExpense).toHaveBeenCalledTimes(1);
+      });
+
+      it('asks before saving an expense of a past month', async () => {
+        const { el, fixture, submit, store, goBack } = render({
+          id: 'e1',
+          expense: { date: '2026-11-03' },
+        });
+        await submit();
+        fixture.detectChanges();
+        expect(confirmDialog(el).hasAttribute('open')).toBe(true);
+        expect(el.textContent).toContain('Cambiará el total de noviembre 2026.');
+        expect(store.updateExpense).not.toHaveBeenCalled();
+        expect(goBack.go).not.toHaveBeenCalled();
+      });
+
+      it('does not save when cancelling', async () => {
+        const { el, fixture, submit, store, goBack } = render({
+          id: 'e1',
+          expense: { date: '2026-11-03' },
+        });
+        await submit();
+        fixture.detectChanges();
+        confirmButton(el, 'Cancelar').click();
+        fixture.detectChanges();
+        TestBed.tick();
+        expect(confirmDialog(el).hasAttribute('open')).toBe(false);
+        expect(store.updateExpense).not.toHaveBeenCalled();
+        expect(goBack.go).not.toHaveBeenCalled();
+      });
+
+      it('saves and goes back when confirming', async () => {
+        const { el, fixture, submit, store, goBack } = render({
+          id: 'e1',
+          expense: { date: '2026-11-03' },
+        });
+        await submit();
+        fixture.detectChanges();
+        confirmButton(el, 'Guardar').click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(store.updateExpense).toHaveBeenCalledWith(
+          'e1',
+          expect.objectContaining({ date: '2026-11-03' }),
+        );
+        expect(goBack.go).toHaveBeenCalledWith('/expenses/e1');
+      });
+
+      it('names two months when the date moves between past months', async () => {
+        const { el, fixture, submit, setDate } = render({
+          id: 'e1',
+          expense: { date: '2026-11-03' },
+        });
+        setDate('2026-09-10');
+        await submit();
+        fixture.detectChanges();
+        expect(el.textContent).toContain('Cambiará los totales de septiembre 2026 y noviembre 2026.');
+      });
+
+      it('says it could not save when confirming and updating fails', async () => {
+        const { el, fixture, submit } = render({
+          id: 'e1',
+          expense: { date: '2026-11-03' },
+          updateExpense: async () => false,
+        });
+        await submit();
+        fixture.detectChanges();
+        confirmButton(el, 'Guardar').click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(el.textContent).toContain('No se ha podido guardar');
+      });
+    });
   });
 });

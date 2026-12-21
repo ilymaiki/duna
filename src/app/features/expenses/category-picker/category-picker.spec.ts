@@ -94,6 +94,16 @@ describe('CategoryPicker', () => {
     expect(chosen).toEqual(['c2']);
   });
 
+  it('labels archived categories as Archivada', () => {
+    const options = many(2);
+    options[1].archived = true;
+    const { el } = render(options, 'c1');
+    const tags = Array.from(el.querySelectorAll('.category-picker__tag')).map((t) =>
+      t.textContent?.trim(),
+    );
+    expect(tags).toEqual(['Archivada']);
+  });
+
   it('emits closed with the close button', () => {
     const { el, fixture } = render(many(2));
     let closed = 0;

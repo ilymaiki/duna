@@ -41,8 +41,17 @@
       }
     </div>
 
-    @if (canJumpToToday()) {
-      <button dnButton variant="outline" type="button" (click)="chooseToday()">Hoy</button>
-    }
+    <button
+      dnButton
+      class="date-picker__today"
+      [class.date-picker__today--hidden]="!canJumpToToday()"
+      variant="outline"
+      type="button"
+      [attr.inert]="canJumpToToday() ? null : ''"
+      [attr.aria-hidden]="!canJumpToToday()"
+      (click)="chooseToday()"
+    >
+      Hoy
+    </button>
   </div>
 </dn-dialog>

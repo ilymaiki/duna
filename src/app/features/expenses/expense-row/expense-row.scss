@@ -1,0 +1,69 @@
+:host {
+  display: block;
+}
+
+.expense-row {
+  --expense-row-color: var(--dn-sys-color-category-1);
+  --expense-row-text-color: var(--dn-sys-color-text);
+  --expense-row-text-secondary: var(--dn-sys-color-text-secondary);
+  --expense-row-radius: var(--dn-sys-radius-card);
+  --expense-row-gap: var(--dn-sys-space-3);
+  --expense-row-padding-block: var(--dn-sys-space-3);
+  --expense-row-padding-inline: var(--dn-sys-space-5);
+  --expense-row-touch-size: var(--dn-sys-size-touch);
+  --expense-row-badge-size: var(--dn-sys-size-icon-badge);
+  --expense-row-badge-background: color-mix(
+    in srgb,
+    var(--expense-row-color) var(--dn-sys-tint-icon-badge),
+    var(--dn-sys-color-surface)
+  );
+  --expense-row-font-family-display: var(--dn-sys-font-family-display);
+  --expense-row-font-size-sm: var(--dn-sys-font-size-sm);
+  --expense-row-font-weight-medium: var(--dn-sys-font-weight-medium);
+  --expense-row-font-weight-semibold: var(--dn-sys-font-weight-semibold);
+
+  display: flex;
+  align-items: center;
+  gap: var(--expense-row-gap);
+  box-sizing: border-box;
+  min-block-size: calc(var(--expense-row-touch-size) + 2 * var(--expense-row-padding-block));
+  padding: var(--expense-row-padding-block) var(--expense-row-padding-inline);
+  color: var(--expense-row-text-color);
+  text-decoration: none;
+
+  &__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--expense-row-badge-size);
+    block-size: var(--expense-row-badge-size);
+    border-radius: var(--expense-row-radius);
+    background: var(--expense-row-badge-background);
+    color: var(--expense-row-color);
+  }
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  &__title {
+    font-weight: var(--expense-row-font-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  &__subtitle {
+    color: var(--expense-row-text-secondary);
+    font-size: var(--expense-row-font-size-sm);
+  }
+
+  &__amount {
+    flex: none;
+    font-family: var(--expense-row-font-family-display);
+    font-stretch: var(--dn-sys-font-stretch-display);
+    font-weight: var(--expense-row-font-weight-semibold);
+  }
+}

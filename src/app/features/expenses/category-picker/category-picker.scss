@@ -24,6 +24,8 @@
   --category-picker-font-size-sm: var(--dn-sys-font-size-sm);
   --category-picker-font-size-md: var(--dn-sys-font-size-md);
   --category-picker-font-weight-medium: var(--dn-sys-font-weight-medium);
+  --category-picker-radius-full: var(--dn-sys-radius-full);
+  --category-picker-space-1: var(--dn-sys-space-1);
   --category-picker-space-2: var(--dn-sys-space-2);
   --category-picker-space-3: var(--dn-sys-space-3);
   --category-picker-space-4: var(--dn-sys-space-4);
@@ -121,6 +123,15 @@
     min-inline-size: 0;
     font-weight: var(--category-picker-font-weight-medium);
     overflow-wrap: anywhere;
+  }
+
+  &__tag {
+    flex: none;
+    padding: var(--category-picker-space-1) var(--category-picker-space-3);
+    border: var(--category-picker-border-width) solid var(--category-picker-border-color);
+    border-radius: var(--category-picker-radius-full);
+    color: var(--category-picker-text-secondary);
+    font-size: var(--category-picker-font-size-sm);
   }
 
   &__empty {

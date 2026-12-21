@@ -31,6 +31,9 @@
                 <dn-icon [name]="category.icon" />
               </span>
               <span class="category-picker__name">{{ category.name }}</span>
+              @if (category.archived) {
+                <span class="category-picker__tag">Archivada</span>
+              }
               @if (category.id === selectedId()) {
                 <dn-icon class="category-picker__check" name="check" />
               }

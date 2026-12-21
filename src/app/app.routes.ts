@@ -8,6 +8,9 @@ const notFound = () => import('./features/not-found/not-found').then((m) => m.No
 const categoryForm = () =>
   import('./features/categories/category-form/category-form').then((m) => m.CategoryForm);
 
+const expenseForm = () =>
+  import('./features/expenses/expense-form/expense-form').then((m) => m.ExpenseForm);
+
 export const routes: Routes = [
   {
     path: 'welcome',
@@ -54,8 +57,22 @@ export const routes: Routes = [
             path: 'expenses/new',
             title: 'Añadir gasto',
             canDeactivate: [leaveDialogs],
+            loadComponent: expenseForm,
+          },
+          {
+            path: 'expenses/:id',
+            title: 'Gasto',
+            canDeactivate: [leaveDialogs],
             loadComponent: () =>
-              import('./features/expenses/expense-form/expense-form').then((m) => m.ExpenseForm),
+              import('./features/expenses/expense-detail/expense-detail').then(
+                (m) => m.ExpenseDetail,
+              ),
+          },
+          {
+            path: 'expenses/:id/edit',
+            title: 'Editar gasto',
+            canDeactivate: [leaveDialogs],
+            loadComponent: expenseForm,
           },
           {
             path: 'categories/:id',
@@ -74,7 +91,11 @@ export const routes: Routes = [
           },
         ],
       },
-      { path: 'history', title: 'Historial', loadComponent: notFound },
+      {
+        path: 'history',
+        title: 'Historial',
+        loadComponent: () => import('./features/history/history').then((m) => m.History),
+      },
       {
         path: 'settings',
         title: 'Ajustes',
