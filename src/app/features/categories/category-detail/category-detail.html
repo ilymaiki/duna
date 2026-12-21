@@ -46,34 +46,33 @@
                   </a>
                 }
               </div>
-              @if (expenses().length > 0) {
+              @if (expenses().length === 0) {
+                <p class="category-detail__empty">Aún no hay gastos este mes</p>
+              }
+              @if (expenses().length > 0 || hasHistory()) {
                 <ul class="category-detail__list">
-                  @for (expense of visibleExpenses(); track expense.id) {
+                  @for (expense of visibleExpenses(); track expense.expense.id) {
                     <li class="category-detail__item">
-                      <div class="category-detail__item-text">
-                        <span class="category-detail__item-title">{{ expense.title }}</span>
-                        <time class="category-detail__item-date" [attr.datetime]="expense.date">
-                          {{ expense.dateLabel }}
-                        </time>
-                      </div>
-                      <span class="category-detail__item-amount">{{ expense.amount }}</span>
+                      <dn-expense-row
+                        [expense]="expense.expense"
+                        [category]="current"
+                        [dateLabel]="expense.dateLabel"
+                      />
                     </li>
                   }
-                  @if (hasMoreExpenses()) {
+                  @if (hasHistory()) {
                     <li class="category-detail__item category-detail__item--link">
                       <a
                         class="category-detail__more"
                         [routerLink]="['/history']"
                         [queryParams]="{ category: current.id }"
                       >
-                        <span>Ver todos los gastos</span>
+                        <span>Ver historial</span>
                         <dn-icon name="chevron" />
                       </a>
                     </li>
                   }
                 </ul>
-              } @else {
-                <p class="category-detail__empty">Aún no hay gastos este mes</p>
               }
             </section>
 

@@ -8,7 +8,6 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { formatMoney } from '../../../data/values/amount';
 import { canDeleteCategory } from '../../../data/categories/categories';
 import { DataStore } from '../../../data/data-store';
 import { MAX_SHORTCUTS } from '../../../data/models';
@@ -17,6 +16,7 @@ import { Button } from '../../../shared/button/button';
 import { Dialog } from '../../../shared/dialog/dialog';
 import { GoBack } from '../../../shared/go-back/go-back';
 import { Icon } from '../../../shared/icon/icon';
+import { ExpenseRow } from '../../expenses/expense-row/expense-row';
 import { CategoryCard } from '../../home/category-card/category-card';
 import { categoryMonthExpenses, summarizeCategory } from '../../home/month-summary';
 import { NotFound } from '../../not-found/not-found';
@@ -26,7 +26,7 @@ import { categoryColorVar } from '../../../data/values/color';
 const VISIBLE_EXPENSES = 3;
 
 @Component({
-  imports: [Button, CategoryCard, Dialog, Icon, NgComponentOutlet, RouterLink],
+  imports: [Button, CategoryCard, Dialog, ExpenseRow, Icon, NgComponentOutlet, RouterLink],
   styleUrl: './category-detail.scss',
   templateUrl: './category-detail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,16 +79,15 @@ export class CategoryDetail {
       return [];
     }
     return categoryMonthExpenses(data, this.id, this.month()).map((expense) => ({
-      id: expense.id,
-      title: expense.title,
-      date: expense.date,
+      expense,
       dateLabel: expenseDateLabel(expense.date),
-      amount: formatMoney(expense.amountCents, this.currency(), this.moneyFormat()),
     }));
   });
 
   protected readonly visibleExpenses = computed(() => this.expenses().slice(0, VISIBLE_EXPENSES));
-  protected readonly hasMoreExpenses = computed(() => this.expenses().length > VISIBLE_EXPENSES);
+  protected readonly hasHistory = computed(
+    () => this.store.data()?.expenses.some((e) => e.categoryId === this.id) ?? false,
+  );
 
   protected async archive(): Promise<void> {
     if (this.store.data()?.shortcuts.includes(this.id)) {

@@ -14,6 +14,8 @@ interface RenderOptions {
   archived?: boolean;
   withExpenses?: boolean;
   extraExpenses?: number;
+  pastExpense?: boolean;
+  otherCategoryExpense?: boolean;
   shortcut?: boolean;
   custom?: boolean;
   result?: boolean | Error;
@@ -68,6 +70,24 @@ function render(options: RenderOptions = {}) {
       categoryId: id,
       title: `Extra ${index}`,
       date: `${month}-01`,
+      amountCents: 100,
+    });
+  }
+  if (options.pastExpense) {
+    initial.expenses.push({
+      id: 'p1',
+      categoryId: id,
+      title: 'Antiguo',
+      date: '2020-01-15',
+      amountCents: 100,
+    });
+  }
+  if (options.otherCategoryExpense) {
+    initial.expenses.push({
+      id: 'o1',
+      categoryId: 'leisure',
+      title: 'Cine',
+      date: `${month}-03`,
       amountCents: 100,
     });
   }
@@ -141,28 +161,61 @@ describe('CategoryDetail', () => {
   it('lists only its expenses, newest first', () => {
     const { el } = render({ withExpenses: true });
     const items = Array.from(el.querySelectorAll('li'));
-    expect(items.length).toBe(2);
+    expect(items.length).toBe(3);
     expect(items[0].textContent).toContain('Luz');
     expect(items[1].textContent).toContain('Alquiler');
     expect(el.textContent).not.toContain('Cine');
     expect(el.textContent).not.toContain('Aún no hay gastos');
   });
 
-  it('shows no history link with three expenses or fewer', () => {
-    const { el } = render({ withExpenses: true, extraExpenses: 1 });
-    expect(el.querySelectorAll('li').length).toBe(3);
+  it('renders each expense as a row linking to its detail, without the category name', () => {
+    const { el } = render({ withExpenses: true });
+    const rows = Array.from(el.querySelectorAll('dn-expense-row'));
+    expect(rows.length).toBe(2);
+    const link = rows[0].querySelector<HTMLAnchorElement>('a')!;
+    expect(link.getAttribute('href')).toBe('/expenses/e2');
+    expect(rows[0].textContent).toContain('Luz');
+    expect(rows[0].textContent).toContain('30,50');
+    expect(rows[0].textContent).not.toContain('Piso');
+    expect(rows[0].querySelector('.expense-row__subtitle')?.textContent?.trim()).toBeTruthy();
+  });
+
+  it('shows no history link without any expense', () => {
+    const { el } = render();
     expect(el.querySelector('a[href^="/history"]')).toBeNull();
   });
 
-  it('shows the three newest expenses and a link to the history with more', () => {
+  it('shows the history link with few expenses this month', () => {
+    const { el } = render({ withExpenses: true });
+    const items = Array.from(el.querySelectorAll('li'));
+    expect(items.length).toBe(3);
+    const link = el.querySelector<HTMLAnchorElement>('a[href^="/history"]')!;
+    expect(link.getAttribute('href')).toBe('/history?category=housing');
+    expect(link.textContent).toContain('Ver historial');
+    expect(items[2].contains(link)).toBe(true);
+  });
+
+  it('shows the history link when the only expenses are from other months', () => {
+    const { el } = render({ pastExpense: true });
+    expect(el.textContent).toContain('Aún no hay gastos este mes');
+    expect(el.querySelectorAll('dn-expense-row').length).toBe(0);
+    const link = el.querySelector<HTMLAnchorElement>('a[href^="/history"]')!;
+    expect(link.getAttribute('href')).toBe('/history?category=housing');
+  });
+
+  it('does not count expenses of other categories for the history link', () => {
+    const { el } = render({ otherCategoryExpense: true });
+    expect(el.querySelector('a[href^="/history"]')).toBeNull();
+  });
+
+  it('shows the three newest expenses and the history link with more', () => {
     const { el } = render({ withExpenses: true, extraExpenses: 3 });
     const items = Array.from(el.querySelectorAll('li'));
     expect(items.length).toBe(4);
     expect(items[0].textContent).toContain('Luz');
     expect(items[2].textContent).toContain('Extra');
     const link = el.querySelector<HTMLAnchorElement>('a[href^="/history"]')!;
-    expect(link.getAttribute('href')).toBe('/history?category=housing');
-    expect(link.textContent).toContain('Ver todos los gastos');
+    expect(link.textContent).toContain('Ver historial');
     expect(items[3].contains(link)).toBe(true);
   });
 
