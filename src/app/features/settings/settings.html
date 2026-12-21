@@ -82,7 +82,7 @@
               <dn-select
                 labelledby="settings-currency-label"
                 [options]="currencyOptions"
-                [sizeWith]="selectTexts"
+                [sizeWith]="selectTexts()"
                 [value]="currency()"
                 (changed)="onCurrencyChange($event)"
               />
@@ -94,7 +94,7 @@
               <dn-select
                 labelledby="settings-money-format-label"
                 [options]="moneyFormatOptions()"
-                [sizeWith]="selectTexts"
+                [sizeWith]="selectTexts()"
                 [value]="moneyFormat()"
                 (changed)="onMoneyFormatChange($event)"
               />
@@ -104,7 +104,7 @@
               <dn-select
                 labelledby="settings-month-start-label"
                 [options]="monthStartOptions()"
-                [sizeWith]="selectTexts"
+                [sizeWith]="selectTexts()"
                 [value]="monthStartSelected()"
                 (changed)="onMonthStartChange($event)"
               />
@@ -114,7 +114,7 @@
               <dn-select
                 labelledby="settings-theme-label"
                 [options]="themeOptions"
-                [sizeWith]="selectTexts"
+                [sizeWith]="selectTexts()"
                 [value]="theme()"
                 (changed)="onThemeChange($event)"
               />
@@ -193,10 +193,10 @@
       <section class="settings__section" aria-labelledby="settings-about">
         <h2 class="settings__heading" id="settings-about">Acerca de</h2>
         <div class="settings__card settings__card--rows">
-          <div class="settings__row">
+          <button class="settings__row settings__row--link" type="button" (click)="openLicense()">
             <span class="settings__name">Licencia</span>
             <span class="settings__value">MIT</span>
-          </div>
+          </button>
           <a
             class="settings__row settings__row--link"
             target="_blank"
@@ -208,6 +208,39 @@
           </a>
         </div>
       </section>
+
+      @if (licenseOpen()) {
+        <dn-dialog [open]="true" title="Licencia MIT" (closed)="closeLicense()">
+          <div class="l-flex l-flex--column l-flex--gap-3">
+            <p class="settings__paragraph">
+              DUNA es software libre y de código abierto. Su licencia es la MIT: puedes usarlo,
+              copiarlo, modificarlo y compartirlo, también con fines comerciales, siempre que
+              conserves el aviso de copyright.
+            </p>
+            <p class="settings__paragraph">
+              Se ofrece «tal cual», sin garantía de ningún tipo. Tus datos se guardan solo en este
+              móvil: no hay cuentas ni servidor.
+            </p>
+            <dl class="settings__facts">
+              <div class="settings__fact">
+                <dt class="settings__fact-name">Copyright</dt>
+                <dd class="settings__fact-value">© 2026 ilymaiki</dd>
+              </div>
+              <div class="settings__fact">
+                <dt class="settings__fact-name">Tipografías</dt>
+                <dd class="settings__fact-value">Inter, Unbounded y Roboto Serif (SIL OFL 1.1)</dd>
+              </div>
+              <div class="settings__fact">
+                <dt class="settings__fact-name">Código</dt>
+                <dd class="settings__fact-value">github.com/ilymaiki/duna</dd>
+              </div>
+            </dl>
+          </div>
+          <div dialogActions class="l-flex l-flex--gap-3">
+            <button dnButton type="button" (click)="closeLicense()">Cerrar</button>
+          </div>
+        </dn-dialog>
+      }
 
       @if (dayOpen()) {
         <dn-dialog [open]="true" title="Primer día del mes" (closed)="closeDay()">

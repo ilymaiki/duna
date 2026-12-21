@@ -73,6 +73,7 @@
   &__title {
     margin: 0;
     font-family: var(--settings-font-family-display);
+    font-stretch: var(--dn-sys-font-stretch-display);
     font-size: var(--settings-font-size-xl);
     font-weight: var(--settings-font-weight-semibold);
   }
@@ -111,8 +112,16 @@
 
   // A row that is a link: same look as the others, with a focus ring.
   &__row--link {
+    inline-size: 100%;
+    margin: 0;
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
     color: inherit;
+    font: inherit;
+    text-align: start;
     text-decoration: none;
+    cursor: pointer;
 
     &:focus-visible {
       outline: var(--settings-focus-width) solid var(--settings-focus-color);
@@ -155,6 +164,34 @@
     background: var(--settings-badge-background);
     color: var(--settings-text-muted);
     font-size: var(--settings-font-size-xs);
+  }
+
+  &__paragraph {
+    margin: 0;
+    color: var(--settings-text-secondary);
+  }
+
+  &__facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--settings-space-2);
+    margin: 0;
+  }
+
+  &__fact {
+    display: flex;
+    flex-direction: column;
+    gap: var(--settings-space-1);
+  }
+
+  &__fact-name {
+    color: var(--settings-text-muted);
+    font-size: var(--settings-font-size-xs);
+  }
+
+  &__fact-value {
+    margin: 0;
+    font-size: var(--settings-font-size-sm);
   }
 
   &__hint {

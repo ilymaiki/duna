@@ -125,7 +125,11 @@ export class Settings {
   protected readonly creditLinks = CREDIT_LINKS;
   protected readonly repositoryUrl = REPOSITORY_URL;
 
-  protected readonly selectTexts = SELECT_TEXTS;
+  // Every select fits the widest closed text, the amount examples included.
+  protected readonly selectTexts = computed<readonly string[]>(() => [
+    ...SELECT_TEXTS,
+    ...this.moneyFormatOptions().map((option) => option.label),
+  ]);
   protected readonly currencyOptions = CURRENCY_OPTIONS;
   protected readonly currency = computed(() => this.store.data()?.settings.currency ?? 'EUR');
   protected readonly currencyFailed = signal(false);
@@ -194,6 +198,16 @@ export class Settings {
   protected onDayInput(event: Event): void {
     this.dayText.set((event.target as HTMLInputElement).value);
     this.dayFailed.set(false);
+  }
+
+  protected readonly licenseOpen = signal(false);
+
+  protected openLicense(): void {
+    this.licenseOpen.set(true);
+  }
+
+  protected closeLicense(): void {
+    this.licenseOpen.set(false);
   }
 
   protected closeDay(): void {
