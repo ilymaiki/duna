@@ -43,6 +43,7 @@
   --home-bar-track: var(--dn-sys-color-border);
   --home-segment-color: var(--dn-sys-color-category-1);
   --home-font-family-display: var(--dn-sys-font-family-display);
+  --home-font-family-numeric: var(--dn-sys-font-family-numeric);
   --home-font-size-lg: var(--dn-sys-font-size-lg);
   --home-font-size-sm: var(--dn-sys-font-size-sm);
   --home-font-size-xl: var(--dn-sys-font-size-xl);
@@ -72,6 +73,7 @@
   &__greeting {
     margin: 0 var(--home-padding-inline) var(--home-space-3);
     font-family: var(--home-font-family-display);
+    font-stretch: var(--dn-sys-font-stretch-display);
     font-size: var(--home-font-size-xl);
     font-weight: var(--home-font-weight-semibold);
     overflow: hidden;
@@ -100,6 +102,7 @@
   &__title {
     margin: 0;
     font-family: var(--home-font-family-display);
+    font-stretch: var(--dn-sys-font-stretch-display);
     font-size: var(--home-font-size-lg);
     font-weight: var(--home-font-weight-semibold);
     color: var(--home-text-secondary);
@@ -145,14 +148,14 @@
 
   &__total {
     margin: 0;
-    font-family: var(--home-font-family-display);
+    font-family: var(--home-font-family-numeric);
     font-size: var(--home-font-size-xxl);
     font-weight: var(--home-font-weight-semibold);
   }
 
   &__remaining {
     margin: 0;
-    font-family: var(--home-font-family-display);
+    font-family: var(--home-font-family-numeric);
     font-size: var(--home-font-size-xl);
     font-weight: var(--home-font-weight-semibold);
   }
@@ -208,6 +211,7 @@
   &__section-title {
     margin: 0;
     font-family: var(--home-font-family-display);
+    font-stretch: var(--dn-sys-font-stretch-display);
     font-size: var(--home-section-title-font-size);
     font-weight: var(--home-font-weight-semibold);
   }

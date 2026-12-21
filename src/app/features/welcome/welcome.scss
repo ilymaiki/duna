@@ -58,6 +58,7 @@
   &__title {
     margin: 0;
     font-family: var(--welcome-font-family-display);
+    font-stretch: var(--dn-sys-font-stretch-display);
     font-size: var(--welcome-font-size-xxl);
     font-weight: var(--welcome-font-weight-semibold);
   }

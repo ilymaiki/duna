@@ -20,7 +20,7 @@
   --category-card-status-success: var(--dn-sys-color-success);
   --category-card-status-warning: var(--dn-sys-color-warning);
   --category-card-status-danger: var(--dn-sys-color-danger);
-  --category-card-font-family-display: var(--dn-sys-font-family-display);
+  --category-card-font-family-numeric: var(--dn-sys-font-family-numeric);
   --category-card-font-size-lg: var(--dn-sys-font-size-lg);
   --category-card-font-size-md: var(--dn-sys-font-size-md);
   --category-card-font-size-sm: var(--dn-sys-font-size-sm);
@@ -172,7 +172,7 @@
   }
 
   &__spent {
-    font-family: var(--category-card-font-family-display);
+    font-family: var(--category-card-font-family-numeric);
     font-size: var(--category-card-font-size-lg);
     font-weight: var(--category-card-font-weight-semibold);
     opacity: var(--category-card-privateState-numbers-opacity);

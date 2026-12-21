@@ -29,11 +29,11 @@ $colors: (
   category-4: #5f73b8,
   category-5: #34828f,
   category-6: #5e8f4a,
-  category-7: #857e1f,
-  category-8: #8f7355,
-  category-9: #a3841f,
-  category-10: #4f7fc0,
-  category-11: #8b5fc0,
+  category-7: #c29a1f,
+  category-8: #9a5518,
+  category-9: #3e97d3,
+  category-10: #7c4dbd,
+  category-11: #d0457c,
 );
 
 // Same keys as $colors, for the dark tone: neutral black, with the dune color kept for the accent.
@@ -62,16 +62,22 @@ $colors-dark: (
   category-4: #8e9fd6,
   category-5: #6fb8c4,
   category-6: #8fbf7a,
-  category-7: #c9c26b,
-  category-8: #b79a7a,
-  category-9: #e0c36b,
-  category-10: #7fa6e0,
-  category-11: #b58fe0,
+  category-7: #ecd060,
+  category-8: #e8b86d,
+  category-9: #6cbcf0,
+  category-10: #a98be0,
+  category-11: #f080a8,
 );
 
 $font-family: (
   body: "'Inter', system-ui, sans-serif",
-  display: "'Unbounded', system-ui, sans-serif",
+  display: "'Roboto Serif', Georgia, serif",
+  numeric: "'Unbounded', system-ui, sans-serif",
+);
+
+// Width of the title font (the serif is variable in width); 100% is its normal width.
+$font-stretch: (
+  display: 110%,
 );
 
 $font-weight: (
@@ -179,6 +185,7 @@ $tint: (
   shine: 80%,
   shade: 55%,
   backdrop: 45%,
+  dialog-dim: 20%,
   floor-shadow: 75%,
 );
 

@@ -3,7 +3,12 @@
 }
 
 .dialog {
-  --dialog-background: var(--dn-sys-color-surface-raised);
+  // The panel is the raised surface slightly darkened with the scrim colour (a light black in the dark tone).
+  --dialog-background: color-mix(
+    in srgb,
+    var(--dn-sys-color-scrim) var(--dn-sys-tint-dialog-dim),
+    var(--dn-sys-color-surface-raised)
+  );
   --dialog-color: var(--dn-sys-color-text);
   --dialog-radius: var(--dn-sys-radius-card);
   --dialog-shadow: var(--dn-sys-shadow-raised);
@@ -186,6 +191,7 @@
   &__title {
     margin: 0;
     font-family: var(--dialog-title-font-family);
+    font-stretch: var(--dn-sys-font-stretch-display);
     font-size: var(--dialog-title-font-size);
     font-weight: var(--dialog-title-font-weight);
   }

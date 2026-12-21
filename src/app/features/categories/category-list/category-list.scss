@@ -25,6 +25,7 @@
   --category-list-focus-color: var(--dn-sys-color-accent);
   --category-list-focus-width: var(--dn-sys-space-1);
   --category-list-font-family-display: var(--dn-sys-font-family-display);
+  --category-list-font-family-numeric: var(--dn-sys-font-family-numeric);
   --category-list-font-size-sm: var(--dn-sys-font-size-sm);
   --category-list-font-size-xl: var(--dn-sys-font-size-xl);
   --category-list-font-weight-medium: var(--dn-sys-font-weight-medium);
@@ -50,6 +51,7 @@
   &__title {
     margin: 0;
     font-family: var(--category-list-font-family-display);
+    font-stretch: var(--dn-sys-font-stretch-display);
     font-size: var(--category-list-font-size-xl);
     font-weight: var(--category-list-font-weight-semibold);
   }
@@ -121,7 +123,7 @@
   }
 
   &__spent {
-    font-family: var(--category-list-font-family-display);
+    font-family: var(--category-list-font-family-numeric);
   }
 
   &__sort-wrap {

@@ -195,6 +195,7 @@
   &__title {
     margin: 0;
     font-family: var(--not-found-font-family-display);
+    font-stretch: var(--dn-sys-font-stretch-display);
     font-size: var(--not-found-font-size-xxl);
     font-weight: var(--not-found-font-weight-semibold);
     text-wrap: balance;

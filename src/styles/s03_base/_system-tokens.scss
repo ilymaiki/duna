@@ -9,6 +9,9 @@
   @each $key, $value in u.$font-family {
     --dn-sys-font-family-#{$key}: #{$value};
   }
+  @each $key, $value in u.$font-stretch {
+    --dn-sys-font-stretch-#{$key}: #{$value};
+  }
   @each $key, $value in u.$font-weight {
     --dn-sys-font-weight-#{$key}: #{$value};
   }

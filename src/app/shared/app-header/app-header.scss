@@ -63,6 +63,7 @@
 
   &__name {
     font-family: var(--app-header-name-font-family);
+    font-stretch: var(--dn-sys-font-stretch-display);
     font-size: var(--app-header-name-font-size);
     font-weight: var(--app-header-name-font-weight);
   }
