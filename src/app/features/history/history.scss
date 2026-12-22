@@ -23,6 +23,7 @@
     font-stretch: var(--dn-sys-font-stretch-display);
     font-size: var(--history-font-size-xl);
     font-weight: var(--history-font-weight-semibold);
+    overflow-wrap: anywhere;
   }
 
   &__period {

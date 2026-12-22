@@ -32,7 +32,9 @@ function render(status: DataStatus, data: AppData | null, query: Record<string, 
 
 function chips(el: HTMLElement): HTMLButtonElement[] {
   return Array.from(
-    el.querySelectorAll<HTMLButtonElement>('[aria-label="Categoría"] [role="radio"]'),
+    el.querySelectorAll<HTMLButtonElement>(
+      '[aria-label="Categoría"] .category-chips__page:not([inert]) [role="radio"]',
+    ),
   );
 }
 
@@ -40,13 +42,13 @@ describe('History', () => {
   it('shows the title and the chips', () => {
     const data = createDefaultData();
     const { el } = render('ready', data);
-    expect(el.querySelector('main h1')?.textContent).toBe('Historial');
+    expect(el.querySelector('main h1')?.textContent?.trim()).toBe('Historial');
     expect(chips(el).length).toBe(Math.min(5, data.categories.length + 1));
   });
 
   it('shows only the title while loading', () => {
     const { el } = render('loading', null);
-    expect(el.querySelector('h1')?.textContent).toBe('Historial');
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Historial');
     expect(chips(el).length).toBe(0);
     expect(el.textContent).not.toContain('No se han podido');
   });
@@ -152,9 +154,17 @@ describe('History', () => {
     expect(rows[0].textContent).not.toContain(data.categories[1].name);
   });
 
-  it('shows the general empty state without expenses', () => {
+  it('names the selected category in the title', () => {
+    const data = createDefaultData();
+    const category = data.categories[1];
+    const { el } = render('ready', data, { category: category.id });
+    const title = el.querySelector('h1')!.textContent!.replace(/\s+/g, ' ').trim();
+    expect(title).toBe(`Historial de ${category.name}`);
+  });
+
+  it('shows only the add button without expenses', () => {
     const { el } = render('ready', createDefaultData());
-    expect(el.textContent).toContain('Aún no hay gastos');
+    expect(el.querySelector('.history__message')).toBeNull();
     expect(el.querySelector('dn-day-list')).toBeNull();
     const add = el.querySelector('a[dnButton]');
     expect(add?.textContent).toContain('Añadir gasto');
@@ -162,7 +172,7 @@ describe('History', () => {
     expect(add?.querySelector('dn-icon')).not.toBeNull();
   });
 
-  it('shows the category empty state with an add button', () => {
+  it('shows only an add button for a category without expenses', () => {
     const data = createDefaultData();
     const date = isoDate(new Date());
     data.expenses = [
@@ -170,32 +180,24 @@ describe('History', () => {
     ];
     const category = data.categories[1];
     const { el } = render('ready', data, { category: category.id });
-    expect(el.textContent).toContain(`${category.name} no tiene gastos`);
-    expect(el.textContent).not.toContain('Aún no hay gastos');
+    expect(el.querySelector('.history__message')).toBeNull();
     expect(el.querySelector('dn-day-list')).toBeNull();
     const add = el.querySelector('a[dnButton]');
     expect(add?.textContent).toContain('Añadir gasto');
     expect(add?.getAttribute('href')).toBe(`/expenses/new?category=${category.id}`);
   });
 
-  it('shows the category empty state without button when archived', () => {
+  it('shows no message nor button for an archived category without expenses', () => {
     const data = createDefaultData();
     data.categories[1].archived = true;
     const category = data.categories[1];
     const { el } = render('ready', data, { category: category.id });
-    expect(el.textContent).toContain(`${category.name} no tiene gastos`);
+    expect(el.querySelector('.history__message')).toBeNull();
     expect(el.querySelector('a[dnButton]')).toBeNull();
-  });
-
-  it('shows the general empty state with Todas when there are no expenses', () => {
-    const data = createDefaultData();
-    const { el } = render('ready', data, {});
-    expect(el.textContent).toContain('Aún no hay gastos');
   });
 
   it('does not show empty states while loading or on error', () => {
     const loading = render('loading', null);
-    expect(loading.el.textContent).not.toContain('Aún no hay gastos');
     expect(loading.el.querySelector('a[dnButton]')).toBeNull();
   });
 
@@ -625,8 +627,8 @@ describe('History', () => {
 
       it('keeps the empty states of Días', () => {
         const { el } = render('ready', createDefaultData());
-        expect(el.textContent).toContain('Aún no hay gastos');
-        expect(el.querySelector('.history__message--period')).toBeNull();
+        expect(el.querySelector('a[dnButton]')).not.toBeNull();
+        expect(el.querySelector('.history__message')).toBeNull();
       });
 
       it('lists the whole year of a filtered category in Año', () => {

@@ -12,35 +12,48 @@
         <dn-icon name="back" />
       </button>
     }
-    <div class="category-chips__list" role="radiogroup" aria-label="Categoría">
-      @if (showTodas()) {
-        <button
-          class="category-chips__chip category-chips__chip--all"
-          [class.category-chips__chip--selected]="selectedId() === null"
-          type="button"
-          role="radio"
-          aria-label="Todas"
-          [attr.aria-checked]="selectedId() === null"
-          (click)="selected.emit(null)"
-        >
-          <dn-icon name="categories" />
-        </button>
-      }
-      @for (category of visible(); track category.id) {
-        <button
-          class="category-chips__chip"
-          [class.category-chips__chip--selected]="selectedId() === category.id"
-          [class.category-chips__chip--archived]="category.archived"
-          [style.--category-chips-color]="category.color | categoryColor"
-          type="button"
-          role="radio"
-          [attr.aria-label]="category.archived ? category.name + ' (archivada)' : category.name"
-          [attr.aria-checked]="selectedId() === category.id"
-          (click)="selected.emit(category.id)"
-        >
-          <dn-icon class="category-chips__icon" [name]="category.icon" />
-        </button>
-      }
+    <div class="category-chips__viewport">
+      <div
+        class="category-chips__track"
+        role="radiogroup"
+        aria-label="Categoría"
+        [style.--category-chips-page]="page()"
+      >
+        @for (chipPage of pages(); track $index) {
+          <div class="category-chips__page" [attr.inert]="$index === page() ? null : ''">
+            @if (chipPage.showTodas) {
+              <button
+                class="category-chips__chip category-chips__chip--all"
+                [class.category-chips__chip--selected]="selectedId() === null"
+                type="button"
+                role="radio"
+                aria-label="Todas"
+                [attr.aria-checked]="selectedId() === null"
+                (click)="selected.emit(null)"
+              >
+                <dn-icon name="categories" />
+              </button>
+            }
+            @for (category of chipPage.categories; track category.id) {
+              <button
+                class="category-chips__chip"
+                [class.category-chips__chip--selected]="selectedId() === category.id"
+                [class.category-chips__chip--archived]="category.archived"
+                [style.--category-chips-color]="category.color | categoryColor"
+                type="button"
+                role="radio"
+                [attr.aria-label]="
+                  category.archived ? category.name + ' (archivada)' : category.name
+                "
+                [attr.aria-checked]="selectedId() === category.id"
+                (click)="selected.emit(category.id)"
+              >
+                <dn-icon class="category-chips__icon" [name]="category.icon" />
+              </button>
+            }
+          </div>
+        }
+      </div>
     </div>
     @if (pageCount() > 1) {
       <button
@@ -55,5 +68,4 @@
       </button>
     }
   </div>
-  <p class="category-chips__label" aria-live="polite">{{ label() }}</p>
 </div>

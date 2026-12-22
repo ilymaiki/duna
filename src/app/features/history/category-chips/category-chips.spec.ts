@@ -12,8 +12,14 @@ function render(categories: Category[], selectedId: string | null = null) {
   return {
     fixture,
     el,
-    chips: Array.from(el.querySelectorAll<HTMLButtonElement>('[role="radio"]')),
+    chips: currentChips(el),
   };
+}
+
+function currentChips(el: HTMLElement) {
+  return Array.from(
+    el.querySelectorAll<HTMLButtonElement>('.category-chips__page:not([inert]) [role="radio"]'),
+  );
 }
 
 describe('CategoryChips', () => {
@@ -32,10 +38,10 @@ describe('CategoryChips', () => {
     expect(chips[1].getAttribute('aria-label')).toBe(categories[0].name);
   });
 
-  it('shows only icons in the chips and the selected name below', () => {
+  it('shows only icons, with no visible name', () => {
     const { el, chips } = render(categories, categories[1].id);
     expect(chips.every((chip) => chip.textContent?.trim() === '')).toBe(true);
-    expect(el.querySelector('.category-chips__label')?.textContent).toBe(categories[1].name);
+    expect(el.textContent?.trim()).toBe('');
   });
 
   it('has no arrows when everything fits in one page', () => {
@@ -49,13 +55,22 @@ describe('CategoryChips', () => {
     expect(prev.disabled).toBe(true);
     next.click();
     fixture.detectChanges();
-    const chips = Array.from(el.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+    const chips = currentChips(el);
     expect(chips.length).toBe(3);
     expect(chips[0].getAttribute('aria-label')).toBe(categories[4].name);
     expect(next.disabled).toBe(true);
     prev.click();
     fixture.detectChanges();
-    expect(el.querySelectorAll('[role="radio"]').length).toBe(5);
+    expect(currentChips(el).length).toBe(5);
+  });
+
+  it('slides the track to the current page', () => {
+    const { fixture, el } = render(categories);
+    const track = el.querySelector<HTMLElement>('[role="radiogroup"]')!;
+    expect(track.style.getPropertyValue('--category-chips-page')).toBe('0');
+    el.querySelectorAll<HTMLButtonElement>('button[dnButton]')[1].click();
+    fixture.detectChanges();
+    expect(track.style.getPropertyValue('--category-chips-page')).toBe('1');
   });
 
   it('opens on the page of the selected category', () => {
@@ -75,12 +90,11 @@ describe('CategoryChips', () => {
     ]);
   });
 
-  it('marks archived categories with text', () => {
+  it('marks archived categories in their accessible name', () => {
     const archived = { ...categories[0], archived: true };
-    const { el, chips } = render([archived, categories[1]], archived.id);
+    const { chips } = render([archived, categories[1]], archived.id);
     expect(chips[1].getAttribute('aria-label')).toContain('archivada');
     expect(chips[2].getAttribute('aria-label')).not.toContain('archivada');
-    expect(el.querySelector('.category-chips__label')?.textContent).toContain('Archivada');
   });
 
   it('emits the category id, or null for Todas', () => {

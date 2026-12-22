@@ -34,19 +34,15 @@ export class CategoryChips {
 
   protected readonly page = computed(() => clampChipPage(this.requestedPage(), this.total()));
   protected readonly pageCount = computed(() => chipPageCount(this.total()));
-  protected readonly showTodas = computed(() => this.page() === 0);
-  protected readonly visible = computed(() => {
-    const start = this.page() * CHIPS_PER_PAGE;
-    return this.categories().slice(Math.max(0, start - 1), start + CHIPS_PER_PAGE - 1);
-  });
-  protected readonly selectedCategory = computed(
-    () => this.categories().find((c) => c.id === this.selectedId()) ?? null,
+  protected readonly pages = computed(() =>
+    Array.from({ length: this.pageCount() }, (_, page) => {
+      const start = page * CHIPS_PER_PAGE;
+      return {
+        showTodas: page === 0,
+        categories: this.categories().slice(Math.max(0, start - 1), start + CHIPS_PER_PAGE - 1),
+      };
+    }),
   );
-  protected readonly label = computed(() => {
-    const category = this.selectedCategory();
-    if (category === null) return 'Todas';
-    return category.archived ? `${category.name} · Archivada` : category.name;
-  });
 
   protected shift(step: number): void {
     this.requestedPage.set(clampChipPage(this.page() + step, this.total()));

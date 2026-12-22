@@ -6,6 +6,7 @@ import type { Expense } from '../../data/models';
 import { formatMoney } from '../../data/values/amount';
 import { isoDate } from '../../data/values/date';
 import { Button } from '../../shared/button/button';
+import { CategoryColorPipe } from '../../shared/category-color/category-color.pipe';
 import { Icon } from '../../shared/icon/icon';
 import { BACKGROUND_QUERY } from '../../shared/modal-layout/background-page';
 import { BarChart } from './bar-chart/bar-chart';
@@ -38,6 +39,7 @@ import { ViewSwitch } from './view-switch/view-switch';
     Button,
     CategoryBreakdown,
     CategoryChips,
+    CategoryColorPipe,
     DayList,
     Icon,
     RouterLink,

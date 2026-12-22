@@ -1,5 +1,10 @@
 <main class="history">
-  <h1 class="history__title">Historial</h1>
+  <h1 class="history__title">
+    Historial
+    @if (selectedCategory(); as selected) {
+      &ngsp;de&ngsp;<span [style.color]="selected.color | categoryColor">{{ selected.name }}</span>
+    }
+  </h1>
   @if (store.status() === 'ready') {
     <dn-view-switch [view]="query()?.view ?? 'days'" (selected)="selectView($event)" />
     <dn-category-chips
@@ -85,28 +90,19 @@
           [showCategory]="categoryId() === null"
         />
       } @else {
-        <div class="history__empty">
-          @if (selectedCategory(); as selected) {
-            <p class="history__message">{{ selected.name }} no tiene gastos</p>
-            @if (!selected.archived) {
-              <a
-                dnButton
-                variant="primary"
-                [routerLink]="['/expenses/new']"
-                [queryParams]="{ category: selected.id }"
-              >
-                <dn-icon class="history__add-icon" name="add" />
-                Añadir gasto
-              </a>
-            }
-          } @else {
-            <p class="history__message">Aún no hay gastos</p>
-            <a dnButton variant="primary" routerLink="/expenses/new">
+        @if (!selectedCategory()?.archived) {
+          <div class="history__empty">
+            <a
+              dnButton
+              variant="primary"
+              routerLink="/expenses/new"
+              [queryParams]="{ category: selectedCategory()?.id }"
+            >
               <dn-icon class="history__add-icon" name="add" />
               Añadir gasto
             </a>
-          }
-        </div>
+          </div>
+        }
       }
     }
   } @else if (store.status() === 'error') {
