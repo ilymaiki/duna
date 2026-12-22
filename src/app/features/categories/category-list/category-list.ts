@@ -14,6 +14,7 @@ import { Icon } from '../../../shared/icon/icon';
 import { formatMoney } from '../../../data/values/amount';
 import { isInMonth, monthKey } from '../../../data/values/month';
 import { groupCategories } from './category-groups';
+import { CategoryListView } from './category-list-view';
 import { SORT_OPTIONS, sortRows, type SortKey } from './category-sort';
 import { CategoryColorPipe } from '../../../shared/category-color/category-color.pipe';
 import { Dialog } from '../../../shared/dialog/dialog';
@@ -35,8 +36,10 @@ export class CategoryList {
   protected readonly store = inject(DataStore);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  private readonly view = inject(CategoryListView);
+
   protected readonly sortOptions = SORT_OPTIONS;
-  protected readonly sortKey = signal<SortKey>('pinned');
+  protected readonly sortKey = this.view.sortKey.asReadonly();
   protected readonly sortOpen = signal(false);
   protected readonly sortLabel = computed(
     () => SORT_OPTIONS.find((option) => option.key === this.sortKey())?.label ?? '',
@@ -68,13 +71,16 @@ export class CategoryList {
     return { active: sortRows(rows, this.sortKey()), archived };
   });
 
-  private readonly requestedPage = signal(0);
   protected readonly pageCount = computed(() =>
     Math.max(1, Math.ceil(this.groups().active.length / PAGE_SIZE)),
   );
-  protected readonly page = computed(() => Math.min(this.requestedPage(), this.pageCount() - 1));
-  protected readonly visibleRows = computed(() =>
-    this.groups().active.slice(this.page() * PAGE_SIZE, (this.page() + 1) * PAGE_SIZE),
+  protected readonly page = computed(() =>
+    Math.min(this.view.requestedPage(), this.pageCount() - 1),
+  );
+  protected readonly pages = computed(() =>
+    Array.from({ length: this.pageCount() }, (_, page) =>
+      this.groups().active.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
+    ),
   );
 
   protected readonly selected = signal<readonly string[]>([]);
@@ -87,7 +93,7 @@ export class CategoryList {
   private pressed = false;
 
   protected goToPage(offset: number): void {
-    this.requestedPage.set(Math.min(Math.max(this.page() + offset, 0), this.pageCount() - 1));
+    this.view.requestedPage.set(Math.min(Math.max(this.page() + offset, 0), this.pageCount() - 1));
   }
 
   protected isSelected(id: string): boolean {
@@ -178,8 +184,8 @@ export class CategoryList {
   }
 
   protected chooseSort(key: SortKey): void {
-    this.sortKey.set(key);
-    this.requestedPage.set(0);
+    this.view.sortKey.set(key);
+    this.view.requestedPage.set(0);
     this.sortOpen.set(false);
   }
 }

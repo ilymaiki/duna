@@ -14,33 +14,39 @@
     </div>
 
     @if (filtered().length > 0) {
-      <ul class="category-picker__list" [class.category-picker__list--paged]="pageCount() > 1">
-        @for (category of visibleOptions(); track category.id) {
-          <li class="category-picker__item">
-            <button
-              class="category-picker__option"
-              [class.category-picker__option--selected]="category.id === selectedId()"
-              type="button"
-              [attr.aria-current]="category.id === selectedId() ? 'true' : null"
-              (click)="choose(category.id)"
-            >
-              <span
-                class="category-picker__icon"
-                [style.--category-picker-color]="category.color | categoryColor"
-              >
-                <dn-icon [name]="category.icon" />
-              </span>
-              <span class="category-picker__name">{{ category.name }}</span>
-              @if (category.archived) {
-                <span class="category-picker__tag">Archivada</span>
+      <div class="category-picker__list" [class.category-picker__list--paged]="pageCount() > 1">
+        <div class="category-picker__track" [style.--category-picker-page]="page()">
+          @for (pageOptions of pages(); track $index) {
+            <ul class="category-picker__options" [attr.inert]="$index === page() ? null : ''">
+              @for (category of pageOptions; track category.id) {
+                <li class="category-picker__item">
+                  <button
+                    class="category-picker__option"
+                    [class.category-picker__option--selected]="category.id === selectedId()"
+                    type="button"
+                    [attr.aria-current]="category.id === selectedId() ? 'true' : null"
+                    (click)="choose(category.id)"
+                  >
+                    <span
+                      class="category-picker__icon"
+                      [style.--category-picker-color]="category.color | categoryColor"
+                    >
+                      <dn-icon [name]="category.icon" />
+                    </span>
+                    <span class="category-picker__name">{{ category.name }}</span>
+                    @if (category.archived) {
+                      <span class="category-picker__tag">Archivada</span>
+                    }
+                    @if (category.id === selectedId()) {
+                      <dn-icon class="category-picker__check" name="check" />
+                    }
+                  </button>
+                </li>
               }
-              @if (category.id === selectedId()) {
-                <dn-icon class="category-picker__check" name="check" />
-              }
-            </button>
-          </li>
-        }
-      </ul>
+            </ul>
+          }
+        </div>
+      </div>
     } @else {
       <p class="category-picker__empty">
         {{ hasQuery() ? 'No hay resultados' : 'No hay categorías' }}

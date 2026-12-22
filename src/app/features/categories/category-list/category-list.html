@@ -25,8 +25,8 @@
         </button>
       </div>
     } @else {
-      <a dnButton routerLink="/categories/new">
-        <dn-icon name="add" />
+      <a dnButton class="category-list__new" routerLink="/categories/new">
+        <dn-icon class="category-list__new-icon" name="add" />
         Nueva categoría
       </a>
     }
@@ -76,45 +76,53 @@
 
       <section class="category-list__section" aria-label="Categorías">
         @if (groups().active.length > 0) {
-          <ul class="category-list__list">
-            @for (row of visibleRows(); track row.id) {
-              <li
-                class="category-list__item"
-                [class.category-list__item--selected]="isSelected(row.id)"
-                [class.category-list__item--locked]="selecting() && !row.deletable"
-              >
-                <a
-                  class="category-list__link"
-                  [routerLink]="selecting() ? null : ['/categories', row.id]"
-                  [attr.aria-pressed]="selecting() ? isSelected(row.id) : null"
-                  (pointerdown)="startPress(row)"
-                  (pointerup)="cancelPress()"
-                  (pointerleave)="cancelPress()"
-                  (pointercancel)="cancelPress()"
-                  (contextmenu)="$event.preventDefault()"
-                  (click)="onRowClick($event, row)"
-                >
-                  <span
-                    class="category-list__icon"
-                    [style.--category-list-color]="row.color | categoryColor"
-                  >
-                    <dn-icon [name]="row.icon" />
-                  </span>
-                  <span class="category-list__name">{{ row.name }}</span>
-                  <span class="category-list__spent">{{ row.spent }}</span>
-                  @if (row.shortcut) {
-                    <dn-icon class="category-list__pin" name="pin" aria-hidden="true" />
-                    <span class="category-list__sr">Fijada</span>
+          <div class="category-list__viewport">
+            <div class="category-list__track" [style.--category-list-page]="page()">
+              @for (pageRows of pages(); track $index) {
+                <ul class="category-list__list" [attr.inert]="$index === page() ? null : ''">
+                  @for (row of pageRows; track row.id) {
+                    <li
+                      class="category-list__item"
+                      [class.category-list__item--selected]="isSelected(row.id)"
+                      [class.category-list__item--locked]="selecting() && !row.deletable"
+                    >
+                      <a
+                        class="category-list__link"
+                        [routerLink]="selecting() ? null : ['/categories', row.id]"
+                        [attr.aria-pressed]="selecting() ? isSelected(row.id) : null"
+                        (pointerdown)="startPress(row)"
+                        (pointerup)="cancelPress()"
+                        (pointerleave)="cancelPress()"
+                        (pointercancel)="cancelPress()"
+                        (contextmenu)="$event.preventDefault()"
+                        (click)="onRowClick($event, row)"
+                      >
+                        <span
+                          class="category-list__icon"
+                          [style.--category-list-color]="row.color | categoryColor"
+                        >
+                          <dn-icon [name]="row.icon" />
+                        </span>
+                        <span class="category-list__body">
+                          <span class="category-list__name">{{ row.name }}</span>
+                          <span class="category-list__spent">{{ row.spent }}</span>
+                        </span>
+                        @if (row.shortcut) {
+                          <dn-icon class="category-list__pin" name="pin" aria-hidden="true" />
+                          <span class="category-list__sr">Fijada</span>
+                        }
+                        @if (isSelected(row.id)) {
+                          <dn-icon class="category-list__check" name="check" />
+                        } @else {
+                          <dn-icon class="category-list__chevron" name="chevron" />
+                        }
+                      </a>
+                    </li>
                   }
-                  @if (isSelected(row.id)) {
-                    <dn-icon class="category-list__check" name="check" />
-                  } @else {
-                    <dn-icon class="category-list__chevron" name="chevron" />
-                  }
-                </a>
-              </li>
-            }
-          </ul>
+                </ul>
+              }
+            </div>
+          </div>
         } @else {
           <p class="category-list__empty">No hay categorías activas</p>
         }

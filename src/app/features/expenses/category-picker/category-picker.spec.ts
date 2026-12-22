@@ -39,7 +39,9 @@ function render(options: Category[], selectedId: string | null = null) {
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
   const names = () =>
-    Array.from(el.querySelectorAll('.category-picker__name')).map((n) => n.textContent?.trim());
+    Array.from(
+      el.querySelectorAll('.category-picker__options:not([inert]) .category-picker__name'),
+    ).map((n) => n.textContent?.trim());
   return { el, fixture, names };
 }
 

@@ -37,8 +37,10 @@ export class CategoryPicker {
     Math.max(1, Math.ceil(this.filtered().length / PAGE_SIZE)),
   );
   protected readonly page = computed(() => Math.min(this.requestedPage(), this.pageCount() - 1));
-  protected readonly visibleOptions = computed(() =>
-    this.filtered().slice(this.page() * PAGE_SIZE, (this.page() + 1) * PAGE_SIZE),
+  protected readonly pages = computed(() =>
+    Array.from({ length: this.pageCount() }, (_, page) =>
+      this.filtered().slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
+    ),
   );
   protected readonly hasQuery = computed(() => this.query().trim() !== '');
 

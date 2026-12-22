@@ -73,6 +73,8 @@ function renderWithFixture() {
   return render();
 }
 
+const CURRENT_ROWS = '.category-list__list:not([inert]) .category-list__item';
+
 describe('CategoryList', () => {
   it('shows the title and the new category link', () => {
     const { el } = render();
@@ -125,15 +127,26 @@ describe('CategoryList', () => {
     expect(el.querySelector('.category-list__error')).toBeNull();
   });
 
+  it('keeps the page when the list is created again', () => {
+    const { el, fixture } = render({ extra: 7 });
+    el.querySelector<HTMLButtonElement>('button[aria-label="Siguientes"]')!.click();
+    fixture.detectChanges();
+    fixture.destroy();
+    const again = TestBed.createComponent(CategoryList);
+    again.detectChanges();
+    const page = (again.nativeElement as HTMLElement).querySelector('.category-list__page');
+    expect(page?.textContent).toContain('2 /');
+  });
+
   it('shows the categories 5 at a time with a pager', () => {
     const { el, fixture } = render({ extra: 7 });
-    expect(el.querySelectorAll('.category-list__item').length).toBe(5);
+    expect(el.querySelectorAll(CURRENT_ROWS).length).toBe(5);
     expect(el.querySelector('.category-list__page')?.textContent).toContain('1 /');
     const next = el.querySelector<HTMLButtonElement>('button[aria-label="Siguientes"]')!;
     next.click();
     fixture.detectChanges();
     expect(el.querySelector('.category-list__page')?.textContent).toContain('2 /');
-    expect(el.querySelectorAll('.category-list__item').length).toBeGreaterThan(0);
+    expect(el.querySelectorAll(CURRENT_ROWS).length).toBeGreaterThan(0);
     expect(el.querySelector<HTMLButtonElement>('button[aria-label="Anteriores"]')!.disabled).toBe(
       false,
     );
