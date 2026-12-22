@@ -25,6 +25,8 @@
   --expense-detail-font-size-display: var(--dn-sys-font-size-xxl);
   --expense-detail-font-weight-medium: var(--dn-sys-font-weight-medium);
   --expense-detail-font-weight-semibold: var(--dn-sys-font-weight-semibold);
+  --expense-detail-chars: 8;
+  --expense-detail-digit-width: 0.7;
   --expense-detail-space-1: var(--dn-sys-space-1);
   --expense-detail-space-3: var(--dn-sys-space-3);
   --expense-detail-space-4: var(--dn-sys-space-4);
@@ -39,6 +41,7 @@
   }
 
   &__summary {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -52,7 +55,11 @@
   &__amount {
     margin: 0;
     font-family: var(--expense-detail-font-family-numeric);
-    font-size: var(--expense-detail-font-size-display);
+    font-size: min(
+      var(--expense-detail-font-size-display),
+      calc(100cqi / (var(--expense-detail-chars) * var(--expense-detail-digit-width)))
+    );
+    white-space: nowrap;
     font-weight: var(--expense-detail-font-weight-semibold);
   }
 

@@ -19,11 +19,16 @@ body {
   font-size: var(--dn-sys-font-size-md);
 }
 
+// Home fits in one screen: it only scrolls when a phone is too short to show everything.
 html:has(.home:not(.home--editing)) {
   &,
   body {
-    overflow: hidden;
     overscroll-behavior: none;
+  }
+
+  // Without the extra air under the content, there is nothing to scroll while everything is visible.
+  .app {
+    --app-padding-end-block: 0rem;
   }
 }
 

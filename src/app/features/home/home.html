@@ -5,7 +5,13 @@
   <header class="home__hero">
     <h1 class="home__title">{{ title() }}</h1>
     @if (total(); as totalText) {
-      <div class="home__stats">
+      <div
+        class="home__stats"
+        [class.home__stats--budget]="budget()"
+        [class.home__stats--tall]="!today() && budget()"
+        [style.--home-total-chars]="totalText.length"
+        [style.--home-remaining-chars]="budget()?.amount?.length ?? 0"
+      >
         <div class="home__stat">
           <p class="home__stat-label">Gastado este mes</p>
           <p class="home__total">{{ totalText }}</p>

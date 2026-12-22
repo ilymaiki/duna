@@ -164,7 +164,7 @@ describe('Home', () => {
     ];
     data.limits = [{ categoryId: 'leisure', month, amountCents: 5000 }];
     const { el } = render('ready', data);
-    expect(el.textContent).toContain('Te has pasado');
+    expect(el.textContent).toContain('Excedido');
     expect(el.querySelector('.home__remaining')?.textContent).toMatch(/12,00\s€/);
     expect(el.querySelector('.home__stat--over')).toBeTruthy();
   });

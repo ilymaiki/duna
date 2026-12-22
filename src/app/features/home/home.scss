@@ -48,7 +48,13 @@
   --home-font-size-sm: var(--dn-sys-font-size-sm);
   --home-font-size-xl: var(--dn-sys-font-size-xl);
   --home-font-size-xs: var(--dn-sys-font-size-xs);
-  --home-font-size-xxl: var(--dn-sys-font-size-xxl);
+  --home-font-size-xxxl: var(--dn-sys-font-size-xxxl);
+  --home-total-chars: 8;
+  --home-remaining-chars: 8;
+  --home-digit-width: 0.67;
+  // A column is never narrower than its label.
+  --home-column-chars: 9;
+  --home-line-height: 1.25;
   --home-font-weight-semibold: var(--dn-sys-font-weight-semibold);
   --home-radius-full: var(--dn-sys-radius-full);
   --home-space-1: var(--dn-sys-space-1);
@@ -61,7 +67,7 @@
   --home-shortcut-focus-width: var(--dn-sys-space-1);
   --home-shortcut-scale-pressed: var(--dn-sys-scale-pressed);
   --home-section-gap: var(--dn-sys-space-2);
-  --home-section-margin-block-end: var(--dn-sys-space-3);
+  --home-section-margin-block-end: var(--dn-sys-space-2);
   --home-section-title-font-size: var(--dn-sys-font-size-lg);
   --home-row-icon-size: var(--dn-sys-size-icon-badge);
   --home-handle-size: var(--dn-sys-size-touch);
@@ -108,15 +114,65 @@
     color: var(--home-text-secondary);
   }
 
+  // Spent and remaining always share one row: long amounts get smaller instead of wrapping.
   &__stats {
+    --home-privateState-total-chars: max(var(--home-total-chars), var(--home-column-chars));
+    --home-privateState-remaining-chars: 0;
+
+    container-type: inline-size;
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: var(--home-space-2) var(--home-space-4);
+    gap: var(--home-space-2);
+
+    &--budget {
+      --home-privateState-remaining-chars: max(
+        var(--home-remaining-chars),
+        var(--home-column-chars)
+      );
+    }
+
+    // The largest size at which both amounts fit side by side.
+    .home__total,
+    .home__remaining {
+      --home-privateState-fit: calc(
+        (100cqi - var(--home-space-2)) /
+          (
+            (var(--home-privateState-total-chars) + var(--home-privateState-remaining-chars)) *
+              var(--home-digit-width)
+          )
+      );
+
+      font-size: min(var(--home-font-size-xl), var(--home-privateState-fit));
+    }
+
+    &--tall .home__total {
+      display: flex;
+      align-items: center;
+      min-block-size: calc(
+        (var(--home-font-size-lg) + var(--home-font-size-xs)) * var(--home-line-height) +
+          var(--home-space-1)
+      );
+      font-size: max(
+        min(var(--home-font-size-xl), var(--home-privateState-fit)),
+        min(
+          var(--home-font-size-xxxl),
+          (
+              100cqi - var(--home-space-2) - var(--home-privateState-remaining-chars) *
+                var(--home-digit-width) * var(--home-font-size-lg)
+            ) /
+            (var(--home-privateState-total-chars) * var(--home-digit-width))
+        )
+      );
+    }
+
+    &--tall .home__remaining {
+      font-size: min(var(--home-font-size-lg), var(--home-privateState-fit));
+    }
   }
 
   &__stat {
+    --home-privateState-note-contain: inline-size;
     --home-privateState-stat-color: var(--home-text-color);
 
     display: flex;
@@ -125,7 +181,7 @@
     color: var(--home-privateState-stat-color);
 
     &--end {
-      align-items: flex-end;
+      flex-grow: 1;
       text-align: end;
     }
 
@@ -141,23 +197,19 @@
   }
 
   &__stat-note {
+    contain: var(--home-privateState-note-contain, none);
     margin: 0;
     color: var(--home-text-secondary);
     font-size: var(--home-font-size-xs);
   }
 
-  &__total {
-    margin: 0;
-    font-family: var(--home-font-family-numeric);
-    font-size: var(--home-font-size-xxl);
-    font-weight: var(--home-font-weight-semibold);
-  }
-
+  &__total,
   &__remaining {
     margin: 0;
+    line-height: var(--home-line-height);
     font-family: var(--home-font-family-numeric);
-    font-size: var(--home-font-size-xl);
     font-weight: var(--home-font-weight-semibold);
+    white-space: nowrap;
   }
 
   &__bar {
@@ -206,6 +258,10 @@
     gap: var(--home-section-gap);
     margin-inline: var(--home-padding-inline);
     margin-block-end: var(--home-section-margin-block-end);
+  }
+
+  &__section > [dnButton] {
+    margin-block: calc(-1 * var(--home-space-2));
   }
 
   &__section-title {

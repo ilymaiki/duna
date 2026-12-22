@@ -137,7 +137,7 @@ export class Home {
     const over = budget.remainingCents < 0;
     return {
       over,
-      label: over ? 'Te has pasado' : 'Te queda',
+      label: over ? 'Excedido' : 'Te queda',
       amount: formatMoney(Math.abs(budget.remainingCents), this.currency(), this.moneyFormat()),
       limit: formatMoney(budget.limitCents, this.currency(), this.moneyFormat()),
     };

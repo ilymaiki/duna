@@ -47,7 +47,7 @@ describe('CategoryCard', () => {
       status: 'danger',
     });
     const remaining = el.querySelector('.category-card__remaining');
-    expect(remaining?.textContent?.trim()).toMatch(/^Te has pasado 12,00\s€$/);
+    expect(remaining?.textContent?.trim()).toMatch(/^Excedido 12,00\s€$/);
     expect(remaining?.classList.contains('category-card__remaining--over')).toBe(true);
   });
 

@@ -13,13 +13,15 @@
       <span class="category-card__icon"><dn-icon [name]="category().icon" /></span>
       <span class="category-card__name">{{ category().name }}</span>
     }
-    <span class="category-card__spent">{{ spent() }}</span>
+    <span class="category-card__spent" [style.--category-card-spent-chars]="spent().length">{{
+      spent()
+    }}</span>
   </div>
 
   @if (limit(); as limitText) {
     <div class="category-card__details" [attr.inert]="editing() ? '' : null">
       <div class="category-card__details-inner">
-        <div class="category-card__limit">
+        <div class="category-card__limit" [style.--category-card-limit-chars]="limitChars()">
           @if (remaining(); as left) {
             <span
               class="category-card__remaining"
@@ -28,7 +30,7 @@
               {{ left.text }}
             </span>
           }
-          <span>{{ category().percent }} % de {{ limitText }}</span>
+          <span class="category-card__percent">{{ category().percent }} % de {{ limitText }}</span>
         </div>
         <div
           class="category-card__bar"

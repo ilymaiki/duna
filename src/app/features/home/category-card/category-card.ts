@@ -37,7 +37,12 @@ export class CategoryCard {
     }
     const over = remainingCents < 0;
     const amount = formatMoney(Math.abs(remainingCents), this.currency(), this.moneyFormat());
-    return { over, text: over ? `Te has pasado ${amount}` : `Quedan ${amount}` };
+    return { over, text: over ? `Excedido ${amount}` : `Quedan ${amount}` };
+  });
+  // Characters of the line under the bar, so the style can fit it in one row.
+  protected readonly limitChars = computed(() => {
+    const percent = `${this.category().percent} % de ${this.limit()}`;
+    return percent.length + (this.remaining()?.text.length ?? 0);
   });
   protected readonly barPercent = computed(() => Math.min(100, this.category().percent ?? 0));
   protected readonly statusText = computed(() => {

@@ -7,7 +7,9 @@
         @if (expense(); as current) {
           <div class="expense-detail__content">
             <section class="expense-detail__summary">
-              <p class="expense-detail__amount">{{ amount() }}</p>
+              <p class="expense-detail__amount" [style.--expense-detail-chars]="amount()?.length">
+                {{ amount() }}
+              </p>
               <h1 class="expense-detail__title">{{ current.title }}</h1>
               @if (category(); as cat) {
                 <div class="expense-detail__category">

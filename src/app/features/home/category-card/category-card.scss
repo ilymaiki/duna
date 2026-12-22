@@ -30,6 +30,15 @@
   --category-card-space-2: var(--dn-sys-space-2);
   --category-card-space-3: var(--dn-sys-space-3);
 
+  --category-card-text-width: 0.55;
+  --category-card-limit-chars: 1;
+  --category-card-spent-chars: 1;
+  // Longer amounts shrink, so the name keeps some room.
+  --category-card-spent-full-chars: 11;
+
+  // Screen height from which the compact card starts to grow.
+  --category-card-fit-height: 54rem;
+
   --category-card-edit-inset: 1.75rem;
   --category-card-edit-padding-block: var(--dn-sys-space-2);
   --category-card-slide: var(--dn-sys-space-4);
@@ -67,7 +76,27 @@
     --category-card-gap: var(--dn-sys-space-2);
     --category-card-badge-size: calc(var(--dn-sys-size-icon-badge) - var(--dn-sys-space-1));
     --category-card-bar-size: calc(var(--dn-sys-size-bar-thick) - var(--dn-sys-space-1));
+    // Short screens get tighter cards so the five shortcuts fit; taller ones get the air back.
+    --category-card-privateState-spare: calc(
+      (
+          100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(
+              --category-card-fit-height
+            )
+        ) /
+        20
+    );
+    --category-card-privateState-padding-block: clamp(
+      var(--dn-sys-space-2),
+      var(--dn-sys-space-2) + var(--category-card-privateState-spare),
+      var(--dn-sys-space-3)
+    );
+    --category-card-privateState-details-gap: clamp(
+      var(--dn-sys-space-1),
+      var(--dn-sys-space-1) + var(--category-card-privateState-spare),
+      var(--dn-sys-space-2)
+    );
     position: relative;
+    line-height: 1.2;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     column-gap: var(--category-card-space-3);
@@ -110,6 +139,10 @@
 
   &--compact &__bar {
     order: -1;
+  }
+
+  &--compact &__details-inner {
+    gap: var(--category-card-privateState-details-gap);
   }
 
   &--compact &__status {
@@ -173,8 +206,12 @@
 
   &__spent {
     font-family: var(--category-card-font-family-numeric);
-    font-size: var(--category-card-font-size-lg);
+    font-size: calc(
+      var(--category-card-font-size-lg) *
+        min(1, var(--category-card-spent-full-chars) / var(--category-card-spent-chars))
+    );
     font-weight: var(--category-card-font-weight-semibold);
+    white-space: nowrap;
     opacity: var(--category-card-privateState-numbers-opacity);
     transform: translateX(var(--category-card-privateState-numbers-shift));
     transition:
@@ -204,16 +241,31 @@
   }
 
   &__limit {
+    container-type: inline-size;
     display: flex;
     justify-content: space-between;
-    gap: var(--category-card-space-3);
+    gap: var(--category-card-space-2);
     color: var(--category-card-text-secondary);
-    font-size: var(--category-card-font-size-sm);
+  }
+
+  // Both texts stay in one row: when they are long, they get smaller.
+  &__remaining,
+  &__percent {
+    font-size: min(
+      var(--category-card-font-size-sm),
+      (100cqi - var(--category-card-space-2)) /
+        (var(--category-card-limit-chars) * var(--category-card-text-width))
+    );
+  }
+
+  &__percent {
+    white-space: nowrap;
   }
 
   &__remaining {
     --category-card-privateState-remaining-color: var(--category-card-text-color);
 
+    white-space: nowrap;
     color: var(--category-card-privateState-remaining-color);
     font-weight: var(--category-card-font-weight-medium);
 

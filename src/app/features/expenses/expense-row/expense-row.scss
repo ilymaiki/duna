@@ -58,6 +58,7 @@
   &__subtitle {
     color: var(--expense-row-text-secondary);
     font-size: var(--expense-row-font-size-sm);
+    overflow-wrap: anywhere;
   }
 
   &__amount {

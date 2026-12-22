@@ -97,7 +97,7 @@
     font-stretch: var(--dn-sys-font-stretch-display);
     font-size: var(--category-detail-font-size-xl);
     font-weight: var(--category-detail-font-weight-semibold);
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
 
   &__tag {
