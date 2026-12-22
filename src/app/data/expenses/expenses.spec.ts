@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cleanExpenseInput, MAX_DESCRIPTION_LENGTH, type ExpenseInput } from './expenses';
+import { MAX_DESCRIPTION_LENGTH } from '../values/name';
+import { cleanExpenseInput, type ExpenseInput } from './expenses';
 import type { Category } from '../models';
 
 const categories: Category[] = [
@@ -58,7 +59,7 @@ describe('cleanExpenseInput', () => {
     ['unknown category', { categoryId: 'z' }],
     ['archived category', { categoryId: 'b' }],
     ['empty title', { title: '   ' }],
-    ['title of 31 characters', { title: 'x'.repeat(31) }],
+    ['title of 26 characters', { title: 'x'.repeat(26) }],
     ['zero amount', { amountCents: 0 }],
     ['negative amount', { amountCents: -5 }],
     ['non integer amount', { amountCents: 1.5 }],
@@ -67,7 +68,7 @@ describe('cleanExpenseInput', () => {
     ['invalid date', { date: '2026-02-30' }],
     ['malformed date', { date: 'hoy' }],
     ['future date', { date: '2026-12-21' }],
-    ['description of 201 characters', { description: 'x'.repeat(MAX_DESCRIPTION_LENGTH + 1) }],
+    ['description of 51 characters', { description: 'x'.repeat(MAX_DESCRIPTION_LENGTH + 1) }],
   ] as [string, Partial<ExpenseInput>][])('rejects %s', (_name, patch) => {
     expect(cleanExpenseInput(input(patch), categories, today)).toBeNull();
   });
@@ -100,8 +101,8 @@ describe('cleanExpenseInput', () => {
     ['amount of 1 cent', { amountCents: 1 }],
     ['date equal to today', { date: today }],
     ['past date', { date: '2026-01-01' }],
-    ['title of 30 characters', { title: 'x'.repeat(30) }],
-    ['description of 200 characters', { description: 'x'.repeat(MAX_DESCRIPTION_LENGTH) }],
+    ['title of 25 characters', { title: 'x'.repeat(25) }],
+    ['description of 50 characters', { description: 'x'.repeat(MAX_DESCRIPTION_LENGTH) }],
   ] as [string, Partial<ExpenseInput>][])('accepts %s', (_name, patch) => {
     expect(cleanExpenseInput(input(patch), categories, today)).not.toBeNull();
   });

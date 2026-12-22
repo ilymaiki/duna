@@ -87,15 +87,6 @@
     white-space: nowrap;
   }
 
-  &__optional {
-    color: var(--expense-form-text-secondary);
-    font-weight: normal;
-  }
-
-  &__required {
-    color: var(--expense-form-danger-color);
-  }
-
   &__label {
     font-weight: var(--expense-form-font-weight-medium);
   }
@@ -104,6 +95,28 @@
     color: var(--expense-form-text-secondary);
     font-family: var(--expense-form-font-family-numeric);
     font-size: var(--expense-form-font-size-amount);
+  }
+
+  // Label and counter centred on their letters, not on their line boxes (the counter is smaller).
+  &__heading {
+    --expense-form-heading-gap: var(--dn-sys-space-2);
+
+    display: flex;
+    align-items: center;
+    gap: var(--expense-form-heading-gap);
+    min-block-size: 1lh;
+
+    > * {
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  &__counter {
+    --expense-form-counter-color: var(--dn-sys-color-text-secondary);
+    --expense-form-counter-font-size: var(--dn-sys-font-size-xs);
+
+    color: var(--expense-form-counter-color);
+    font-size: var(--expense-form-counter-font-size);
   }
 
   &__error {

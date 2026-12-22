@@ -28,6 +28,7 @@ describe('validateCategoryForm', () => {
     expect(result).toEqual({
       nameError: null,
       limitError: null,
+      descriptionError: null,
       name: 'Café solo',
       limitCents: null,
       valid: true,
@@ -40,11 +41,21 @@ describe('validateCategoryForm', () => {
     );
   });
 
-  it('rejects a name longer than 30 characters but accepts exactly 30', () => {
-    expect(validateCategoryForm({ name: 'a'.repeat(31), limit: '' }, categories).nameError).toBe(
-      'Máximo 30 caracteres',
+  it('rejects a name longer than 12 characters but accepts exactly 12', () => {
+    expect(validateCategoryForm({ name: 'a'.repeat(13), limit: '' }, categories).nameError).toBe(
+      'Máximo 12 caracteres',
     );
-    expect(validateCategoryForm({ name: 'a'.repeat(30), limit: '' }, categories).valid).toBe(true);
+    expect(validateCategoryForm({ name: 'a'.repeat(12), limit: '' }, categories).valid).toBe(true);
+  });
+
+  it('rejects a description longer than 50 characters but accepts exactly 50', () => {
+    const values = { name: 'X', limit: '' };
+    expect(
+      validateCategoryForm({ ...values, description: 'a'.repeat(51) }, categories).descriptionError,
+    ).toBe('Máximo 50 caracteres');
+    expect(validateCategoryForm({ ...values, description: 'a'.repeat(50) }, categories).valid).toBe(
+      true,
+    );
   });
 
   it('rejects a repeated name without caring about case or accents, archived included', () => {

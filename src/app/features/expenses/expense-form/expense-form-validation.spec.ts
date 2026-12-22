@@ -69,8 +69,8 @@ describe('validateExpenseForm', () => {
 
   it('validates the title and its limit', () => {
     expect(validate({ title: '   ' }).titleError).toBe('Escribe un título');
-    expect(validate({ title: 'a'.repeat(30) }).titleError).toBeNull();
-    expect(validate({ title: 'a'.repeat(31) }).titleError).toBe('Máximo 30 caracteres');
+    expect(validate({ title: 'a'.repeat(25) }).titleError).toBeNull();
+    expect(validate({ title: 'a'.repeat(26) }).titleError).toBe('Máximo 25 caracteres');
   });
 
   it('validates the date', () => {
@@ -83,9 +83,7 @@ describe('validateExpenseForm', () => {
   });
 
   it('validates the description limit', () => {
-    expect(validate({ description: 'a'.repeat(200) }).descriptionError).toBeNull();
-    expect(validate({ description: 'a'.repeat(201) }).descriptionError).toBe(
-      'Máximo 200 caracteres',
-    );
+    expect(validate({ description: 'a'.repeat(50) }).descriptionError).toBeNull();
+    expect(validate({ description: 'a'.repeat(51) }).descriptionError).toBe('Máximo 50 caracteres');
   });
 });

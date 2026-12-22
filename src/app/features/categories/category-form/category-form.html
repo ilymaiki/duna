@@ -22,9 +22,10 @@
         <div class="l-flex l-flex--column l-flex--gap-5">
           <div class="category-form__pair">
             <div class="l-flex l-flex--column l-flex--gap-3">
-              <label class="category-form__label" for="category-form-name">
-                Nombre <span class="category-form__required" aria-hidden="true">*</span>
-              </label>
+              <div class="category-form__heading">
+                <label class="category-form__label" for="category-form-name"> Nombre </label>
+                <span class="category-form__counter">{{ nameLength() }}/{{ maxName }}</span>
+              </div>
               <input
                 dnField
                 id="category-form-name"
@@ -34,6 +35,7 @@
                 required
                 [attr.aria-invalid]="nameError() !== null"
                 [attr.aria-describedby]="nameError() !== null ? 'category-form-name-error' : null"
+                [attr.maxlength]="maxName"
                 [value]="name()"
                 (input)="onText('name', $event)"
               />
@@ -108,7 +110,14 @@
           </div>
 
           <div class="l-flex l-flex--column l-flex--gap-3">
-            <label class="category-form__label" for="category-form-description">Descripción</label>
+            <div class="category-form__heading">
+              <label class="category-form__label" for="category-form-description"
+                >Descripción</label
+              >
+              <span class="category-form__counter"
+                >{{ descriptionLength() }}/{{ maxDescription }}</span
+              >
+            </div>
             <textarea
               dnField
               id="category-form-description"
@@ -116,9 +125,14 @@
               rows="1"
               placeholder="Opcional"
               autocapitalize="sentences"
+              [attr.maxlength]="maxDescription"
+              [attr.aria-invalid]="descriptionError() !== null"
               [value]="description()"
               (input)="onText('description', $event)"
             ></textarea>
+            @if (descriptionError(); as error) {
+              <p class="category-form__error" role="alert">{{ error }}</p>
+            }
           </div>
 
           @if (saveState() === 'failed') {

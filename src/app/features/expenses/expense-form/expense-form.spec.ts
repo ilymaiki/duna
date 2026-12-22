@@ -479,7 +479,9 @@ describe('ExpenseForm', () => {
         setDate('2026-09-10');
         await submit();
         fixture.detectChanges();
-        expect(el.textContent).toContain('Cambiará los totales de septiembre 2026 y noviembre 2026.');
+        expect(el.textContent).toContain(
+          'Cambiará los totales de septiembre 2026 y noviembre 2026.',
+        );
       });
 
       it('says it could not save when confirming and updating fails', async () => {

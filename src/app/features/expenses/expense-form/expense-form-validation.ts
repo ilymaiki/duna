@@ -1,8 +1,8 @@
 import type { Category } from '../../../data/models';
-import { MAX_DESCRIPTION_LENGTH, type ExpenseInput } from '../../../data/expenses/expenses';
+import type { ExpenseInput } from '../../../data/expenses/expenses';
 import { parseAmountInput } from '../../../data/values/amount';
 import { isValidIsoDate } from '../../../data/values/date';
-import { MAX_NAME_LENGTH } from '../../../data/values/name';
+import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from '../../../data/values/name';
 
 export interface ExpenseFormValues {
   amount: string;
@@ -43,8 +43,8 @@ export function validateExpenseForm(
   let titleError: string | null = null;
   if (title === '') {
     titleError = 'Escribe un título';
-  } else if (Array.from(title).length > MAX_NAME_LENGTH) {
-    titleError = `Máximo ${MAX_NAME_LENGTH} caracteres`;
+  } else if (Array.from(title).length > MAX_TITLE_LENGTH) {
+    titleError = `Máximo ${MAX_TITLE_LENGTH} caracteres`;
   }
 
   let dateError: string | null = null;

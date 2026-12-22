@@ -18,6 +18,7 @@ import { NotFound } from '../../not-found/not-found';
 import { CategoryPicker } from '../category-picker/category-picker';
 import { editWarningMonths } from './edit-warning-months';
 import { shortDateLabel } from './short-date-label';
+import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from '../../../data/values/name';
 import { validateExpenseForm } from './expense-form-validation';
 
 type SaveState = 'idle' | 'saving' | 'failed';
@@ -163,7 +164,9 @@ export class ExpenseForm {
   });
   protected readonly title = computed(() => this.draft().title ?? this.expense()?.title ?? '');
   protected readonly date = computed(() => this.draft().date ?? this.expense()?.date ?? this.today);
-  protected readonly description = computed(() => this.draft().description ?? this.expense()?.description ?? '');
+  protected readonly description = computed(
+    () => this.draft().description ?? this.expense()?.description ?? '',
+  );
   protected readonly dateLabel = computed(() => shortDateLabel(this.date()));
 
   protected readonly validation = computed(() =>
@@ -191,6 +194,10 @@ export class ExpenseForm {
   protected readonly dateError = computed(() =>
     this.submitted() ? this.validation().dateError : null,
   );
+  protected readonly maxTitle = MAX_TITLE_LENGTH;
+  protected readonly titleLength = computed(() => Array.from(this.title()).length);
+  protected readonly maxDescription = MAX_DESCRIPTION_LENGTH;
+  protected readonly descriptionLength = computed(() => Array.from(this.description()).length);
   protected readonly descriptionError = computed(() =>
     this.submitted() ? this.validation().descriptionError : null,
   );

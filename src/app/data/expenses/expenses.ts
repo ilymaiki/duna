@@ -1,8 +1,6 @@
 import type { Category, Expense } from '../models';
 import { isValidIsoDate } from '../values/date';
-import { normalizeName } from '../values/name';
-
-export const MAX_DESCRIPTION_LENGTH = 200;
+import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, normalizeName } from '../values/name';
 
 export interface ExpenseInput {
   categoryId: string;
@@ -24,7 +22,7 @@ export function cleanExpenseInput(
   options: CleanExpenseOptions = {},
 ): Omit<Expense, 'id'> | null {
   const category = categories.find((item) => item.id === input.categoryId);
-  const title = normalizeName(input.title);
+  const title = normalizeName(input.title, MAX_TITLE_LENGTH);
   const description = input.description.trim();
   if (
     category === undefined ||

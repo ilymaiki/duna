@@ -16,6 +16,7 @@ import { Switch } from '../../../shared/switch/switch';
 import { NotFound } from '../../not-found/not-found';
 import { ColorPicker } from '../color-picker/color-picker';
 import { IconPicker } from '../icon-picker/icon-picker';
+import { MAX_CATEGORY_NAME_LENGTH, MAX_DESCRIPTION_LENGTH } from '../../../data/values/name';
 import { validateCategoryForm } from './category-form-validation';
 
 type SaveState = 'idle' | 'saving' | 'failed';
@@ -103,7 +104,7 @@ export class CategoryForm {
 
   protected readonly validation = computed(() =>
     validateCategoryForm(
-      { name: this.name(), limit: this.limit() },
+      { name: this.name(), limit: this.limit(), description: this.description() },
       this.store.data()?.categories ?? [],
       this.id ?? undefined,
     ),
@@ -111,6 +112,13 @@ export class CategoryForm {
   protected readonly nameError = computed(() =>
     this.submitted() ? this.validation().nameError : null,
   );
+  protected readonly descriptionError = computed(() =>
+    this.submitted() ? this.validation().descriptionError : null,
+  );
+  protected readonly maxName = MAX_CATEGORY_NAME_LENGTH;
+  protected readonly maxDescription = MAX_DESCRIPTION_LENGTH;
+  protected readonly nameLength = computed(() => Array.from(this.name()).length);
+  protected readonly descriptionLength = computed(() => Array.from(this.description()).length);
   protected readonly limitError = computed(() =>
     this.submitted() ? this.validation().limitError : null,
   );

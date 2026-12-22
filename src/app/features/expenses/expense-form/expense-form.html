@@ -12,9 +12,10 @@
       <form class="expense-form" id="expense-form" novalidate (submit)="save($event)">
         <div class="l-flex l-flex--column l-flex--gap-4">
           <div class="l-flex l-flex--column l-flex--gap-2">
-            <label class="expense-form__label" for="expense-form-title">
-              Título <span class="expense-form__required" aria-hidden="true">*</span>
-            </label>
+            <div class="expense-form__heading">
+              <label class="expense-form__label" for="expense-form-title">Título</label>
+              <span class="expense-form__counter">{{ titleLength() }}/{{ maxTitle }}</span>
+            </div>
             <input
               dnField
               id="expense-form-title"
@@ -22,6 +23,7 @@
               autocapitalize="sentences"
               enterkeyhint="next"
               [placeholder]="titleExample"
+              [attr.maxlength]="maxTitle"
               required
               [attr.aria-invalid]="titleError() !== null"
               [attr.aria-describedby]="titleError() !== null ? 'expense-form-title-error' : null"
@@ -36,9 +38,7 @@
           </div>
 
           <div class="l-flex l-flex--column l-flex--gap-2">
-            <label class="expense-form__label" for="expense-form-amount">
-              Importe <span class="expense-form__required" aria-hidden="true">*</span>
-            </label>
+            <label class="expense-form__label" for="expense-form-amount"> Importe </label>
             <div class="l-flex l-flex--align-items-center l-flex--gap-2">
               <input
                 dnField
@@ -50,7 +50,9 @@
                 placeholder="0,00"
                 required
                 [attr.aria-invalid]="amountError() !== null"
-                [attr.aria-describedby]="amountError() !== null ? 'expense-form-amount-error' : null"
+                [attr.aria-describedby]="
+                  amountError() !== null ? 'expense-form-amount-error' : null
+                "
                 [value]="amount()"
                 (input)="onText('amount', $event)"
               />
@@ -64,12 +66,11 @@
           </div>
 
           <div class="l-flex l-flex--column l-flex--gap-2">
-            <span class="expense-form__label" id="expense-form-category-label">
-              Categoría <span class="expense-form__required" aria-hidden="true">*</span>
-            </span>
+            <span class="expense-form__label" id="expense-form-category-label"> Categoría </span>
             <div
               class="expense-form__categories"
               role="radiogroup"
+              aria-required="true"
               aria-label="Categoría"
               [attr.aria-invalid]="categoryError() !== null"
               [attr.aria-describedby]="
@@ -112,9 +113,7 @@
           </div>
 
           <div class="l-flex l-flex--column l-flex--gap-2">
-            <span class="expense-form__label" id="expense-form-date-label">
-              Fecha <span class="expense-form__required" aria-hidden="true">*</span>
-            </span>
+            <span class="expense-form__label" id="expense-form-date-label"> Fecha </span>
             <div class="l-flex l-flex--align-items-center l-flex--gap-2">
               <button
                 dnButton
@@ -159,19 +158,26 @@
           </div>
 
           <div class="l-flex l-flex--column l-flex--gap-2">
-            <label class="expense-form__label" for="expense-form-description">
-              Descripción <span class="expense-form__optional">(opcional)</span>
-            </label>
+            <div class="expense-form__heading">
+              <label class="expense-form__label" for="expense-form-description">
+                Descripción
+              </label>
+              <span class="expense-form__counter"
+                >{{ descriptionLength() }}/{{ maxDescription }}</span
+              >
+            </div>
             <textarea
               dnField
               id="expense-form-description"
               class="expense-form__description"
               rows="1"
+              placeholder="Opcional"
               autocapitalize="sentences"
               [attr.aria-invalid]="descriptionError() !== null"
               [attr.aria-describedby]="
                 descriptionError() !== null ? 'expense-form-description-error' : null
               "
+              [attr.maxlength]="maxDescription"
               [value]="description()"
               (input)="onText('description', $event)"
             ></textarea>

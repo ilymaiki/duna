@@ -18,7 +18,12 @@ import {
 import { isoDate } from './values/date';
 import { cleanExpenseInput, type ExpenseInput } from './expenses/expenses';
 import { monthKey } from './values/month';
-import { normalizeName, normalizeOptionalName } from './values/name';
+import {
+  MAX_CATEGORY_NAME_LENGTH,
+  MAX_DESCRIPTION_LENGTH,
+  normalizeName,
+  normalizeOptionalName,
+} from './values/name';
 import { parseStoredData, serializeData } from './storage/stored-data';
 
 const STORAGE_KEY = 'duna-data';
@@ -36,9 +41,11 @@ function cleanCategoryInput(
   categories: Category[],
   exceptId?: string,
 ): CategoryInput | null {
-  const name = normalizeName(input.name);
+  const name = normalizeName(input.name, MAX_CATEGORY_NAME_LENGTH);
+  const description = input.description.trim();
   if (
     name === null ||
+    Array.from(description).length > MAX_DESCRIPTION_LENGTH ||
     isCategoryNameTaken(name, categories, exceptId) ||
     !CATEGORY_ICONS.includes(input.icon) ||
     !isCategoryColor(input.color) ||
@@ -46,7 +53,7 @@ function cleanCategoryInput(
   ) {
     return null;
   }
-  return { ...input, name, description: input.description.trim() };
+  return { ...input, name, description };
 }
 
 export type DataStatus = 'loading' | 'ready' | 'error';
