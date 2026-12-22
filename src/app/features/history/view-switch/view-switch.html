@@ -1,4 +1,10 @@
-<div class="view-switch" role="radiogroup" aria-label="Vista">
+<div
+  class="view-switch"
+  role="radiogroup"
+  aria-label="Vista"
+  [style.--view-switch-index]="selectedIndex()"
+>
+  <span class="view-switch__indicator" aria-hidden="true"></span>
   @for (option of options; track option.view) {
     <button
       class="view-switch__option"

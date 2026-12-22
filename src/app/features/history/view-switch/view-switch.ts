@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { HistoryView } from '../history-query';
 
 interface ViewOption {
@@ -22,4 +22,8 @@ export class ViewSwitch {
     { view: 'month', label: 'Mes' },
     { view: 'year', label: 'Año' },
   ];
+
+  protected readonly selectedIndex = computed(() =>
+    this.options.findIndex((option) => option.view === this.view()),
+  );
 }

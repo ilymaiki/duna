@@ -36,6 +36,15 @@ describe('ViewSwitch', () => {
     ]);
   });
 
+  it('moves the highlight to the current view', () => {
+    const { fixture, el } = render('days');
+    const group = el.querySelector<HTMLElement>('[role="radiogroup"]')!;
+    expect(group.style.getPropertyValue('--view-switch-index')).toBe('0');
+    fixture.componentRef.setInput('view', 'month');
+    fixture.detectChanges();
+    expect(group.style.getPropertyValue('--view-switch-index')).toBe('2');
+  });
+
   it('emits the chosen view', () => {
     const { fixture, options } = render('days');
     const emitted: HistoryView[] = [];

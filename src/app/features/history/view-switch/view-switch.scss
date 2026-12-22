@@ -16,6 +16,7 @@
   --view-switch-duration: var(--dn-sys-duration-switch);
   --view-switch-easing: var(--dn-sys-easing-standard);
 
+  position: relative;
   display: flex;
   gap: var(--view-switch-padding);
   margin-inline: var(--view-switch-margin-inline);
@@ -25,27 +26,35 @@
   border-radius: var(--view-switch-radius);
   background: var(--view-switch-surface);
 
+  &__indicator {
+    position: absolute;
+    inset-block: var(--view-switch-padding);
+    inset-inline-start: var(--view-switch-padding);
+    inline-size: calc((100% - 5 * var(--view-switch-padding)) / 4);
+    border-radius: var(--view-switch-radius);
+    background: var(--view-switch-accent);
+    transform: translateX(calc(var(--view-switch-index, 0) * (100% + var(--view-switch-padding))));
+    transition: transform var(--view-switch-duration) var(--view-switch-easing);
+  }
+
   &__option {
-    --view-switch-privateState-background: transparent;
     --view-switch-privateState-color: inherit;
 
+    position: relative;
     flex: 1;
     box-sizing: border-box;
     min-block-size: var(--view-switch-block-size);
     padding-inline: var(--view-switch-padding);
     border: 0;
     border-radius: var(--view-switch-radius);
-    background: var(--view-switch-privateState-background);
+    background: transparent;
     color: var(--view-switch-privateState-color);
     font: inherit;
     font-weight: var(--view-switch-font-weight-medium);
     cursor: pointer;
-    transition:
-      background-color var(--view-switch-duration) var(--view-switch-easing),
-      color var(--view-switch-duration) var(--view-switch-easing);
+    transition: color var(--view-switch-duration) var(--view-switch-easing);
 
     &--selected {
-      --view-switch-privateState-background: var(--view-switch-accent);
       --view-switch-privateState-color: var(--view-switch-on-accent);
     }
 
