@@ -10,26 +10,27 @@ export interface EasterEggGroup {
 export const EASTER_EGGS: readonly EasterEggGroup[] = [
   {
     names: ['ilymaiki'],
-    phrases: ['Usuario equivocado', 'Me da que no eres el verdadero {n}'],
+    phrases: ['Usuario equivocado', 'Me da que no eres el verdadero {n}', 'Eyyy'],
   },
 
   {
     names: ['nekan', 'neklock'],
-    phrases: ['Hola papu', '¿Crees que algún día te ganará Mario?', 'Te quiero papu'],
+    phrases: ['Hola papu', 'Te quiero papu'],
   },
 
   {
     names: ['nepro', 'nepro_todo'],
-    phrases: ['Qué marica tú', 'Hola, Neprete', 'Instálate ilyOs va', '¿Ganas de GTA VI RP?'],
+    phrases: ['Qué marica tú', 'Hola, Neprete', 'Instálate ilyOs va', 'Rodando por la safor'],
   },
 
   {
     names: ['elmachote97'],
-    phrases: [
-      '¿Crees que llegaremos a vernos en aquella playa?',
-      'Suerte en la carrera papu',
-      'Hot-Marat en 2019, tenías que estar ahí para vivirlo',
-    ],
+    phrases: ['¿Crees que llegaremos a vernos en aquella playa?', 'Suerte en la carrera papu'],
+  },
+
+  {
+    names: ['vicvenpet', 'vensis'],
+    phrases: ['Hola tetico', '¿Algún día volveremos al Etvan?'],
   },
 ];
 
