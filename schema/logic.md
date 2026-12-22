@@ -24,7 +24,7 @@ Cambios respecto a la idea original, que ya están aplicados en este fichero:
 
 ## Categorías
 
-Cada categoría tiene nombre y una descripción de su uso.
+Cada categoría tiene nombre (máximo 12 caracteres) y una descripción de su uso (máximo 50).
 
 Predefinidas (la descripción por defecto la escribe el autor):
 
@@ -83,10 +83,10 @@ Un gasto pertenece a una categoría y tiene:
 
 | Campo        | Obligatorio | Regla                                              |
 | ------------ | ----------- | -------------------------------------------------- |
-| Título       | Sí          | Ej. «Mercadona».                                   |
+| Título       | Sí          | Ej. «Mercadona». Máximo 25 caracteres.             |
 | Importe      | Sí          | Mayor que 0, máximo dos decimales. En el JSON es texto `"30.50"`. |
 | Fecha        | Sí          | No puede ser posterior a hoy (fecha del móvil).    |
-| Descripción  | No          | Ej. «Compra general de la semana».                 |
+| Descripción  | No          | Ej. «Compra general de la semana». Máximo 50 caracteres. |
 
 Reglas:
 
