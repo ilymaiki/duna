@@ -37,11 +37,11 @@ signals, como el formulario de categoría. Campos, en este orden:
 
 | Campo       | Control                                                         | Reglas y textos                                                                                   |
 | ----------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Título `*`  | `input dnField`, placeholder «Ej. Café»                         | «Escribe un título», «Máximo 30 caracteres»                                                       |
-| Importe `*` | `input dnField`, `inputmode="decimal"`, sin foco al abrir (el teclado no sale hasta que se toca el campo), placeholder `0,00` | Más grande que el resto, con la fuente de títulos (`display`), igual que el símbolo de la divisa a su derecha. «Escribe un importe», «Importe no válido» (no número o 0) |
-| Categoría `*` | `radiogroup` de chips (radios nativos ocultos) con icono en su color y nombre, más la celda «Más» | Solo las **fijadas** (`shortcuts`, máx. 5) que sigan activas, en una rejilla de 2 columnas. «Más» abre el [selector](#selector-de-categoría). «Elige una categoría» |
-| Fecha `*`   | Botones «Hoy» y «Ayer» y un botón con icono `calendar` y la fecha corta («20 dic 2026») | Por defecto, hoy (se fija al abrir). El botón abre el [calendario](#calendario). «Fecha no válida», «La fecha no puede ser posterior a hoy» |
-| Descripción (opcional) | `textarea dnField`, 1 fila, placeholder «Opcional»              | «Máximo 200 caracteres»                                                                           |
+| Título      | `input dnField`, placeholder «Ej. Café»                         | «Escribe un título», «Máximo 25 caracteres» (contador `n/25`)                                                       |
+| Importe     | `input dnField`, `inputmode="decimal"`, sin foco al abrir (el teclado no sale hasta que se toca el campo), placeholder `0,00` | Más grande que el resto, con la fuente de títulos (`display`), igual que el símbolo de la divisa a su derecha. «Escribe un importe», «Importe no válido» (no número o 0) |
+| Categoría     | `radiogroup` de chips (radios nativos ocultos) con icono en su color y nombre, más la celda «Más» | Solo las **fijadas** (`shortcuts`, máx. 5) que sigan activas, en una rejilla de 2 columnas. «Más» abre el [selector](#selector-de-categoría). «Elige una categoría» |
+| Fecha       | Botones «Hoy» y «Ayer» y un botón con icono `calendar` y la fecha corta («20 dic 2026») | Por defecto, hoy (se fija al abrir). El botón abre el [calendario](#calendario). «Fecha no válida», «La fecha no puede ser posterior a hoy» |
+| Descripción            | `textarea dnField`, 1 fila, placeholder «Opcional»              | «Máximo 50 caracteres» (contador `n/50`)                                                                           |
 
 - `validateExpenseForm(values, categories, today)` (`expense-form-validation.ts`, con test): función pura
   que devuelve un error por campo, `valid` y, si es válido, el `ExpenseInput` para `addExpense` (importe en
@@ -78,6 +78,8 @@ signals, como el formulario de categoría. Campos, en este orden:
   404 un instante antes de volver. Fallo: «No se ha podido borrar» y se queda.
 - `loading`: solo el diálogo. `error`: «No se han podido leer los datos».
 
+En el detalle el importe no se parte: la letra baja desde `xxl` según su longitud.
+
 ## Editar un gasto
 
 Es `ExpenseForm` en la ruta `/expenses/:id/edit` (se distingue por el parámetro `:id`): el mismo formulario,
@@ -113,7 +115,8 @@ el subtítulo (`expenseRowSubtitle`: categoría y fecha separadas por « · ») 
 «Elegir categoría» **anidado** en el formulario (no es una ruta). Entradas `open`, `options` (las
 categorías activas y, al editar, la archivada del gasto, que lleva la etiqueta «Archivada») y `selectedId`; salidas `closed` y `chosen`. Lleva un buscador («Buscar categoría», sin
 tildes ni mayúsculas con `categoryNameKey`) y una lista paginada de 5 en 5 (`PAGE_SIZE`) con anterior,
-siguiente y «n / total»; la elegida lleva un `check`. Sin resultados: «No hay resultados»; sin categorías:
+siguiente y «n / total»; al cambiar de página se desliza de lado dentro de la tarjeta (`duration-switch`); la
+elegida lleva un `check`. Sin resultados: «No hay resultados»; sin categorías:
 «No hay categorías». Al elegir, cierra y marca la categoría en el formulario.
 
 ## Calendario
@@ -137,7 +140,7 @@ diálogo anidado «Elegir fecha» (no es una ruta) con entradas `open`, `value` 
   *Por qué:* marcar la del último gasto haría fácil guardar en la categoría equivocada sin darse cuenta.
 - **2026-12-20** · La categoría se elige con chips de las **fijadas** (máx. 5) en una rejilla de 2 columnas más una celda «Más» que abre un modal con buscador y lista paginada de todas. Se descartaron mostrar todas en chips y `dn-select`.
   *Por qué:* un toque para las habituales sin saturar el formulario ni esconder el resto; el desplegable no muestra icono ni color.
-- **2026-12-20** · Orden: título, importe, categoría, fecha («Hoy», «Ayer» o calendario) y, al final, descripción marcada «(opcional)». Se descartó importe primero (el orden anterior).
+- **2026-12-20** · Orden: título, importe, categoría, fecha («Hoy», «Ayer» o calendario) y, al final, descripción (con «Opcional» como placeholder). Se descartó importe primero (el orden anterior).
   *Por qué:* el título identifica el pago (de qué es) y conviene ponerlo siempre; el importe va justo después; categoría y fecha son toques; la descripción es opcional y queda al final.
 - **2026-12-20** · Al abrir el modal no se enfoca ningún campo: el teclado no sale solo.
   *Por qué:* al pulsar «+» se quiere ver el formulario entero; el usuario elige qué rellenar primero.

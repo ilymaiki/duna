@@ -30,6 +30,7 @@ marca Categorías en todas las rutas hijas.
 - `groupCategories(categories, shortcuts)` (`category-groups.ts`, con test) reparte las filas en `active`
   (orden del JSON) y `archived`, y marca cuáles tienen acceso directo.
 - Secciones «Activas» y «Archivadas» (solo si hay). Sin activas: «No hay categorías activas».
+- Si el nombre y el importe de una fila no caben juntos, el importe pasa debajo del nombre.
 - Cada fila es un enlace al detalle: icono en el color de la categoría, nombre y, si tiene acceso directo,
   la etiqueta «Acceso directo» en `text-secondary`. Lo gastado del mes (`&__spent`) va con la fuente de
   títulos (`display`).
@@ -37,6 +38,10 @@ marca Categorías en todas las rutas hijas.
   las opciones (la elegida lleva `check` y el color `accent`). Se anima con `duration-switch`, se cierra al
   elegir, al tocar fuera o con Escape, y queda por encima de la lista (`layer-dropdown`). Sustituye al
   `<select>` nativo.
+- Las activas van de 5 en 5, con anterior, siguiente y «n / total». Al cambiar de página se **deslizan** de
+  lado (`duration-switch`, `easing-standard`), como los chips del Historial. La página y el orden elegidos se
+  conservan mientras la app está abierta (`CategoryListView`, `category-list-view.ts`): al cerrar un modal o
+  volver de otra pestaña siguen igual.
 - `loading`: solo el título y el botón. `error`: «No se han podido leer los datos».
 
 ## Detalle
@@ -98,8 +103,8 @@ borrador en signals, como [Ajustes](../settings/index.md). Arriba, «Volver» y 
 
 | Campo                    | Control                                  | Reglas y textos                                                                 |
 | ------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------- |
-| Nombre                   | `input dnField`                          | Obligatorio. «Escribe un nombre», «Máximo 30 caracteres», «Ya existe una categoría con ese nombre» |
-| Descripción              | `textarea dnField`                       | Opcional                                                                        |
+| Nombre                   | `input dnField`                          | Obligatorio. «Escribe un nombre», «Máximo 12 caracteres» (contador `n/12`), «Ya existe una categoría con ese nombre» |
+| Descripción              | `textarea dnField`                       | Opcional, máximo 50 (`n/50`)                                                                      |
 | Icono                    | `dn-icon-picker`                         | Nueva: `other`                                                                  |
 | Color                    | `dn-color-picker`                        | Nueva: `firstFreeColor`                                                         |
 | Límite del mes           | `input dnField`, `inputmode="decimal"`   | Símbolo de la divisa a la derecha (`currencySymbol`), placeholder «Sin límite». Error «Importe no válido» |
@@ -131,13 +136,15 @@ radios nativos con `aria-label` en español.
 - Color: los 11 `category-n` (`aria-label` «Color n», repetibles) y un botón «+» (personalizado). El «+»
   despliega, con animación de altura (`duration-switch`), un panel propio: área de saturación y brillo,
   barra de matiz y el hex (`hexToHsv`/`hsvToHex` en `data/values/color.ts`, con test). Sin el selector de Android.
-- Nombre lleva un `*` (obligatorio) y la descripción no se puede redimensionar.
+- Junto a las etiquetas de Nombre y Descripción va el contador de caracteres (los campos obligatorios no llevan `*`). La descripción no se puede redimensionar.
 - Sin etiqueta visible «Icono» ni «Color» (el `radiogroup` ya lleva `aria-label`) para ganar altura.
 - Zona táctil `size-touch`; el seleccionado lleva un anillo `accent`. Estilos en
   [design-system](../../design-system.md).
 
 ## Decisiones
 
+- **2026-12-22** · La página y el orden del listado se guardan en un servicio (`CategoryListView`), no en el componente ni en la URL.
+  *Por qué:* abrir un modal vuelve a crear el listado y se volvía a la página 1.
 - **2026-12-20** · El formulario cabe en el alto de un móvil sin scroll (~680 px de 760): nombre y límite en la misma fila, iconos y colores en 2 filas, descripción baja y «Cancelar»/«Guardar» en una fila. Los selectores usan 6 columnas (caben 6×48 px en 332 px), así que se mantienen los 12 iconos y 12 colores.
   *Por qué:* el usuario no quiere que baje (probado en un Nothing 3a) ni que sobren huecos.
 

@@ -129,7 +129,7 @@ fría y los pasos del acento distintos de `accent`, `accent-strong` y `accent-pr
 
 - Cuerpo: **Inter**. Títulos y nombre: **Roboto Serif** (serif). Cifras (importes, fechas, totales): **Unbounded**, con el token `numeric`. Son tres fuentes: títulos, texto y números.
 - Cifras tabulares en el cuerpo para alinear importes.
-- Escala 12 / 14 / 16 / 20 / 24 / 32 px. Pesos 400, 500 y 600.
+- Escala 12 / 14 / 16 / 20 / 24 / 32 / 44 px. Pesos 400, 500 y 600.
 - Las fuentes son variables `.woff2` en `public/fonts/` (`inter.woff2`, `unbounded.woff2`, `roboto-serif.woff2`) con su licencia
   OFL en `OFL.txt`. Los `@font-face` están en `src/styles/s03_base/_typography.scss`. El `body` usa Inter
   con cifras tabulares.
@@ -214,13 +214,14 @@ fría y los pasos del acento distintos de `accent`, `accent-strong` y `accent-pr
 - **Componentes del Historial** (`src/app/features/history/`, detalle en
   [Historial](features/history/index.md)). Todos con tokens `--dn-sys-*` ya existentes:
   - **`dn-view-switch`**: pastilla segmentada (`role="radiogroup"`) de alto `size-touch`, fondo `surface`,
-    borde `border-width-thin` en `border`, radio `radius-full` y relleno `space-1`. La opción elegida va
-    en `accent` con texto `on-accent` y `font-weight-medium`; el cambio usa `duration-switch` y
-    `easing-standard`.
+    borde `border-width-thin` en `border`, radio `radius-full` y relleno `space-1`. Un único fondo `accent`
+    se desliza hasta la opción elegida (texto `on-accent`, `font-weight-medium`) con `duration-switch` y
+    `easing-standard`, como el pomo de `dnSwitch`; con las animaciones reducidas salta sin moverse.
   - **`dn-category-chips`**: fila con flechas de icono y 5 círculos de `size-touch` solo con icono
     (`role="radiogroup"`), fondo `surface`, borde `border-width-thin`, radio `radius-full` y separación
     `space-2`; el elegido lleva borde `accent` y un tinte `color-mix`, y las archivadas borde discontinuo.
-    Debajo, el nombre del elegido en `font-size-sm` y `text-secondary`.
+    Sin texto visible: ni debajo ni dentro de los chips. Al pasar de página se deslizan con `duration-switch`
+    y `easing-standard`.
   - **`dn-day-list`**: lista de gastos por día; cabeceras de día y de mes con su total y filas
     `dn-expense-row`.
   - **`dn-bar-chart`**: barras HTML/CSS. Cada columna es un `button` de pista `space-7` × 4 de alto

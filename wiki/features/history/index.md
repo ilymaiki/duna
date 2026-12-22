@@ -38,7 +38,8 @@ Cambiar de vista, de periodo o de chip **sustituye** la entrada del historial de
 
 ## Pantalla
 
-`<main>` con el título «Historial» (h1), el selector de vista, la fila de chips y, debajo, la vista elegida.
+`<main>` con el título (h1) «Historial», o «Historial de <Nombre>» con una categoría marcada (el nombre en su
+color), el selector de vista, la fila de chips y, debajo, la vista elegida.
 
 - `loading`: solo el título.
 - `error`: «No se han podido leer los datos».
@@ -47,17 +48,21 @@ Cambiar de vista, de periodo o de chip **sustituye** la entrada del historial de
 ### Selector de vista
 
 `dn-view-switch` (`view-switch/`): una pastilla `role="radiogroup"` con `aria-label` «Vista» y un botón
-`role="radio"` por vista: **Días · Semana · Mes · Año**. Va entre el título y los chips. Elegir una vista
+`role="radio"` por vista: **Días · Semana · Mes · Año**. Va entre el título y los chips. El fondo amarillo se desliza hasta
+la elegida. Elegir una vista
 navega con `replaceUrl`, **sin `period`** y conservando la categoría: **al cambiar de vista el periodo
 vuelve al actual**.
 
 ### Chips de categoría
 
 `dn-category-chips` (`category-chips/`): una fila con el mismo margen lateral que el selector de vista:
-flecha, **5 círculos solo con icono** (en el color de su categoría) y flecha. Debajo, una línea centrada
-con el **nombre de la marcada** («Todas» sin filtro; «Nombre · Archivada» si lo está). Las flechas
+flecha, **5 círculos solo con icono** (en el color de su categoría) y flecha. **No hay texto visible**: la
+marcada se distingue por el borde y el fondo. Las flechas
 (`Categorías anteriores/siguientes`) avanzan de 5 en 5 (`chip-pages.ts`, con test), se desactivan en los
-extremos y no salen si todo cabe en una página. Sin scroll horizontal. `role="radiogroup"` con
+extremos y no salen si todo cabe en una página. Sin scroll horizontal. Al cambiar de página, los círculos se
+**deslizan** de lado (`duration-switch`, `easing-standard`): todas las páginas van en una fila que se
+desplaza, así la que sale y la que entra se ven a la vez. Las que no se ven son `inert`. Al abrir no hay
+animación, y con «Reducir animaciones» salta sin moverse. `role="radiogroup"` con
 `aria-label` «Categoría»; cada círculo es un `role="radio"` con `aria-label` con el nombre (y
 «(archivada)»). **Una sola marcada.** «Todas» va primero, con el icono `categories`; las archivadas llevan
 borde discontinuo. Al abrir, la página es la de la categoría marcada.
@@ -150,11 +155,13 @@ categoría filtrada y sin gasto en el periodo no hay fila de resumen (ni límite
 
 ### Vacíos
 
-| Caso                              | Texto                       | Botón                                                      |
-| --------------------------------- | --------------------------- | ---------------------------------------------------------- |
-| Sin gastos y «Todas»              | «Aún no hay gastos»         | «Añadir gasto» → `/expenses/new`                           |
-| Categoría activa sin gastos       | «<Nombre> no tiene gastos»  | «Añadir gasto» → `/expenses/new?category=<id>`             |
-| Categoría archivada sin gastos    | «<Nombre> no tiene gastos»  | Ninguno                                                    |
+En la vista Días no hay texto de vacío: solo el botón.
+
+| Caso                           | Botón «Añadir gasto»               |
+| ------------------------------ | ---------------------------------- |
+| Sin gastos y «Todas»           | → `/expenses/new`                  |
+| Categoría activa sin gastos    | → `/expenses/new?category=<id>`    |
+| Categoría archivada sin gastos | Ninguno (la pantalla queda vacía)  |
 
 El botón es `dnButton` `primary` con icono `add`.
 
@@ -182,6 +189,10 @@ Todas con test (`*.spec.ts` al lado):
 
 ## Decisiones
 
+- **2026-12-22** · La categoría filtrada se nombra en el título («Historial de Piso»), no bajo los chips.
+  *Por qué:* hay que saber en qué categoría se está, pero la línea bajo los iconos quedaba fea y no decía nada.
+- **2026-12-22** · La vista Días sin gastos no lleva mensaje («Aún no hay gastos», «<Nombre> no tiene gastos»), solo el botón «Añadir gasto».
+  *Por qué:* es redundante y queda raro.
 - **2026-12-21** · En el Historial, el mes y el año son los de la app (`monthStartDay`): el año son los meses `AAAA-01` a `AAAA-12` de la app. La semana va de lunes a domingo.
   *Por qué:* los totales y límites de cada mes tienen que coincidir con los que se vieron en Inicio.
 - **2026-12-21** · El gráfico del Historial es HTML/CSS propio (barras apiladas por color de categoría, sin eje de importes), sin librería.

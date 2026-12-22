@@ -1,5 +1,57 @@
 # Log
 
+## [2026-12-22] update | categories, expenses: formularios sin `*`
+- Fuera los asteriscos; los campos obligatorios se siguen validando.
+
+## [2026-12-22] update | expenses: título a 25 caracteres
+- El título del gasto admite 25 caracteres; el contador sustituye al `*`.
+
+## [2026-12-22] update | categories, expenses: contador junto al nombre del campo
+- El contador de caracteres sustituye al `*` de Nombre y va también junto a las descripciones.
+
+## [2026-12-22] schema | logic: límites de texto
+- `schema/logic.md` recoge los límites de nombre de categoría (12) y descripciones (50).
+
+## [2026-12-22] update | categories, expenses: límites de texto
+- Nombre de categoría a 12 caracteres y descripciones a 50, con contador.
+
+## [2026-12-22] update | home: scroll solo cuando no cabe
+- Inicio puede desplazarse en pantallas bajas; con todo visible sigue fijo.
+
+## [2026-12-22] update | home: tarjetas según el alto de pantalla
+- El aire de las tarjetas compactas crece con el alto disponible; el resumen no cambia.
+
+## [2026-12-22] update | home: importes grandes sin partir líneas
+- El resumen mantiene gastado y restante en una fila encogiendo la letra; la tarjeta dice «Excedido X» y no parte la línea.
+
+## [2026-12-22] update | home, categories, expenses: importes grandes
+- Con cifras grandes el resumen apila las columnas, la tarjeta baja el porcentaje de línea, el listado de categorías baja el importe bajo el nombre y el detalle del gasto reduce la letra.
+
+## [2026-12-22] update | home: resumen del mes alineado
+- «Gastado este mes» y «Te queda» comparten filas. Sin gasto hoy, el total crece hasta ocupar cifra y nota (token `xxxl`).
+
+## [2026-12-22] update | categories: botón Nueva categoría
+- El `+` queda centrado entre el borde del botón y el texto.
+
+## [2026-12-22] update | categories, expense: paginación
+- El listado de Categorías y el modal «Elegir categoría» deslizan la página con animación.
+- El listado conserva la página y el orden al cerrar un modal.
+
+## [2026-12-22] update | history: category chips
+- Las flechas de los chips de categoría deslizan la página con animación en vez de cambiarla de golpe.
+
+## [2026-12-22] update | history: título y selector de vista
+- Título «Historial de <Nombre>»; el fondo del selector de vista se desliza entre opciones.
+
+## [2026-12-22] update | history: categoría en el título
+- Sin nombre bajo los chips; la categoría marcada sale en el título.
+
+## [2026-12-22] update | history: category chips
+- Quitado el nombre de la categoría marcada bajo los chips.
+
+## [2026-12-22] update | history: vacíos sin mensaje
+- La vista Días sin gastos muestra solo «Añadir gasto», sin texto.
+
 ## [2026-12-21] update | expenses: detalle y edición como rutas modales
 - `features/home/index.md` y `features/expenses/index.md`: `expenses/:id` y `expenses/:id/edit` añadidas a `MODAL_ROUTE_PATHS` (sin View Transition); ADR nueva.
 

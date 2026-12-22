@@ -72,12 +72,15 @@ tokens. La única excepción es `duration-kept-switch` (ver [design-system](../.
 - **Saludo** (ver [más abajo](#saludo)): una frase grande en Roboto Serif encima de la cabecera, solo con los
   datos cargados.
 - **Cabecera** (tarjeta de fondo plano `surface-raised`): el mes actual en Unbounded (`Diciembre 2026`, token `numeric`) y,
-  uno al lado del otro (el segundo baja de línea si no cabe):
-  - Izquierda: «Gastado este mes» y el total en Unbounded `xxl`, con la divisa de `settings`.
+  dos columnas con la misma estructura (etiqueta, cifra y nota), alineadas por arriba. Las cifras van en
+  Unbounded y **siempre comparten fila**: miden `xl` y, si son largas, las dos se encogen por igual según
+  el ancho libre y sus caracteres. Si hay presupuesto pero hoy no hay gasto, el total ocupa el alto de
+  cifra y nota (`home__stats--tall`): crece hasta `xxxl` si cabe, y la cifra derecha baja a `lg`:
+  - Izquierda: «Gastado este mes» y el total, con la divisa de `settings`.
     Debajo, si hay gasto con la fecha de hoy, una nota «Hoy: 30,50 €» (`today` en `home.ts`). Antes era una
     frase del saludo y lo sustituía; el saludo ya no depende del gasto de hoy.
   - Derecha, si hay presupuesto (`summary.budget`, ver [Resumen del mes](#resumen-del-mes)): «Te queda»,
-    lo que queda en Unbounded `xl` y «de 250,00 € de límites». Si se ha pasado: «Te has pasado» y la
+    lo que queda y «de 250,00 € de límites». Si se ha pasado: «Excedido» y la
     cantidad en positivo, en color `danger` (`home__stat--over`).
   - Sin ningún límite: debajo, «Pon un límite a una categoría para ver lo que te queda.».
 
@@ -228,13 +231,18 @@ barra, más gruesa y redondeada, toma el color del estado del límite, no el de 
 | Caso       | Contenido                                                                             |
 | ---------- | ------------------------------------------------------------------------------------- |
 | Sin límite | Icono en contenedor tintado, nombre y lo gastado. Sin barra ni porcentaje.            |
-| Con límite | Lo anterior, más una línea con «Quedan X» (a la izquierda) y «N % de L» (a la derecha), y una barra (`role="progressbar"`, tope 100 %). Pasado el límite: «Te has pasado X» en color `danger`. |
+| Con límite | Lo anterior, más una línea con «Quedan X» (a la izquierda) y «N % de L» (a la derecha), y una barra (`role="progressbar"`, tope 100 %). Pasado el límite: «Excedido X» en color `danger`. |
 
 **Modo compacto** (`compact`, el que usa Inicio; el detalle de categoría usa `bare`). Para que los 5
 accesos directos con límite quepan sin hacer scroll: una rejilla con el icono (36 px) a la izquierda,
 y a su derecha el nombre y lo gastado, la barra (6 px) debajo y la línea «Quedan X» / «N % de L» bajo la
-barra. Relleno `space-3` y 8 px entre tarjetas. El texto «Cerca del límite» / «Límite superado» queda solo
-para lectores de pantalla; el estado se ve por el color de la barra y por «Te has pasado X».
+barra. 8 px entre tarjetas. El relleno vertical y los huecos internos **dependen del alto de la pantalla**:
+mínimos (`space-2` y `space-1`) hasta `54rem` y crecen hasta `space-3` y `space-2` en pantallas más altas.
+El resumen no se comprime. Por debajo de unos 850 px de alto no caben las cinco y **Inicio hace scroll**, solo lo que falta. El texto «Cerca del límite» / «Límite superado» queda solo
+para lectores de pantalla; el estado se ve por el color de la barra y por «Excedido X».
+
+La línea bajo la barra **nunca se parte**: si no cabe, encoge la letra. Lo gastado encoge a partir de 11
+caracteres para dejar sitio al nombre.
 
 Estado del límite (la barra y el texto cambian de color):
 
@@ -378,8 +386,12 @@ una navegación anterior en la app (`router.lastSuccessfulNavigation()?.previous
 
 - **2026-12-20** · Fijadas sube un poco: el saludo deja `space-3` debajo y el resumen del mes `space-2`.
   *Por qué:* con los 5 fijados el «+» quedaba demasiado cerca del quinto; el usuario pidió más aire.
-- **2026-12-20** · Inicio no hace scroll (`overflow: hidden` en `html` y `body` mientras `.home` está en pantalla y no se está editando; en edición sí, porque aparecen las acciones).
-  *Por qué:* lo pidió el usuario: todo cabe en una pantalla y moverla se sentía mal. Si en un móvil pequeño no cupiera, lo de abajo quedaría tapado: se revisaría el tamaño de las tarjetas, no se devolvería el scroll.
+- **2026-12-22** · Los importes largos encogen la letra; no apilan las columnas ni parten líneas. Pasado el límite se dice con una palabra, «Excedido».
+  *Por qué:* lo pidió el usuario: al bajar de línea las tarjetas crecían y tapaban lo de abajo.
+- **2026-12-22** · Para que quepan los 5 fijados solo se ajustan las tarjetas, según el alto de la pantalla; el resumen no se comprime.
+  *Por qué:* comprimirlo todo quedaba feo y dejaba espacio sin usar; el usuario lo rechazó.
+- **2026-12-22** · Inicio solo hace scroll si algo no cabe. Sin edición no hay aire extra bajo el contenido (`--app-padding-end-block: 0` en `_reset.scss`), así que con todo visible no se mueve.
+  *Por qué:* el usuario no quiere que se mueva de normal, pero en un móvil bajo no puede quedar nada inalcanzable.
 - **2026-12-20** · Las tarjetas de los accesos directos de Inicio son compactas (icono, nombre y gastado en una fila, barra y límite debajo, sin frase de estado visible).
   *Por qué:* con los 5 fijados y su límite las tarjetas ocupaban tanto que obligaban a hacer scroll; el usuario quiere verlos todos de un vistazo.
 - **2026-12-19** · Inicio muestra hasta 5 accesos directos elegidos por el usuario; los totales siguen contando todas las categorías.
