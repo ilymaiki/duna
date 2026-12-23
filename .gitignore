@@ -1,6 +1,8 @@
 # --- Private ---
 raw/
 .claude/settings.local.json
+/temp/
+.directory
 
 # Compiled output
 /dist
