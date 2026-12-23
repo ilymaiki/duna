@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { OpenDialog, OpenDialogs, isDialogUrl } from './open-dialogs';
+import { OpenDialog, OpenDialogs, isDialogUrl, cameFromHomeDialog } from './open-dialogs';
 
 describe('isDialogUrl', () => {
   it.each([
@@ -100,5 +100,13 @@ describe('OpenDialogs', () => {
     service.holdGhost(first);
     service.holdGhost(second);
     expect(service.takeGhost()).toBe(second);
+  });
+});
+
+describe('cameFromHomeDialog', () => {
+  it('reads the origin from the query', () => {
+    expect(cameFromHomeDialog('/expenses/new?from=home')).toBe(true);
+    expect(cameFromHomeDialog('/expenses/new?category=food&from=home#top')).toBe(true);
+    expect(cameFromHomeDialog('/expenses/new')).toBe(false);
   });
 });

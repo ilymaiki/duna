@@ -1,24 +1,11 @@
 :host {
-  position: relative;
   display: inline-block;
 }
 
 .select {
   &__trigger {
-    --select-block-size: var(--dn-sys-size-select);
-    --select-min-inline-size: var(--dn-sys-size-control-inline);
-    --select-padding-inline: var(--dn-sys-space-3);
-    --select-gap: var(--dn-sys-space-2);
-    --select-radius: var(--dn-sys-radius-field);
-    --select-border-width: var(--dn-sys-border-width-thin);
     --select-border-color: var(--dn-sys-color-border);
-    --select-background: var(--dn-sys-color-surface);
-    --select-color: var(--dn-sys-color-text);
-    --select-font-size: var(--dn-sys-font-size-sm);
-    --select-font-weight: var(--dn-sys-font-weight-medium);
     --select-focus-color: var(--dn-sys-color-accent);
-    --select-duration: var(--dn-sys-duration-switch);
-    --select-easing: var(--dn-sys-easing-standard);
 
     --select-privateState-border-color: var(--select-border-color);
     --select-privateState-chevron-rotation: 90deg;
@@ -26,18 +13,18 @@
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--select-gap);
+    gap: var(--dn-sys-space-2);
     box-sizing: border-box;
-    min-inline-size: var(--select-min-inline-size);
-    block-size: var(--select-block-size);
-    padding-inline: var(--select-padding-inline);
-    border: var(--select-border-width) solid var(--select-privateState-border-color);
-    border-radius: var(--select-radius);
-    background: var(--select-background);
-    color: var(--select-color);
+    min-inline-size: var(--dn-sys-size-30);
+    block-size: var(--dn-sys-size-8);
+    padding-inline: var(--dn-sys-space-3);
+    border: var(--dn-sys-border-width-1) solid var(--select-privateState-border-color);
+    border-radius: var(--dn-sys-radius-4);
+    background: var(--dn-sys-color-surface);
+    color: var(--dn-sys-color-text);
     font: inherit;
-    font-size: var(--select-font-size);
-    font-weight: var(--select-font-weight);
+    font-size: var(--dn-sys-font-size-3);
+    font-weight: var(--dn-sys-font-weight-medium);
     white-space: nowrap;
     cursor: pointer;
     outline: none;
@@ -73,89 +60,9 @@
   }
 
   &__chevron {
-    --select-chevron-size: var(--dn-sys-space-5);
-    --select-chevron-color: var(--dn-sys-color-text-secondary);
-
     display: inline-flex;
-    color: var(--select-chevron-color);
+    color: var(--dn-sys-color-text-secondary);
     transform: rotate(var(--select-privateState-chevron-rotation, 90deg));
-    transition: transform var(--select-duration, var(--dn-sys-duration-switch))
-      var(--dn-sys-easing-standard);
-  }
-
-  &__menu {
-    --select-menu-min-inline-size: 13rem;
-    --select-menu-offset: var(--dn-sys-space-1);
-    --select-menu-padding: var(--dn-sys-space-1);
-    --select-menu-radius: var(--dn-sys-radius-field);
-    --select-menu-border-width: var(--dn-sys-border-width-thin);
-    --select-menu-border-color: var(--dn-sys-color-border);
-    --select-menu-background: var(--dn-sys-color-surface);
-    --select-menu-shadow: var(--dn-sys-shadow-raised);
-    --select-menu-layer: var(--dn-sys-layer-dropdown);
-    --select-menu-duration: var(--dn-sys-duration-switch);
-    --select-menu-shift: var(--dn-sys-space-1);
-
-    position: absolute;
-    inset-block-start: 100%;
-    inset-inline-end: 0;
-    z-index: var(--select-menu-layer);
-    box-sizing: border-box;
-    min-inline-size: var(--select-menu-min-inline-size);
-    margin: var(--select-menu-offset) 0 0;
-    padding: var(--select-menu-padding);
-    border: var(--select-menu-border-width) solid var(--select-menu-border-color);
-    border-radius: var(--select-menu-radius);
-    background: var(--select-menu-background);
-    box-shadow: var(--select-menu-shadow);
-    list-style: none;
-    transition:
-      opacity var(--select-menu-duration) var(--dn-sys-easing-gentle),
-      transform var(--select-menu-duration) var(--dn-sys-easing-gentle);
-
-    @starting-style {
-      opacity: 0;
-      transform: translateY(calc(-1 * var(--select-menu-shift)));
-    }
-  }
-
-  &__option {
-    --select-option-block-size: var(--dn-sys-size-touch);
-    --select-option-padding-inline: var(--dn-sys-space-3);
-    --select-option-gap: var(--dn-sys-space-3);
-    --select-option-radius: var(--dn-sys-radius-field);
-    --select-option-font-size: var(--dn-sys-font-size-md);
-    --select-option-color: var(--dn-sys-color-text);
-    --select-option-hover-background: var(--dn-sys-color-surface-raised);
-    --select-option-selected-color: var(--dn-sys-color-accent);
-
-    --select-privateState-option-color: var(--select-option-color);
-    --select-privateState-option-background: transparent;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--select-option-gap);
-    min-block-size: var(--select-option-block-size);
-    padding-inline: var(--select-option-padding-inline);
-    border-radius: var(--select-option-radius);
-    background: var(--select-privateState-option-background);
-    color: var(--select-privateState-option-color);
-    font-size: var(--select-option-font-size);
-    cursor: pointer;
-    outline: none;
-
-    &:hover,
-    &:focus-visible {
-      --select-privateState-option-background: var(--select-option-hover-background);
-    }
-
-    &[aria-selected='true'] {
-      --select-privateState-option-color: var(--select-option-selected-color);
-    }
-  }
-
-  &__check {
-    display: inline-flex;
+    transition: transform var(--dn-sys-duration-4) var(--dn-sys-easing-standard);
   }
 }

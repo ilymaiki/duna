@@ -15,7 +15,6 @@ import { Icon } from '../icon/icon';
 export interface SelectOption {
   readonly value: string;
   readonly label: string;
-  // Shorter text for the closed control, if the full label would not fit next to its title.
   readonly short?: string;
 }
 
@@ -27,7 +26,7 @@ let nextId = 0;
   styleUrl: './select.scss',
   templateUrl: './select.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:click)': 'onDocumentClick($event)' },
+  host: { class: 'c-menu', '(document:click)': 'onDocumentClick($event)' },
 })
 export class Select {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -35,9 +34,7 @@ export class Select {
 
   readonly options = input.required<readonly SelectOption[]>();
   readonly value = input.required<string>();
-  /** Id of the visible label that names this control. */
   readonly labelledby = input.required<string>();
-  /** Extra closed-control texts the width must fit, so several selects can share one width. */
   readonly sizeWith = input<readonly string[]>([]);
   readonly changed = output<string>();
 

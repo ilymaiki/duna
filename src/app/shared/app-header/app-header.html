@@ -1,7 +1,11 @@
 <header class="app-header">
-  <span class="app-header__brand">
+  <span class="l-flex l-flex--align-items-center l-flex--gap-2">
     <span class="app-header__logo"><dn-icon name="logo" /></span>
-    <span class="app-header__name">DUNA</span>
+    <span class="c-heading c-heading--section">DUNA</span>
   </span>
-  <time class="app-header__date" [attr.datetime]="todayIso">{{ todayText }}</time>
+  <time
+    class="g--color-text-secondary g--font-size-3 g--text-align-end"
+    [attr.datetime]="todayIso"
+    >{{ todayText }}</time
+  >
 </header>

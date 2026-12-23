@@ -1,0 +1,21 @@
+<button
+  dnButton
+  variant="icon"
+  type="button"
+  aria-label="Anteriores"
+  [disabled]="page() === 0"
+  (click)="pageChange.emit(page() - 1)"
+>
+  <dn-icon class="c-pager__previous" name="chevron" />
+</button>
+<span class="c-pager__page">{{ page() + 1 }} / {{ pageCount() }}</span>
+<button
+  dnButton
+  variant="icon"
+  type="button"
+  aria-label="Siguientes"
+  [disabled]="page() === pageCount() - 1"
+  (click)="pageChange.emit(page() + 1)"
+>
+  <dn-icon name="chevron" />
+</button>

@@ -7,30 +7,17 @@ import {
   output,
 } from '@angular/core';
 import {
+  dateParts,
   daysInMonth,
   firstWeekdayIndex,
   isoDate,
   isValidIsoDate,
   shiftMonth,
-} from '../../data/values/date';
+} from '../../data/values/dates/date';
+import { monthYearLabel } from '../../data/values/dates/date-labels';
 import { Button } from '../button/button';
 import { Dialog } from '../dialog/dialog';
 import { Icon } from '../icon/icon';
-
-const MONTHS = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
 
 interface Cell {
   iso: string;
@@ -45,7 +32,7 @@ function pad(value: number): string {
 }
 
 function monthOf(iso: string): [number, number] {
-  const [year, month] = iso.split('-').map(Number);
+  const [year, month] = dateParts(iso);
   return [year, month];
 }
 
@@ -77,7 +64,7 @@ export class DatePicker {
 
   protected readonly label = computed(() => {
     const [year, month] = this.viewed();
-    return `${MONTHS[month - 1]} ${year}`;
+    return monthYearLabel(year, month);
   });
   protected readonly blanks = computed(() => {
     const [year, month] = this.viewed();

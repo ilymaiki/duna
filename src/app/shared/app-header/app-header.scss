@@ -3,52 +3,32 @@
 }
 
 .app-header {
-  --app-header-background: var(--dn-sys-color-background);
-  --app-header-border-width: var(--dn-sys-border-width-thin);
-  --app-header-border-color: var(--dn-sys-color-border);
-  --app-header-text-color: var(--dn-sys-color-text);
-  --app-header-text-secondary: var(--dn-sys-color-text-secondary);
-  --app-header-layer: var(--dn-sys-layer-app-header);
-  --app-header-size: var(--dn-sys-size-app-header);
+  --app-header-size: var(--dn-sys-size-14);
   --app-header-padding-inline: var(--dn-sys-space-4);
-  --app-header-gap: var(--dn-sys-space-3);
-  --app-header-brand-gap: var(--dn-sys-space-2);
-  --app-header-logo-size: var(--dn-sys-size-logo);
-  --app-header-logo-radius: var(--dn-sys-radius-field);
-  --app-header-logo-color: var(--dn-sys-color-accent);
+  --app-header-logo-size: var(--dn-sys-size-8);
   --app-header-logo-background: color-mix(
     in srgb,
-    var(--dn-sys-color-accent) var(--dn-sys-tint-icon-badge),
+    var(--dn-sys-color-accent) var(--dn-sys-tint-4),
     var(--dn-sys-color-background)
   );
-  --app-header-name-font-family: var(--dn-sys-font-family-display);
-  --app-header-name-font-size: var(--dn-sys-font-size-lg);
-  --app-header-name-font-weight: var(--dn-sys-font-weight-semibold);
-  --app-header-date-font-size: var(--dn-sys-font-size-sm);
 
   position: fixed;
   inset-inline: 0;
   inset-block-start: 0;
-  z-index: var(--app-header-layer);
+  z-index: var(--dn-sys-layer-10);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--app-header-gap);
+  gap: var(--dn-sys-space-3);
   box-sizing: border-box;
   min-block-size: calc(var(--app-header-size) + env(safe-area-inset-top));
   padding-block-start: env(safe-area-inset-top);
   padding-inline: calc(env(safe-area-inset-left) + var(--app-header-padding-inline))
     calc(env(safe-area-inset-right) + var(--app-header-padding-inline));
-  border-block-end: var(--app-header-border-width) solid var(--app-header-border-color);
-  background: var(--app-header-background);
-  color: var(--app-header-text-color);
+  border-block-end: var(--dn-sys-border-width-1) solid var(--dn-sys-color-border);
+  background: var(--dn-sys-color-background);
+  color: var(--dn-sys-color-text);
   view-transition-name: app-header;
-
-  &__brand {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--app-header-brand-gap);
-  }
 
   &__logo {
     display: inline-flex;
@@ -56,21 +36,8 @@
     justify-content: center;
     inline-size: var(--app-header-logo-size);
     block-size: var(--app-header-logo-size);
-    border-radius: var(--app-header-logo-radius);
+    border-radius: var(--dn-sys-radius-4);
     background: var(--app-header-logo-background);
-    color: var(--app-header-logo-color);
-  }
-
-  &__name {
-    font-family: var(--app-header-name-font-family);
-    font-stretch: var(--dn-sys-font-stretch-display);
-    font-size: var(--app-header-name-font-size);
-    font-weight: var(--app-header-name-font-weight);
-  }
-
-  &__date {
-    color: var(--app-header-text-secondary);
-    font-size: var(--app-header-date-font-size);
-    text-align: end;
+    color: var(--dn-sys-color-accent);
   }
 }

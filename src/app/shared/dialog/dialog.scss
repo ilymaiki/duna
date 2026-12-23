@@ -3,41 +3,33 @@
 }
 
 .dialog {
-  // The panel is the raised surface slightly darkened with the scrim colour (a light black in the dark tone).
   --dialog-background: color-mix(
     in srgb,
-    var(--dn-sys-color-scrim) var(--dn-sys-tint-dialog-dim),
+    var(--dn-sys-color-scrim) var(--dn-sys-tint-4),
     var(--dn-sys-color-surface-raised)
   );
-  --dialog-color: var(--dn-sys-color-text);
-  --dialog-radius: var(--dn-sys-radius-card);
-  --dialog-shadow: var(--dn-sys-shadow-raised);
-  --dialog-max-inline-size: var(--dn-sys-size-dialog-max);
-  --dialog-tall-block-size: var(--dn-sys-size-dialog-tall);
   --dialog-margin: var(--dn-sys-space-4);
-  --dialog-anchor-top: var(--dn-sys-space-6);
-  --dialog-padding: var(--dn-sys-space-5);
-  --dialog-gap: var(--dn-sys-space-5);
-  --dialog-actions-gap: var(--dn-sys-space-3);
-  --dialog-title-font-size: var(--dn-sys-font-size-lg);
-  --dialog-title-font-weight: var(--dn-sys-font-weight-semibold);
-  --dialog-title-font-family: var(--dn-sys-font-family-display);
+  --dialog-anchor-top: var(--dn-sys-space-8);
   --dialog-backdrop: color-mix(
     in srgb,
-    var(--dn-sys-color-scrim) var(--dn-sys-tint-backdrop),
+    var(--dn-sys-color-scrim) var(--dn-sys-tint-9),
     transparent
   );
-  --dialog-duration: var(--dn-sys-duration-dialog);
-  --dialog-scale-closed: var(--dn-sys-scale-dialog-in);
+  --dialog-duration: var(--dn-sys-duration-6);
+  --dialog-scale-closed: var(--dn-sys-scale-7);
   --dialog-shift-closed: var(--dn-sys-space-4);
-  --dialog-backdrop-duration: var(--dn-sys-duration-backdrop);
+  --dialog-backdrop-duration: var(--dn-sys-duration-7);
   --dialog-backdrop-easing: var(--dn-sys-easing-gentle);
-  --dialog-easing: var(--dn-sys-easing-standard);
+
+  --dialog-privateState-scale-closed: var(--dialog-scale-closed);
+  --dialog-privateState-shift-closed: var(--dialog-shift-closed);
+  --dialog-privateState-backdrop-duration: var(--dialog-backdrop-duration);
+  --dialog-privateState-easing: var(--dialog-backdrop-easing);
 
   box-sizing: border-box;
   inline-size: 100%;
   max-inline-size: min(
-    var(--dialog-max-inline-size),
+    var(--dn-sys-size-120),
     calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 2 * var(--dialog-margin))
   );
   max-block-size: calc(
@@ -46,35 +38,38 @@
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: var(--dialog-radius);
+  border-radius: var(--dn-sys-radius-6);
   background: var(--dialog-background);
-  color: var(--dialog-color);
-  box-shadow: var(--dialog-shadow);
+  color: var(--dn-sys-color-text);
+  box-shadow: var(--dn-sys-shadow-4);
   overflow-y: auto;
-  opacity: 0;
-  transform: translateY(var(--dialog-shift-closed)) scale(var(--dialog-scale-closed));
+  opacity: var(--dn-sys-opacity-0);
+  transform: translateY(var(--dialog-privateState-shift-closed))
+    scale(var(--dialog-privateState-scale-closed));
   transition:
-    opacity var(--dialog-duration) var(--dialog-backdrop-easing),
-    transform var(--dialog-duration) var(--dialog-backdrop-easing),
+    opacity var(--dialog-duration) var(--dialog-privateState-easing),
+    transform var(--dialog-duration) var(--dialog-privateState-easing),
     overlay var(--dialog-duration) allow-discrete,
     display var(--dialog-duration) allow-discrete;
 
   &[open] {
-    opacity: 1;
+    opacity: var(--dn-sys-opacity-10);
     transform: none;
 
     @starting-style {
-      opacity: 0;
-      transform: translateY(var(--dialog-shift-closed)) scale(var(--dialog-scale-closed));
+      opacity: var(--dn-sys-opacity-0);
+      transform: translateY(var(--dialog-privateState-shift-closed))
+        scale(var(--dialog-privateState-scale-closed));
     }
   }
 
   &::backdrop {
     background-color: transparent;
     transition:
-      background-color var(--dialog-backdrop-duration) var(--dialog-backdrop-easing),
-      overlay var(--dialog-backdrop-duration) allow-discrete,
-      display var(--dialog-backdrop-duration) allow-discrete;
+      background-color var(--dialog-privateState-backdrop-duration)
+        var(--dialog-privateState-easing),
+      overlay var(--dialog-privateState-backdrop-duration) allow-discrete,
+      display var(--dialog-privateState-backdrop-duration) allow-discrete;
   }
 
   &[open]::backdrop {
@@ -85,13 +80,11 @@
     }
   }
 
-  // Swapping one dialog for another: the backdrop stays dark and only the panel fades.
   &--handoff {
-    --dialog-duration: var(--dn-sys-duration-handoff);
-    --dialog-backdrop-duration: var(--dn-sys-duration-handoff);
-    --dialog-shift-closed: var(--dn-sys-space-3);
-    --dialog-scale-closed: 0.99;
-    --dialog-backdrop-easing: var(--dn-sys-easing-standard);
+    --dialog-privateState-backdrop-duration: var(--dn-sys-duration-6);
+    --dialog-privateState-shift-closed: var(--dn-sys-space-3);
+    --dialog-privateState-scale-closed: var(--dn-sys-scale-9);
+    --dialog-privateState-easing: var(--dn-sys-easing-standard);
   }
 
   &--handoff::backdrop,
@@ -105,17 +98,16 @@
     }
   }
 
-  // The panel that replaces another one is already opaque and in place: it only changes its height.
   &--morph,
   &--morph[open] {
-    opacity: 1;
+    opacity: var(--dn-sys-opacity-10);
     transform: none;
     transition: none;
   }
 
   &--morph[open] {
     @starting-style {
-      opacity: 1;
+      opacity: var(--dn-sys-opacity-10);
       transform: none;
     }
   }
@@ -143,14 +135,14 @@
 
   &--ghost-out,
   &--ghost-out[open] {
-    opacity: 0;
-    transform: translateY(var(--dialog-shift-closed)) scale(var(--dialog-scale-closed));
+    opacity: var(--dn-sys-opacity-0);
+    transform: translateY(var(--dialog-privateState-shift-closed))
+      scale(var(--dialog-privateState-scale-closed));
     transition:
-      opacity var(--dialog-duration) var(--dialog-backdrop-easing),
-      transform var(--dialog-duration) var(--dialog-backdrop-easing);
+      opacity var(--dialog-duration) var(--dialog-privateState-easing),
+      transform var(--dialog-duration) var(--dialog-privateState-easing);
   }
 
-  // Anchored to the top: a viewport that shrinks (keyboard) only trims the bottom instead of re-centering it.
   &--anchor-top {
     margin-block: calc(env(safe-area-inset-top) + var(--dialog-anchor-top)) auto;
     max-block-size: calc(
@@ -161,7 +153,7 @@
   }
 
   &--tall {
-    block-size: var(--dialog-tall-block-size);
+    block-size: var(--dn-sys-size-160);
   }
 
   &--tall &__panel {
@@ -177,32 +169,11 @@
   &__panel {
     display: flex;
     flex-direction: column;
-    gap: var(--dialog-gap);
-    padding: var(--dialog-padding);
-  }
-
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--dialog-gap);
-  }
-
-  &__title {
-    margin: 0;
-    font-family: var(--dialog-title-font-family);
-    font-stretch: var(--dn-sys-font-stretch-display);
-    font-size: var(--dialog-title-font-size);
-    font-weight: var(--dialog-title-font-weight);
+    gap: var(--dn-sys-space-6);
+    padding: var(--dn-sys-space-6);
   }
 
   &__body {
     min-inline-size: 0;
-  }
-
-  &__actions {
-    display: flex;
-    flex-direction: column;
-    gap: var(--dialog-actions-gap);
   }
 }

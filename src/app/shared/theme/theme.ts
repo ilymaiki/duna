@@ -10,14 +10,12 @@ export const THEME_TRANSITION_CLASS = 'theme-transition';
 
 const SYSTEM_QUERY = '(prefers-color-scheme: dark)';
 
-// Applies the chosen tone to <html> as `data-theme`; the dark palette lives in `_system-tokens.scss`.
 @Injectable({ providedIn: 'root' })
 export class AppTheme {
   private readonly store = inject(DataStore);
   private readonly motion = inject(ReduceMotion);
   private readonly systemIsDark = signal(false);
-  // Becomes true once the saved data is read: the first change (the saved tone) is not animated.
-  private loaded = false;
+  private savedToneRead = false;
   private applied: ResolvedTheme | null = null;
 
   readonly setting = computed<Theme>(() => this.store.data()?.settings.theme ?? 'dark');
@@ -43,12 +41,12 @@ export class AppTheme {
       const resolved = this.resolved();
       const ready = this.store.data() !== null;
       const animate =
-        this.loaded &&
+        this.savedToneRead &&
         ready &&
         this.applied !== null &&
         this.applied !== resolved &&
         !this.motion.active();
-      this.loaded = ready;
+      this.savedToneRead = ready;
       this.applied = resolved;
       const apply = (): void => this.apply(document, resolved);
       const start = (

@@ -1,57 +1,59 @@
 <dn-dialog [open]="open()" title="Elegir fecha" (closed)="closed.emit()">
   <div class="date-picker">
-    <div class="date-picker__nav">
-      <button dnButton variant="icon" type="button" aria-label="Mes anterior" (click)="step(-1)">
-        <dn-icon class="date-picker__prev" name="chevron" />
-      </button>
-      <span class="date-picker__month" aria-live="polite">{{ label() }}</span>
+    <div class="l-flex l-flex--column l-flex--gap-4">
+      <div class="c-pager">
+        <button dnButton variant="icon" type="button" aria-label="Mes anterior" (click)="step(-1)">
+          <dn-icon class="c-pager__previous" name="chevron" />
+        </button>
+        <span class="date-picker__month" aria-live="polite">{{ label() }}</span>
+        <button
+          dnButton
+          variant="icon"
+          type="button"
+          aria-label="Mes siguiente"
+          [disabled]="!canGoNext()"
+          (click)="step(1)"
+        >
+          <dn-icon name="chevron" />
+        </button>
+      </div>
+
+      <div class="date-picker__grid">
+        @for (weekday of weekdays; track $index) {
+          <span class="date-picker__weekday" aria-hidden="true">{{ weekday }}</span>
+        }
+        @for (blank of blanks(); track blank) {
+          <span class="date-picker__blank"></span>
+        }
+        @for (cell of cells(); track cell.iso) {
+          <button
+            class="date-picker__day"
+            [class.date-picker__day--selected]="cell.selected"
+            [class.date-picker__day--today]="cell.today"
+            type="button"
+            [disabled]="cell.disabled"
+            [attr.aria-pressed]="cell.selected"
+            [attr.aria-current]="cell.today ? 'date' : null"
+            [attr.aria-label]="cell.day + ' de ' + label()"
+            (click)="choose(cell.iso)"
+          >
+            {{ cell.day }}
+          </button>
+        }
+      </div>
+
       <button
         dnButton
-        variant="icon"
+        class="date-picker__today"
+        [class.date-picker__today--hidden]="!canJumpToToday()"
+        variant="outline"
         type="button"
-        aria-label="Mes siguiente"
-        [disabled]="!canGoNext()"
-        (click)="step(1)"
+        [attr.inert]="canJumpToToday() ? null : ''"
+        [attr.aria-hidden]="!canJumpToToday()"
+        (click)="chooseToday()"
       >
-        <dn-icon name="chevron" />
+        Hoy
       </button>
     </div>
-
-    <div class="date-picker__grid">
-      @for (weekday of weekdays; track $index) {
-        <span class="date-picker__weekday" aria-hidden="true">{{ weekday }}</span>
-      }
-      @for (blank of blanks(); track blank) {
-        <span class="date-picker__blank"></span>
-      }
-      @for (cell of cells(); track cell.iso) {
-        <button
-          class="date-picker__day"
-          [class.date-picker__day--selected]="cell.selected"
-          [class.date-picker__day--today]="cell.today"
-          type="button"
-          [disabled]="cell.disabled"
-          [attr.aria-pressed]="cell.selected"
-          [attr.aria-current]="cell.today ? 'date' : null"
-          [attr.aria-label]="cell.day + ' de ' + label()"
-          (click)="choose(cell.iso)"
-        >
-          {{ cell.day }}
-        </button>
-      }
-    </div>
-
-    <button
-      dnButton
-      class="date-picker__today"
-      [class.date-picker__today--hidden]="!canJumpToToday()"
-      variant="outline"
-      type="button"
-      [attr.inert]="canJumpToToday() ? null : ''"
-      [attr.aria-hidden]="!canJumpToToday()"
-      (click)="chooseToday()"
-    >
-      Hoy
-    </button>
   </div>
 </dn-dialog>

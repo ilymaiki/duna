@@ -1,11 +1,4 @@
-import {
-  DestroyRef,
-  Injectable,
-  InjectionToken,
-  inject,
-  signal,
-  type Type,
-} from '@angular/core';
+import { DestroyRef, Injectable, InjectionToken, inject, signal, type Type } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ActivatedRouteSnapshot,
@@ -56,5 +49,4 @@ export class BackgroundPage {
   }
 }
 
-// Query of the page under a dialog: the dialog's own URL carries a different one.
 export const BACKGROUND_QUERY = new InjectionToken<ParamMap>('BACKGROUND_QUERY');

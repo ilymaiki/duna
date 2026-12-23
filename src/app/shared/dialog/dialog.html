@@ -6,21 +6,25 @@
   [attr.aria-labelledby]="titleId"
   (cancel)="onCancel($event)"
   (click)="onClick($event)"
-  (focusin)="pinPosition($event)"
+  (focusin)="pinPositionWhileTyping($event)"
   (focusout)="releasePosition()"
 >
   <div class="dialog__panel">
     <header class="dialog__header">
-      <h2 class="dialog__title" [id]="titleId">{{ title() }}</h2>
-      <button dnButton variant="icon" type="button" aria-label="Cerrar" (click)="close()">
-        <dn-icon name="close" />
-      </button>
+      <div class="l-flex l-flex--align-items-center l-flex--justify-content-between l-flex--gap-6">
+        <h2 class="c-heading c-heading--section" [id]="titleId">{{ title() }}</h2>
+        <button dnButton variant="icon" type="button" aria-label="Cerrar" (click)="close()">
+          <dn-icon name="close" />
+        </button>
+      </div>
     </header>
     <div class="dialog__body">
       <ng-content />
     </div>
     <div class="dialog__actions">
-      <ng-content select="[dialogActions]" />
+      <div class="l-flex l-flex--column l-flex--gap-3">
+        <ng-content select="[dialogActions]" />
+      </div>
     </div>
   </div>
 </dialog>

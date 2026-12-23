@@ -6,7 +6,7 @@
     [attr.aria-current]="active() === '/' ? 'page' : null"
   >
     <dn-icon name="home" />
-    <span class="tab-bar__label">Inicio</span>
+    <span class="g--font-size-2 g--font-weight-medium">Inicio</span>
   </a>
   <a
     class="tab-bar__tab"
@@ -15,14 +15,16 @@
     [attr.aria-current]="active() === '/categories' ? 'page' : null"
   >
     <dn-icon name="categories" />
-    <span class="tab-bar__label">Categorías</span>
+    <span class="g--font-size-2 g--font-weight-medium">Categorías</span>
   </a>
   <span class="tab-bar__slot">
-    @if (store.status() === 'ready') {
-      <a class="tab-bar__add" routerLink="/expenses/new" aria-label="Añadir gasto">
-        <dn-icon name="add" />
-      </a>
-    }
+    <span class="l-flex l-flex--justify-content-center">
+      @if (store.status() === 'ready') {
+        <a class="tab-bar__add" routerLink="/expenses/new" aria-label="Añadir gasto">
+          <dn-icon name="add" />
+        </a>
+      }
+    </span>
   </span>
   <a
     class="tab-bar__tab"
@@ -31,7 +33,7 @@
     [attr.aria-current]="active() === '/history' ? 'page' : null"
   >
     <dn-icon name="calendar" />
-    <span class="tab-bar__label">Historial</span>
+    <span class="g--font-size-2 g--font-weight-medium">Historial</span>
   </a>
   <a
     class="tab-bar__tab"
@@ -40,6 +42,6 @@
     [attr.aria-current]="active() === '/settings' ? 'page' : null"
   >
     <dn-icon name="settings" />
-    <span class="tab-bar__label">Ajustes</span>
+    <span class="g--font-size-2 g--font-weight-medium">Ajustes</span>
   </a>
 </nav>

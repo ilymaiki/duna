@@ -3,50 +3,34 @@
 }
 
 .tab-bar {
-  --tab-bar-background: var(--dn-sys-color-surface);
-  --tab-bar-border-width: var(--dn-sys-border-width-thin);
-  --tab-bar-border-color: var(--dn-sys-color-border);
   --tab-bar-text-color: var(--dn-sys-color-text-secondary);
   --tab-bar-active-color: var(--dn-sys-color-accent);
-  --tab-bar-layer: var(--dn-sys-layer-tab-bar);
-  --tab-bar-size: var(--dn-sys-size-tab-bar);
-  --tab-bar-touch-size: var(--dn-sys-size-touch);
-  --tab-bar-padding-inline: var(--dn-sys-space-2);
+  --tab-bar-touch-size: var(--dn-sys-size-12);
   --tab-bar-float-inline: var(--dn-sys-space-4);
   --tab-bar-float-block: var(--dn-sys-space-2);
-  --tab-bar-radius: var(--dn-sys-radius-card);
-  --tab-bar-shadow: var(--dn-sys-shadow-raised);
-  --tab-bar-tab-gap: var(--dn-sys-space-1);
-  --tab-bar-label-font-size: var(--dn-sys-font-size-xs);
-  --tab-bar-label-font-weight: var(--dn-sys-font-weight-medium);
-  --tab-bar-add-radius: var(--dn-sys-radius-full);
-  --tab-bar-add-size: var(--dn-sys-size-fab);
-  --tab-bar-add-background: var(--dn-sys-color-surface-raised);
-  --tab-bar-add-border-width: var(--dn-sys-border-width-thin);
+  --tab-bar-add-size: var(--dn-sys-size-14);
   --tab-bar-add-border: color-mix(
     in srgb,
-    var(--dn-sys-color-accent) var(--dn-sys-tint-fab-border),
+    var(--dn-sys-color-accent) var(--dn-sys-tint-7),
     transparent
   );
-  --tab-bar-add-color: var(--dn-sys-color-accent);
-  --tab-bar-add-shadow: var(--dn-sys-shadow-fab);
-  --tab-bar-add-pressed-scale: var(--dn-sys-scale-pressed);
+  --tab-bar-add-pressed-scale: var(--dn-sys-scale-7);
 
   position: fixed;
   inset-inline: calc(env(safe-area-inset-left) + var(--tab-bar-float-inline))
     calc(env(safe-area-inset-right) + var(--tab-bar-float-inline));
   inset-block-end: calc(env(safe-area-inset-bottom) + var(--tab-bar-float-block));
-  z-index: var(--tab-bar-layer);
+  z-index: var(--dn-sys-layer-10);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
   box-sizing: border-box;
-  min-block-size: var(--tab-bar-size);
-  padding-inline: var(--tab-bar-padding-inline);
-  border: var(--tab-bar-border-width) solid var(--tab-bar-border-color);
-  border-radius: var(--tab-bar-radius);
-  background: var(--tab-bar-background);
-  box-shadow: var(--tab-bar-shadow);
+  min-block-size: var(--dn-sys-size-16);
+  padding-inline: var(--dn-sys-space-2);
+  border: var(--dn-sys-border-width-1) solid var(--dn-sys-color-border);
+  border-radius: var(--dn-sys-radius-6);
+  background: var(--dn-sys-color-surface);
+  box-shadow: var(--dn-sys-shadow-4);
   view-transition-name: tab-bar;
 
   &--typing {
@@ -60,7 +44,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--tab-bar-tab-gap);
+    gap: var(--dn-sys-space-1);
     box-sizing: border-box;
     min-block-size: var(--tab-bar-touch-size);
     color: var(--tab-bar-privateState-color);
@@ -71,16 +55,6 @@
     }
   }
 
-  &__label {
-    font-size: var(--tab-bar-label-font-size);
-    font-weight: var(--tab-bar-label-font-weight);
-  }
-
-  &__slot {
-    display: flex;
-    justify-content: center;
-  }
-
   &__add {
     display: inline-flex;
     align-items: center;
@@ -89,11 +63,11 @@
     block-size: var(--tab-bar-add-size);
     box-sizing: border-box;
     margin-block-start: calc(var(--tab-bar-add-size) / -2);
-    border: var(--tab-bar-add-border-width) solid var(--tab-bar-add-border);
-    border-radius: var(--tab-bar-add-radius);
-    background: var(--tab-bar-add-background);
-    color: var(--tab-bar-add-color);
-    box-shadow: var(--tab-bar-add-shadow);
+    border: var(--dn-sys-border-width-1) solid var(--tab-bar-add-border);
+    border-radius: var(--dn-sys-radius-full);
+    background: var(--dn-sys-color-surface-raised);
+    color: var(--dn-sys-color-accent);
+    box-shadow: var(--dn-sys-shadow-3);
     text-decoration: none;
 
     &:active {

@@ -2,17 +2,20 @@ import { Injectable, computed, signal } from '@angular/core';
 
 export interface OpenDialog {
   close(): void;
-  // Plays the exit of a dialog that is being replaced by another one, without emitting `closed`.
   leave?(): Promise<void>;
 }
 
-// Routes that are shown as a modal on top of the app.
 export function isDialogUrl(url: string): boolean {
   const path = url.split(/[?#]/)[0];
   if (/^\/expenses\/(new|[^/]+(\/edit)?)$/.test(path)) {
     return true;
   }
   return /^\/categories\/(new|[^/]+(\/edit)?)$/.test(path) && path !== '/categories/archived';
+}
+
+export function cameFromHomeDialog(url: string): boolean {
+  const query = url.split('#')[0].split('?')[1] ?? '';
+  return new URLSearchParams(query).get('from') === 'home';
 }
 
 const HANDOFF_WINDOW_MS = 2000;
@@ -29,7 +32,6 @@ export class OpenDialogs {
   private ghost: HeldGhost | null = null;
   private dimGhost: HTMLDialogElement | null = null;
 
-  // A leaving dialog that keeps the screen dark until the next one opens.
   holdDimGhost(element: HTMLDialogElement): void {
     this.dimGhost = element;
   }
@@ -38,7 +40,6 @@ export class OpenDialogs {
     return this.dimGhost !== null || (this.ghost !== null && Date.now() < this.ghost.until);
   }
 
-  // The next dialog has its own dark backdrop: two would add up and flash darker.
   releaseDimGhost(): HTMLDialogElement | null {
     const released = this.dimGhost;
     released?.classList.remove('dialog--ghost-dim');
@@ -50,7 +51,6 @@ export class OpenDialogs {
     return this.stack().length;
   }
 
-  // A dialog is being swapped for another one: the next one to open keeps the backdrop dark.
   markHandoff(): void {
     this.handoffUntil = Date.now() + HANDOFF_WINDOW_MS;
   }

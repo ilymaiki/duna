@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Icon } from '../icon/icon';
-import { isoDate } from '../../data/values/date';
-import { todayLabel } from './today-label';
+import { isoDate } from '../../data/values/dates/date';
+import { capitalizedWeekdayDayMonthLabel } from '../../data/values/dates/date-labels';
 
 @Component({
   imports: [Icon],
@@ -13,6 +13,6 @@ import { todayLabel } from './today-label';
 export class AppHeader {
   private readonly today = new Date();
 
-  protected readonly todayText = todayLabel(this.today);
+  protected readonly todayText = capitalizedWeekdayDayMonthLabel(this.today);
   protected readonly todayIso = isoDate(this.today);
 }

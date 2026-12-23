@@ -3,53 +3,27 @@
 }
 
 .date-picker {
-  --date-picker-text-secondary: var(--dn-sys-color-text-secondary);
-  --date-picker-accent: var(--dn-sys-color-accent);
-  --date-picker-on-accent: var(--dn-sys-color-on-accent);
-  --date-picker-radius: var(--dn-sys-radius-field);
-  --date-picker-cell-size: var(--dn-sys-size-touch);
-  --date-picker-gap: var(--dn-sys-space-1);
-  --date-picker-ring-width: var(--dn-sys-border-width-drawing-fine);
-  --date-picker-focus-width: var(--dn-sys-space-1);
-  --date-picker-opacity-disabled: var(--dn-sys-opacity-disabled);
-  --date-picker-font-family-numeric: var(--dn-sys-font-family-numeric);
-  --date-picker-font-size-sm: var(--dn-sys-font-size-sm);
-  --date-picker-font-size-md: var(--dn-sys-font-size-md);
-  --date-picker-font-weight-semibold: var(--dn-sys-font-weight-semibold);
-  --date-picker-space-3: var(--dn-sys-space-3);
-  --date-picker-space-4: var(--dn-sys-space-4);
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--date-picker-space-4);
-
-  &__nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--date-picker-space-3);
-  }
+  --date-picker-selected-background: var(--dn-sys-color-accent);
+  --date-picker-selected-color: var(--dn-sys-color-on-accent);
+  --date-picker-today-ring-color: var(--dn-sys-color-text-secondary);
+  --date-picker-cell-size: var(--dn-sys-size-12);
+  --date-picker-ring-width: var(--dn-sys-border-width-2);
+  --date-picker-opacity-disabled: var(--dn-sys-opacity-4);
 
   &__month {
-    font-family: var(--date-picker-font-family-numeric);
-    font-size: var(--date-picker-font-size-md);
-    font-weight: var(--date-picker-font-weight-semibold);
+    font-family: var(--dn-sys-font-family-numeric);
+    font-size: var(--dn-sys-font-size-4);
+    font-weight: var(--dn-sys-font-weight-semibold);
     text-align: center;
-  }
-
-  &__prev {
-    transform: rotate(180deg);
   }
 
   &__grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    // The weekday row plus six week rows, so every month takes the same height.
     grid-template-rows: auto repeat(6, var(--date-picker-cell-size));
-    gap: var(--date-picker-gap);
+    gap: var(--dn-sys-space-1);
   }
 
-  // Always in the layout (hidden, not removed), so the dialog does not change height.
   &__today--hidden {
     visibility: hidden;
   }
@@ -58,8 +32,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--date-picker-text-secondary);
-    font-size: var(--date-picker-font-size-sm);
+    color: var(--dn-sys-color-text-secondary);
+    font-size: var(--dn-sys-font-size-3);
   }
 
   &__day {
@@ -75,18 +49,18 @@
     block-size: var(--date-picker-cell-size);
     padding: 0;
     border: 0;
-    border-radius: var(--date-picker-radius);
+    border-radius: var(--dn-sys-radius-4);
     background: var(--date-picker-privateState-background);
     box-shadow: inset 0 0 0 var(--date-picker-ring-width) var(--date-picker-privateState-ring-color);
     color: var(--date-picker-privateState-color);
-    font-family: var(--date-picker-font-family-numeric);
-    font-size: var(--date-picker-font-size-sm);
+    font-family: var(--dn-sys-font-family-numeric);
+    font-size: var(--dn-sys-font-size-3);
     cursor: pointer;
     touch-action: manipulation;
 
     &:focus-visible {
-      outline: var(--date-picker-focus-width) solid var(--date-picker-accent);
-      outline-offset: calc(-1 * var(--date-picker-focus-width));
+      outline: var(--dn-sys-space-1) solid var(--dn-sys-color-accent);
+      outline-offset: calc(-1 * var(--dn-sys-space-1));
     }
 
     &:disabled {
@@ -95,12 +69,12 @@
     }
 
     &--today {
-      --date-picker-privateState-ring-color: var(--date-picker-text-secondary);
+      --date-picker-privateState-ring-color: var(--date-picker-today-ring-color);
     }
 
     &--selected {
-      --date-picker-privateState-background: var(--date-picker-accent);
-      --date-picker-privateState-color: var(--date-picker-on-accent);
+      --date-picker-privateState-background: var(--date-picker-selected-background);
+      --date-picker-privateState-color: var(--date-picker-selected-color);
       --date-picker-privateState-ring-color: transparent;
     }
   }

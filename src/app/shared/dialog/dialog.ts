@@ -12,6 +12,7 @@ import {
 import { Router } from '@angular/router';
 import { Button } from '../button/button';
 import { Icon } from '../icon/icon';
+import { opensKeyboard } from '../keyboard/opens-keyboard';
 import {
   cloneAsGhost,
   fadeGhost,
@@ -20,7 +21,7 @@ import {
   morphInto,
   showGhost,
 } from './dialog-ghost';
-import { isDialogUrl, OpenDialog, OpenDialogs } from './open-dialogs';
+import { cameFromHomeDialog, isDialogUrl, OpenDialog, OpenDialogs } from './open-dialogs';
 
 const HANDOFF_CLASS = 'dialog--handoff';
 const HANDOFF_CLASS_MS = 500;
@@ -29,23 +30,7 @@ const EXIT_WAIT_MAX_MS = 1000;
 
 let nextId = 0;
 
-// How long the keyboard takes to close and the screen to grow back before the dialog is centered again.
-const UNPIN_DELAY_MS = 400;
-
-const TEXT_INPUT_TYPES = ['text', 'search', 'number', 'email', 'tel', 'url', 'password'];
-
-function opensKeyboard(target: EventTarget | null): boolean {
-  if (target instanceof HTMLTextAreaElement) {
-    return true;
-  }
-  return target instanceof HTMLInputElement && TEXT_INPUT_TYPES.includes(target.type);
-}
-
-// A form opened from the add dialog on home goes back to that dialog.
-function opensHomeDialog(url: string): boolean {
-  const query = url.split('#')[0].split('?')[1] ?? '';
-  return new URLSearchParams(query).get('from') === 'home';
-}
+const KEYBOARD_CLOSE_DELAY_MS = 400;
 
 @Component({
   imports: [Button, Icon],
@@ -113,9 +98,7 @@ export class Dialog {
     });
   }
 
-  // Android shrinks the screen when the keyboard opens and a centered dialog would re-center in what is left, so it
-  // would jump up. While a text field has the focus, the dialog keeps the spot where it was centered.
-  protected pinPosition(event: FocusEvent): void {
+  protected pinPositionWhileTyping(event: FocusEvent): void {
     clearTimeout(this.unpinTimer);
     const element = this.dialog().nativeElement;
     if (!opensKeyboard(event.target) || element.style.marginBlockStart !== '') {
@@ -134,7 +117,7 @@ export class Dialog {
       style.removeProperty('margin-block-start');
       style.removeProperty('margin-block-end');
       style.removeProperty('max-block-size');
-    }, UNPIN_DELAY_MS);
+    }, KEYBOARD_CLOSE_DELAY_MS);
   }
 
   close(): void {
@@ -165,16 +148,12 @@ export class Dialog {
     this.startHandoff(element);
     const ghost = cloneAsGhost(element);
     if (this.goesToHome()) {
-      // Home needs a moment to render: fade the form out right now, over a dark backdrop.
       ghost.classList.add('dialog--ghost-dim');
-      // The copy takes over the dark backdrop; two at once would add up.
       element.classList.add('dialog--backdrop-off');
       this.openDialogs.holdDimGhost(ghost);
       if (showGhost(ghost)) {
-        // The panel leaves right now; home only has to take over the dark backdrop.
         fadeGhostPanel(ghost);
       }
-      // If home never opens its dialog, do not leave the copy on screen.
       setTimeout(() => {
         if (this.openDialogs.releaseDimGhost() === ghost) {
           fadeGhost(ghost);
@@ -192,10 +171,9 @@ export class Dialog {
 
   private goesToHome(): boolean {
     const current = this.router.url;
-    return typeof current === 'string' && isDialogUrl(current) && opensHomeDialog(current);
+    return typeof current === 'string' && isDialogUrl(current) && cameFromHomeDialog(current);
   }
 
-  // Closing a routed dialog that was opened from another routed dialog goes back to that one.
   private isRoutedHandoff(): boolean {
     const current = this.router.url;
     if (this.openDialogs.count() === 1 && this.goesToHome()) {
@@ -219,7 +197,6 @@ export class Dialog {
       : [];
   }
 
-  // The parent usually removes the dialog (or navigates away) on `closed`: wait for the exit animation.
   private async emitClosedAfterExit(element: HTMLDialogElement): Promise<void> {
     if (this.leaving) {
       return;
@@ -227,7 +204,6 @@ export class Dialog {
     this.leaving = true;
     const running = this.runningAnimations(element);
     if (running.length > 0) {
-      // An animation that never reports it has finished (a throttled WebView) must not block the close.
       await Promise.race([
         Promise.all(running),
         new Promise((resolve) => setTimeout(resolve, EXIT_WAIT_MAX_MS)),

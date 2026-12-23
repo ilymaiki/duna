@@ -1,16 +1,9 @@
 .field {
-  --field-block-size: var(--dn-sys-size-touch);
-  --field-padding-inline: var(--dn-sys-space-4);
-  --field-radius: var(--dn-sys-radius-field);
-  --field-border-width: var(--dn-sys-border-width-thin);
+  --field-block-size: var(--dn-sys-size-12);
   --field-border-color: var(--dn-sys-color-border);
   --field-border-color-focus: var(--dn-sys-color-accent);
-  --field-background: var(--dn-sys-color-surface);
-  --field-color: var(--dn-sys-color-text);
-  --field-placeholder-color: var(--dn-sys-color-text-muted);
-  --field-font-size: var(--dn-sys-font-size-md);
-  --field-multiline-block-size: var(--dn-sys-size-field-multiline);
-  --field-multiline-padding-block: var(--dn-sys-space-3);
+  --field-font-size: var(--dn-sys-font-size-4);
+  --field-multiline-block-size: var(--dn-sys-size-24);
 
   --field-privateState-border-color: var(--field-border-color);
 
@@ -18,23 +11,23 @@
   box-sizing: border-box;
   inline-size: 100%;
   block-size: var(--field-block-size);
-  padding-inline: var(--field-padding-inline);
-  border: var(--field-border-width) solid var(--field-privateState-border-color);
-  border-radius: var(--field-radius);
-  background: var(--field-background);
-  color: var(--field-color);
+  padding-inline: var(--dn-sys-space-4);
+  border: var(--dn-sys-border-width-1) solid var(--field-privateState-border-color);
+  border-radius: var(--dn-sys-radius-4);
+  background: var(--dn-sys-color-surface);
+  color: var(--dn-sys-color-text);
   font-family: inherit;
   font-size: var(--field-font-size);
   outline: none;
 
   &::placeholder {
-    color: var(--field-placeholder-color);
+    color: var(--dn-sys-color-text-muted);
   }
 
   &:is(textarea) {
     block-size: auto;
     min-block-size: var(--field-multiline-block-size);
-    padding-block: var(--field-multiline-padding-block);
+    padding-block: var(--dn-sys-space-3);
     resize: vertical;
   }
 

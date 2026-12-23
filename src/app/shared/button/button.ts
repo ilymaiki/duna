@@ -15,7 +15,9 @@ import {
   host: { '[class]': 'classes()' },
 })
 export class Button {
-  readonly variant = input<'primary' | 'danger' | 'outline' | 'text' | 'icon'>('primary');
+  readonly variant = input<'primary' | 'danger' | 'outline' | 'text' | 'icon' | 'row-danger'>(
+    'primary',
+  );
 
   protected readonly classes = computed(() => `button button--${this.variant()}`);
 }

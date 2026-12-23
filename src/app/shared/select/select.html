@@ -18,22 +18,22 @@
 </button>
 @if (open()) {
   <ul
-    class="select__menu"
+    class="c-menu__list"
     role="listbox"
     [attr.aria-labelledby]="labelledby()"
     (keydown)="onMenuKeydown($event)"
   >
     @for (option of options(); track option.value) {
       <li
-        class="select__option"
+        class="c-menu__option"
         role="option"
         tabindex="-1"
         [attr.aria-selected]="option.value === value()"
         (click)="choose(option)"
       >
-        <span class="select__label">{{ option.label }}</span>
+        <span class="c-menu__text">{{ option.label }}</span>
         @if (option.value === value()) {
-          <span class="select__check"><dn-icon name="check" /></span>
+          <span class="c-menu__check"><dn-icon name="check" /></span>
         }
       </li>
     }
