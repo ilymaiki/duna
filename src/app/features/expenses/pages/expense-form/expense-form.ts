@@ -1,24 +1,25 @@
-import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { cleanShortcuts } from '../../../data/categories/shortcuts';
-import { DataStore } from '../../../data/data-store';
-import type { ExpenseInput } from '../../../data/expenses/expenses';
-import { currencySymbol, formatAmountInput } from '../../../data/values/amount';
-import { addDays, isoDate } from '../../../data/values/date';
-import { monthTitle } from '../../home/month-summary';
-import { CategoryColorPipe } from '../../../shared/category-color/category-color.pipe';
-import { Button } from '../../../shared/button/button';
-import { DatePicker } from '../../../shared/date-picker/date-picker';
-import { Dialog } from '../../../shared/dialog/dialog';
-import { Field } from '../../../shared/field/field';
-import { GoBack } from '../../../shared/go-back/go-back';
-import { Icon } from '../../../shared/icon/icon';
-import { NotFound } from '../../not-found/not-found';
-import { CategoryPicker } from '../category-picker/category-picker';
+import { cleanShortcuts } from '../../../../data/categories/shortcuts';
+import { DataStore } from '../../../../data/data-store';
+import type { ExpenseInput } from '../../../../data/expenses/expenses';
+import { currencySymbol, formatAmountInput } from '../../../../data/values/money/amount';
+import { addDays, isoDate } from '../../../../data/values/dates/date';
+import {
+  capitalizedMonthYearLabel,
+  dayShortMonthYearLabel,
+} from '../../../../data/values/dates/date-labels';
+import { CategoryColorPipe } from '../../../../shared/category-color/category-color.pipe';
+import { Button } from '../../../../shared/button/button';
+import { DatePicker } from '../../../../shared/date-picker/date-picker';
+import { Dialog } from '../../../../shared/dialog/dialog';
+import { Field } from '../../../../shared/field/field';
+import { GoBack } from '../../../../shared/go-back/go-back';
+import { Icon } from '../../../../shared/icon/icon';
+import { NotFoundMessage } from '../../../not-found/components/not-found-message/not-found-message';
+import { CategoryPicker } from '../../components/category-picker/category-picker';
 import { editWarningMonths } from './edit-warning-months';
-import { shortDateLabel } from './short-date-label';
-import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from '../../../data/values/name';
+import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from '../../../../data/values/text/name';
 import { validateExpenseForm } from './expense-form-validation';
 
 type SaveState = 'idle' | 'saving' | 'failed';
@@ -31,7 +32,6 @@ interface Draft {
   description?: string;
 }
 
-// Examples for the title field; each time the form opens it shows a different one.
 const TITLE_EXAMPLES: readonly string[] = [
   'Café',
   'Supermercado',
@@ -57,7 +57,6 @@ function nextTitleExample(): string {
 }
 
 @Component({
-  selector: 'dn-expense-form',
   imports: [
     Button,
     CategoryColorPipe,
@@ -66,11 +65,11 @@ function nextTitleExample(): string {
     Dialog,
     Field,
     Icon,
-    NgComponentOutlet,
+    NotFoundMessage,
   ],
-  styleUrl: './expense-form.scss',
   templateUrl: './expense-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'l-page l-page--flush' },
 })
 export class ExpenseForm {
   protected readonly store = inject(DataStore);
@@ -82,7 +81,6 @@ export class ExpenseForm {
   private readonly initialCategory = this.route.queryParamMap.get('category');
   private readonly id = this.route.paramMap?.get('id') ?? null;
 
-  protected readonly notFound = NotFound;
   protected readonly isEdit = this.id !== null;
   protected readonly expense = computed(
     () => this.store.data()?.expenses.find((e) => e.id === this.id) ?? null,
@@ -94,7 +92,6 @@ export class ExpenseForm {
   protected readonly categories = computed(() =>
     (this.store.data()?.categories ?? []).filter((category) => !category.archived),
   );
-  // The expense's own category stays selectable when archived; no other archived one is offered.
   protected readonly pickerOptions = computed(() => {
     const own = this.expense()?.categoryId;
     return (this.store.data()?.categories ?? []).filter(
@@ -125,8 +122,7 @@ export class ExpenseForm {
   protected readonly saveState = signal<SaveState>('idle');
   protected readonly confirmOpen = signal(false);
 
-  // Past app months an edit would change; the form asks before saving when there are any.
-  private readonly warningMonths = computed(() => {
+  private readonly pastMonthsChangedByEdit = computed(() => {
     const original = this.expense()?.date;
     if (!this.isEdit || original === undefined) {
       return [];
@@ -139,7 +135,9 @@ export class ExpenseForm {
     );
   });
   protected readonly warningText = computed(() => {
-    const names = this.warningMonths().map((month) => monthTitle(month).toLowerCase());
+    const names = this.pastMonthsChangedByEdit().map((month) =>
+      capitalizedMonthYearLabel(month).toLowerCase(),
+    );
     if (names.length === 0) {
       return '';
     }
@@ -167,7 +165,7 @@ export class ExpenseForm {
   protected readonly description = computed(
     () => this.draft().description ?? this.expense()?.description ?? '',
   );
-  protected readonly dateLabel = computed(() => shortDateLabel(this.date()));
+  protected readonly dateLabel = computed(() => dayShortMonthYearLabel(this.date()));
 
   protected readonly validation = computed(() =>
     validateExpenseForm(
@@ -178,7 +176,7 @@ export class ExpenseForm {
         date: this.date(),
         description: this.description(),
       },
-      this.validationCategories(),
+      this.categoriesAcceptingOwnArchived(),
       this.today,
     ),
   );
@@ -202,8 +200,7 @@ export class ExpenseForm {
     this.submitted() ? this.validation().descriptionError : null,
   );
 
-  // validateExpenseForm rejects archived categories; the expense's own one is allowed when editing.
-  private validationCategories() {
+  private categoriesAcceptingOwnArchived() {
     const own = this.expense()?.categoryId;
     return (this.store.data()?.categories ?? []).map((category) =>
       category.id === own && category.archived ? { ...category, archived: false } : category,
@@ -240,7 +237,7 @@ export class ExpenseForm {
     if (input === null || this.saveState() === 'saving') {
       return;
     }
-    if (this.warningMonths().length > 0) {
+    if (this.pastMonthsChangedByEdit().length > 0) {
       this.confirmOpen.set(true);
       return;
     }

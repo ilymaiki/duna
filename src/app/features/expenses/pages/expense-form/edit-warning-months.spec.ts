@@ -32,7 +32,6 @@ describe('editWarningMonths', () => {
   });
 
   it('uses the month start day', () => {
-    // With start day 25, 24 Dec is still November's month and 25 Dec is December's (the current one).
     expect(editWarningMonths('2026-12-24', '2026-12-25', '2026-12-26', 25)).toEqual(['2026-11']);
     expect(editWarningMonths('2026-12-25', '2026-12-30', '2026-12-26', 25)).toEqual([]);
   });

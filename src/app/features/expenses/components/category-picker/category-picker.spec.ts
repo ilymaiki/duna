@@ -1,7 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { Category } from '../../../data/models';
-import { createDefaultData } from '../../../data/storage/default-data';
+import type { Category } from '../../../../data/models';
+import { createDefaultData } from '../../../../data/storage/default-data';
 import { CategoryPicker } from './category-picker';
 
 const proto = HTMLDialogElement.prototype;
@@ -39,24 +39,24 @@ function render(options: Category[], selectedId: string | null = null) {
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
   const names = () =>
-    Array.from(
-      el.querySelectorAll('.category-picker__options:not([inert]) .category-picker__name'),
-    ).map((n) => n.textContent?.trim());
+    Array.from(el.querySelectorAll('.c-carousel__page:not([inert]) .c-row__title')).map((n) =>
+      n.textContent?.trim(),
+    );
   return { el, fixture, names };
 }
 
 describe('CategoryPicker', () => {
   it('paginates by 5 and shows the pager only when needed', () => {
     const small = render(many(5));
-    expect(small.el.querySelector('.category-picker__pager')).toBeNull();
+    expect(small.el.querySelector('.c-pager')).toBeNull();
     TestBed.resetTestingModule();
     const { el, fixture, names } = render(many(7));
     expect(names()).toEqual(['Cat 0', 'Cat 1', 'Cat 2', 'Cat 3', 'Cat 4']);
-    expect(el.querySelector('.category-picker__page')?.textContent?.trim()).toBe('1 / 2');
+    expect(el.querySelector('.c-pager__page')?.textContent?.trim()).toBe('1 / 2');
     el.querySelector<HTMLButtonElement>('button[aria-label="Siguientes"]')!.click();
     fixture.detectChanges();
     expect(names()).toEqual(['Cat 5', 'Cat 6']);
-    expect(el.querySelector('.category-picker__page')?.textContent?.trim()).toBe('2 / 2');
+    expect(el.querySelector('.c-pager__page')?.textContent?.trim()).toBe('2 / 2');
   });
 
   it('filters by name ignoring case and accents, and goes back to the first page', () => {
@@ -73,14 +73,14 @@ describe('CategoryPicker', () => {
     input.value = 'zzz';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(el.querySelector('.category-picker__empty')?.textContent?.trim()).toBe(
+    expect(el.querySelector('.c-option-list > .c-message')?.textContent?.trim()).toBe(
       'No hay resultados',
     );
   });
 
   it('says there are no categories when the list is empty', () => {
     const { el } = render([]);
-    expect(el.querySelector('.category-picker__empty')?.textContent?.trim()).toBe(
+    expect(el.querySelector('.c-option-list > .c-message')?.textContent?.trim()).toBe(
       'No hay categorías',
     );
   });
@@ -89,7 +89,7 @@ describe('CategoryPicker', () => {
     const { el, fixture } = render(many(3), 'c1');
     const chosen: string[] = [];
     fixture.componentInstance.chosen.subscribe((id) => chosen.push(id));
-    const options = el.querySelectorAll<HTMLButtonElement>('.category-picker__option');
+    const options = el.querySelectorAll<HTMLButtonElement>('.c-row');
     expect(options[1].getAttribute('aria-current')).toBe('true');
     expect(options[0].getAttribute('aria-current')).toBeNull();
     options[2].click();
@@ -100,9 +100,7 @@ describe('CategoryPicker', () => {
     const options = many(2);
     options[1].archived = true;
     const { el } = render(options, 'c1');
-    const tags = Array.from(el.querySelectorAll('.category-picker__tag')).map((t) =>
-      t.textContent?.trim(),
-    );
+    const tags = Array.from(el.querySelectorAll('.c-tag')).map((t) => t.textContent?.trim());
     expect(tags).toEqual(['Archivada']);
   });
 

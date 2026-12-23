@@ -1,22 +1,22 @@
-import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { DataStore } from '../../../data/data-store';
-import type { Expense } from '../../../data/models';
-import { formatMoney } from '../../../data/values/amount';
-import { categoryColorVar } from '../../../data/values/color';
-import { Button } from '../../../shared/button/button';
-import { Dialog } from '../../../shared/dialog/dialog';
-import { GoBack } from '../../../shared/go-back/go-back';
-import { Icon } from '../../../shared/icon/icon';
-import { NotFound } from '../../not-found/not-found';
-import { longDateLabel } from './long-date-label';
+import { DataStore } from '../../../../data/data-store';
+import type { Expense } from '../../../../data/models';
+import { formatMoney } from '../../../../data/values/money/amount';
+import { categoryColorVar } from '../../../../data/values/color/color';
+import { Button } from '../../../../shared/button/button';
+import { Dialog } from '../../../../shared/dialog/dialog';
+import { GoBack } from '../../../../shared/go-back/go-back';
+import { Icon } from '../../../../shared/icon/icon';
+import { NotFoundMessage } from '../../../not-found/components/not-found-message/not-found-message';
+import { weekdayDayMonthYearLabel } from '../../../../data/values/dates/date-labels';
+import { ExpenseAmount } from '../../components/expense-amount/expense-amount';
 
 @Component({
-  imports: [Button, Dialog, Icon, NgComponentOutlet, RouterLink],
-  styleUrl: './expense-detail.scss',
+  imports: [Button, Dialog, ExpenseAmount, Icon, NotFoundMessage, RouterLink],
   templateUrl: './expense-detail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'l-page l-page--flush' },
 })
 export class ExpenseDetail {
   protected readonly store = inject(DataStore);
@@ -24,16 +24,14 @@ export class ExpenseDetail {
 
   protected readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
-  protected readonly notFound = NotFound;
   protected readonly deleteDialogOpen = signal(false);
   protected readonly saving = signal(false);
   protected readonly deleteFailed = signal(false);
-  // The expense while it is being deleted: the detail must not turn into "not found" before going back.
-  private removing: Expense | null = null;
+  private expenseBeingDeleted: Expense | null = null;
   protected readonly expense = computed(
     () =>
       this.store.data()?.expenses.find((e) => e.id === this.id) ??
-      (this.saving() ? this.removing : null),
+      (this.saving() ? this.expenseBeingDeleted : null),
   );
   protected readonly category = computed(() => {
     const expense = this.expense();
@@ -53,7 +51,7 @@ export class ExpenseDetail {
   });
   protected readonly dateLabel = computed(() => {
     const expense = this.expense();
-    return expense === null ? '' : longDateLabel(expense.date);
+    return expense === null ? '' : weekdayDayMonthYearLabel(expense.date);
   });
 
   protected requestDelete(): void {
@@ -71,7 +69,7 @@ export class ExpenseDetail {
     }
     this.deleteDialogOpen.set(false);
     this.deleteFailed.set(false);
-    this.removing = this.expense();
+    this.expenseBeingDeleted = this.expense();
     this.saving.set(true);
     let deleted = false;
     try {

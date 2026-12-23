@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DataStore } from '../../../data/data-store';
-import type { Category, Expense } from '../../../data/models';
-import { categoryColorVar } from '../../../data/values/color';
-import { formatMoney } from '../../../data/values/amount';
-import { Icon } from '../../../shared/icon/icon';
-import { expenseDateLabel } from '../../categories/category-detail/expense-date';
+import { DataStore } from '../../../../data/data-store';
+import type { Category, Expense } from '../../../../data/models';
+import { categoryColorVar } from '../../../../data/values/color/color';
+import { formatMoney } from '../../../../data/values/money/amount';
+import { Icon } from '../../../../shared/icon/icon';
+import { dayMonthLabel } from '../../../../data/values/dates/date-labels';
 import { expenseRowAriaLabel, expenseRowSubtitle } from './expense-row-label';
 
 @Component({
@@ -39,7 +39,7 @@ export class ExpenseRow {
     expenseRowAriaLabel({
       title: this.expense().title,
       amount: this.amount(),
-      dateLabel: this.dateLabel() ?? expenseDateLabel(this.expense().date),
+      dateLabel: this.dateLabel() ?? dayMonthLabel(this.expense().date),
     }),
   );
 }

@@ -1,12 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { DataStore } from '../../../data/data-store';
-import type { AppData, Expense } from '../../../data/models';
-import { createDefaultData } from '../../../data/storage/default-data';
-import { addDays, isoDate } from '../../../data/values/date';
-import { shortDateLabel } from './short-date-label';
-import { GoBack } from '../../../shared/go-back/go-back';
+import { DataStore } from '../../../../data/data-store';
+import type { AppData, Expense } from '../../../../data/models';
+import { createDefaultData } from '../../../../data/storage/default-data';
+import { addDays, isoDate } from '../../../../data/values/dates/date';
+import { dayShortMonthYearLabel } from '../../../../data/values/dates/date-labels';
+import { GoBack } from '../../../../shared/go-back/go-back';
 import { ExpenseForm } from './expense-form';
 
 const proto = HTMLDialogElement.prototype;
@@ -105,7 +105,7 @@ function render(options: RenderOptions = {}) {
     Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find(
       (b) => b.textContent?.trim() === 'Más',
     )!;
-  const dateButton = () => el.querySelector<HTMLButtonElement>('.expense-form__date')!;
+  const dateButton = () => el.querySelector<HTMLButtonElement>('.c-chip--grow')!;
   const datePicker = () => el.querySelector('dn-date-picker dialog')!;
   const setDate = (iso: string) => {
     (fixture.componentInstance as unknown as { setDraft(patch: { date: string }): void }).setDraft({
@@ -140,7 +140,7 @@ describe('ExpenseForm', () => {
     const { el, field, radios, dateButton } = render();
     expect(el.querySelector('h2')?.textContent).toContain('Añadir gasto');
     expect(field('amount').value).toBe('');
-    expect(dateButton().textContent).toContain(shortDateLabel(isoDate(new Date())));
+    expect(dateButton().textContent).toContain(dayShortMonthYearLabel(isoDate(new Date())));
     expect(el.querySelector('input[type="date"]')).toBeNull();
     expect(radios().some((r) => r.checked)).toBe(false);
   });
@@ -199,9 +199,9 @@ describe('ExpenseForm', () => {
     expect(dialog.hasAttribute('open')).toBe(true);
     dialog.querySelector<HTMLButtonElement>('button[aria-label="Siguientes"]')!.click();
     fixture.detectChanges();
-    const option = Array.from(
-      dialog.querySelectorAll<HTMLButtonElement>('.category-picker__option'),
-    ).find((b) => b.textContent?.includes('Extra 0'))!;
+    const option = Array.from(dialog.querySelectorAll<HTMLButtonElement>('.c-row')).find((b) =>
+      b.textContent?.includes('Extra 0'),
+    )!;
     option.click();
     fixture.detectChanges();
     expect(dialog.hasAttribute('open')).toBe(false);
@@ -241,7 +241,7 @@ describe('ExpenseForm', () => {
     yesterday.click();
     fixture.detectChanges();
     const expected = addDays(isoDate(new Date()), -1);
-    expect(dateButton().textContent).toContain(shortDateLabel(expected));
+    expect(dateButton().textContent).toContain(dayShortMonthYearLabel(expected));
     expect(yesterday.getAttribute('aria-pressed')).toBe('true');
     expect(dateButton().getAttribute('aria-pressed')).toBe('false');
     await submit();
@@ -264,7 +264,7 @@ describe('ExpenseForm', () => {
     fixture.detectChanges();
     expect(datePicker().hasAttribute('open')).toBe(false);
     expect(el.querySelector('dialog[open]')).toBeTruthy();
-    expect(dateButton().textContent).toContain(shortDateLabel(target));
+    expect(dateButton().textContent).toContain(dayShortMonthYearLabel(target));
     expect(dateButton().getAttribute('aria-pressed')).toBe(
       String(target !== today && target !== addDays(today, -1)),
     );
@@ -336,13 +336,14 @@ describe('ExpenseForm', () => {
       expect(field('title').value).toBe('Cine');
       expect(field('amount').value).toBe('12,50');
       expect(field('description').value).toBe('Con amigos');
-      expect(dateButton().textContent).toContain(shortDateLabel(isoDate(new Date())));
+      expect(dateButton().textContent).toContain(dayShortMonthYearLabel(isoDate(new Date())));
       expect(radios().find((r) => r.checked)?.value).toBe('leisure');
     });
 
     it('shows NotFound for an unknown id', () => {
       const { el } = render({ id: 'nope' });
-      expect(el.querySelector('dn-expense-form form')).toBeNull();
+      expect(el.querySelector('dn-not-found-message')).not.toBeNull();
+      expect(el.querySelector('#expense-form')).toBeNull();
       expect(el.querySelector('form')).toBeNull();
     });
 
@@ -387,15 +388,15 @@ describe('ExpenseForm', () => {
       fixture.detectChanges();
       more().click();
       fixture.detectChanges();
-      const names = Array.from(el.querySelectorAll('dn-category-picker .category-picker__name'));
+      const names = Array.from(el.querySelectorAll('dn-category-picker .c-row__title'));
       const texts = names.map((n) => n.textContent?.trim());
       expect(texts).toContain('Ocio');
       expect(texts).not.toContain('Piso');
-      const tags = el.querySelectorAll('dn-category-picker .category-picker__tag');
+      const tags = el.querySelectorAll('dn-category-picker .c-tag');
       expect(tags.length).toBe(1);
-      expect(
-        el.querySelector('dn-category-picker .category-picker__option--selected')?.textContent,
-      ).toContain('Archivada');
+      expect(el.querySelector('dn-category-picker .c-row--selected')?.textContent).toContain(
+        'Archivada',
+      );
     });
 
     it('says it could not save when updating fails', async () => {

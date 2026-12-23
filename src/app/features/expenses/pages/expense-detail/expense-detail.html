@@ -1,0 +1,92 @@
+@if (missing()) {
+  <dn-not-found-message />
+} @else {
+  <dn-dialog [open]="true" title="Gasto" (closed)="back()">
+    @if (store.status() === 'ready') {
+      @if (expense(); as current) {
+        <div class="l-flex l-flex--column l-flex--gap-8">
+          <section class="c-card">
+            <div class="l-flex l-flex--column l-flex--align-items-start l-flex--gap-3">
+              <dn-expense-amount class="g--align-self-stretch" [amount]="amount()" />
+              <h1 class="c-heading g--overflow-wrap-anywhere">{{ current.title }}</h1>
+              @if (category(); as cat) {
+                <div class="l-flex l-flex--wrap l-flex--align-items-center l-flex--gap-3">
+                  <span class="c-icon-badge" [style.--icon-badge-color]="colorVar()">
+                    <dn-icon [name]="cat.icon" />
+                  </span>
+                  <span class="g--font-weight-medium g--overflow-wrap-anywhere">{{
+                    cat.name
+                  }}</span>
+                  @if (cat.archived) {
+                    <span class="c-tag">Archivada</span>
+                  }
+                </div>
+              }
+              <time class="g--color-text-secondary" [attr.datetime]="current.date">
+                {{ dateLabel() }}
+              </time>
+              @if (current.description) {
+                <p
+                  class="c-message c-message--hint g--line-height-5 g--overflow-wrap-anywhere g--white-space-pre-line"
+                >
+                  {{ current.description }}
+                </p>
+              }
+            </div>
+          </section>
+
+          <div class="c-actions c-actions--grid">
+            <a dnButton variant="outline" [routerLink]="['/expenses', current.id, 'edit']"
+              >Editar</a
+            >
+            <button
+              dnButton
+              variant="outline"
+              type="button"
+              [disabled]="saving()"
+              (click)="requestDelete()"
+            >
+              <dn-icon class="button__icon" name="delete" />
+              Borrar
+            </button>
+          </div>
+          @if (deleteFailed()) {
+            <p class="c-message c-message--error" role="alert">No se ha podido borrar</p>
+          }
+        </div>
+      }
+    } @else if (store.status() === 'error') {
+      <p class="c-message c-message--error">No se han podido leer los datos</p>
+    }
+  </dn-dialog>
+
+  @if (expense(); as current) {
+    <dn-dialog
+      [open]="deleteDialogOpen()"
+      [title]="'¿Borrar ' + current.title + '?'"
+      (closed)="closeDeleteDialog()"
+    >
+      <p class="c-message g--color-text">Esta acción no se puede deshacer.</p>
+      <div dialogActions class="l-flex l-flex--wrap">
+        <button
+          dnButton
+          variant="danger"
+          type="button"
+          [disabled]="saving()"
+          (click)="confirmDelete()"
+        >
+          Borrar
+        </button>
+        <button
+          dnButton
+          variant="text"
+          type="button"
+          [disabled]="saving()"
+          (click)="closeDeleteDialog()"
+        >
+          Cancelar
+        </button>
+      </div>
+    </dn-dialog>
+  }
+}

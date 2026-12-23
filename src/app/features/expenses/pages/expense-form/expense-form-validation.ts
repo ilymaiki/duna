@@ -1,8 +1,8 @@
-import type { Category } from '../../../data/models';
-import type { ExpenseInput } from '../../../data/expenses/expenses';
-import { parseAmountInput } from '../../../data/values/amount';
-import { isValidIsoDate } from '../../../data/values/date';
-import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from '../../../data/values/name';
+import type { Category } from '../../../../data/models';
+import type { ExpenseInput } from '../../../../data/expenses/expenses';
+import { parseAmountInput } from '../../../../data/values/money/amount';
+import { isValidIsoDate } from '../../../../data/values/dates/date';
+import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from '../../../../data/values/text/name';
 
 export interface ExpenseFormValues {
   amount: string;

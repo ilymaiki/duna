@@ -1,9 +1,9 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { DataStore } from '../../../data/data-store';
-import type { Category, Expense } from '../../../data/models';
-import { createDefaultData } from '../../../data/storage/default-data';
+import { DataStore } from '../../../../data/data-store';
+import type { Category, Expense } from '../../../../data/models';
+import { createDefaultData } from '../../../../data/storage/default-data';
 import { ExpenseRow } from './expense-row';
 
 const category: Category = {

@@ -1,10 +1,10 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { DataStore } from '../../../data/data-store';
-import type { AppData } from '../../../data/models';
-import { createDefaultData } from '../../../data/storage/default-data';
-import { GoBack } from '../../../shared/go-back/go-back';
+import { DataStore } from '../../../../data/data-store';
+import type { AppData } from '../../../../data/models';
+import { createDefaultData } from '../../../../data/storage/default-data';
+import { GoBack } from '../../../../shared/go-back/go-back';
 import { ExpenseDetail } from './expense-detail';
 
 interface RenderOptions {
@@ -75,21 +75,21 @@ function render(options: RenderOptions = {}) {
 describe('ExpenseDetail', () => {
   it('shows amount, title, category and long date', () => {
     const { el } = render();
-    expect(el.querySelector('.expense-detail__amount')?.textContent).toContain('400,50');
+    expect(el.querySelector('dn-expense-amount')?.textContent).toContain('400,50');
     expect(el.querySelector('h1')?.textContent).toContain('Alquiler');
-    expect(el.querySelector('.expense-detail__category')?.textContent).toContain('Piso');
+    expect(el.querySelector('.c-card .l-flex--wrap')?.textContent).toContain('Piso');
     expect(el.querySelector('time')?.textContent).toContain('lunes, 14 de diciembre de 2026');
-    expect(el.querySelector('.expense-detail__category dn-icon')).not.toBeNull();
+    expect(el.querySelector('.c-card .l-flex--wrap dn-icon')).not.toBeNull();
     expect(el.textContent).not.toContain('Archivada');
   });
 
   it('shows the description only when there is one', () => {
-    expect(render().el.querySelector('.expense-detail__description')).toBeNull();
+    expect(render().el.querySelector('.c-card .g--white-space-pre-line')).toBeNull();
   });
 
   it('shows the description', () => {
     const { el } = render({ description: 'Pago de diciembre' });
-    expect(el.querySelector('.expense-detail__description')?.textContent).toContain(
+    expect(el.querySelector('.c-card .g--white-space-pre-line')?.textContent).toContain(
       'Pago de diciembre',
     );
   });
@@ -176,7 +176,8 @@ describe('ExpenseDetail', () => {
 
   it('renders the not found page for an unknown id', () => {
     const { el } = render({ id: 'nope' });
-    expect(el.querySelector('.expense-detail')).toBeNull();
+    expect(el.querySelector('dn-expense-amount')).toBeNull();
+    expect(el.querySelector('dn-not-found-message')).not.toBeNull();
   });
 
   it('shows the read error', () => {
@@ -188,6 +189,6 @@ describe('ExpenseDetail', () => {
   it('shows no content while loading', () => {
     const { el } = render({ status: 'loading' });
     expect(el.querySelector('h1')).toBeNull();
-    expect(el.querySelector('.expense-detail__error')).toBeNull();
+    expect(el.querySelector('.c-message--error')).toBeNull();
   });
 });

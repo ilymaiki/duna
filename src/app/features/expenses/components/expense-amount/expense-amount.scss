@@ -1,0 +1,18 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.expense-amount {
+  --expense-amount-chars: 8;
+  --expense-amount-digit-width: 0.7;
+
+  margin: 0;
+  font-family: var(--dn-sys-font-family-numeric);
+  font-size: min(
+    var(--dn-sys-font-size-12),
+    calc(100cqi / (var(--expense-amount-chars) * var(--expense-amount-digit-width)))
+  );
+  font-weight: var(--dn-sys-font-weight-semibold);
+  white-space: nowrap;
+}

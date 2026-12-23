@@ -1,5 +1,5 @@
 @if (missing()) {
-  <ng-container *ngComponentOutlet="notFound" />
+  <dn-not-found-message />
 } @else {
   <dn-dialog
     #dialog
@@ -9,12 +9,12 @@
     (closed)="cancel()"
   >
     @if (store.status() === 'ready') {
-      <form class="expense-form" id="expense-form" novalidate (submit)="save($event)">
+      <form id="expense-form" novalidate (submit)="save($event)">
         <div class="l-flex l-flex--column l-flex--gap-4">
-          <div class="l-flex l-flex--column l-flex--gap-2">
-            <div class="expense-form__heading">
-              <label class="expense-form__label" for="expense-form-title">Título</label>
-              <span class="expense-form__counter">{{ titleLength() }}/{{ maxTitle }}</span>
+          <div class="c-form-field">
+            <div class="c-form-field__heading">
+              <label class="c-form-field__label" for="expense-form-title">Título</label>
+              <span class="c-form-field__counter">{{ titleLength() }}/{{ maxTitle }}</span>
             </div>
             <input
               dnField
@@ -31,18 +31,18 @@
               (input)="onText('title', $event)"
             />
             @if (titleError(); as error) {
-              <p class="expense-form__error" id="expense-form-title-error" role="alert">
+              <p class="c-message c-message--error" id="expense-form-title-error" role="alert">
                 {{ error }}
               </p>
             }
           </div>
 
-          <div class="l-flex l-flex--column l-flex--gap-2">
-            <label class="expense-form__label" for="expense-form-amount"> Importe </label>
-            <div class="l-flex l-flex--align-items-center l-flex--gap-2">
+          <div class="c-form-field c-form-field--figure">
+            <label class="c-form-field__label" for="expense-form-amount"> Importe </label>
+            <div class="c-form-field__row">
               <input
                 dnField
-                class="expense-form__amount"
+                class="c-form-field__control"
                 id="expense-form-amount"
                 type="text"
                 inputmode="decimal"
@@ -56,19 +56,19 @@
                 [value]="amount()"
                 (input)="onText('amount', $event)"
               />
-              <span class="expense-form__symbol" aria-hidden="true">{{ symbol() }}</span>
+              <span class="c-form-field__symbol" aria-hidden="true">{{ symbol() }}</span>
             </div>
             @if (amountError(); as error) {
-              <p class="expense-form__error" id="expense-form-amount-error" role="alert">
+              <p class="c-message c-message--error" id="expense-form-amount-error" role="alert">
                 {{ error }}
               </p>
             }
           </div>
 
-          <div class="l-flex l-flex--column l-flex--gap-2">
-            <span class="expense-form__label" id="expense-form-category-label"> Categoría </span>
+          <div class="c-form-field">
+            <span class="c-form-field__label" id="expense-form-category-label"> Categoría </span>
             <div
-              class="expense-form__categories"
+              class="l-grid l-grid--2 l-grid--gap-2 l-grid--fill-odd"
               role="radiogroup"
               aria-required="true"
               aria-label="Categoría"
@@ -78,47 +78,47 @@
               "
             >
               @for (category of chips(); track category.id) {
-                <label
-                  class="expense-form__chip"
-                  [class.expense-form__chip--selected]="category.id === categoryId()"
-                  [style.--expense-form-chip-color]="category.color | categoryColor"
-                >
+                <label class="c-choice">
                   <input
-                    class="expense-form__chip-input"
+                    class="c-choice__input"
                     type="radio"
                     name="expense-form-category"
                     [value]="category.id"
                     [checked]="category.id === categoryId()"
                     (change)="setDraft({ categoryId: category.id })"
                   />
-                  <dn-icon [name]="category.icon" />
-                  <span class="expense-form__chip-name">{{ category.name }}</span>
+                  <span
+                    class="c-chip"
+                    [class.c-chip--selected]="category.id === categoryId()"
+                    [style.--chip-icon-color]="category.color | categoryColor"
+                  >
+                    <dn-icon class="c-chip__icon" [name]="category.icon" />
+                    <span class="c-chip__text">{{ category.name }}</span>
+                  </span>
                 </label>
               }
               <button
-                class="expense-form__chip expense-form__chip--more"
+                class="c-chip c-chip--neutral"
                 type="button"
                 aria-haspopup="dialog"
                 (click)="pickerOpen.set(true)"
               >
-                <dn-icon name="categories" />
-                <span class="expense-form__chip-name">Más</span>
+                <dn-icon class="c-chip__icon" name="categories" />
+                <span class="c-chip__text">Más</span>
               </button>
             </div>
             @if (categoryError(); as error) {
-              <p class="expense-form__error" id="expense-form-category-error" role="alert">
+              <p class="c-message c-message--error" id="expense-form-category-error" role="alert">
                 {{ error }}
               </p>
             }
           </div>
 
-          <div class="l-flex l-flex--column l-flex--gap-2">
-            <span class="expense-form__label" id="expense-form-date-label"> Fecha </span>
+          <div class="c-form-field">
+            <span class="c-form-field__label" id="expense-form-date-label"> Fecha </span>
             <div class="l-flex l-flex--align-items-center l-flex--gap-2">
               <button
-                dnButton
-                variant="outline"
-                class="expense-form__quick"
+                class="c-chip c-chip--inline"
                 type="button"
                 [attr.aria-pressed]="date() === today"
                 (click)="setDraft({ date: today })"
@@ -126,9 +126,7 @@
                 Hoy
               </button>
               <button
-                dnButton
-                variant="outline"
-                class="expense-form__quick"
+                class="c-chip c-chip--inline"
                 type="button"
                 [attr.aria-pressed]="date() === yesterday"
                 (click)="setDraft({ date: yesterday })"
@@ -136,9 +134,7 @@
                 Ayer
               </button>
               <button
-                dnButton
-                variant="outline"
-                class="expense-form__date"
+                class="c-chip c-chip--inline c-chip--grow"
                 type="button"
                 aria-haspopup="dialog"
                 [attr.aria-pressed]="date() !== today && date() !== yesterday"
@@ -147,29 +143,29 @@
                 (click)="datePickerOpen.set(true)"
               >
                 <dn-icon name="calendar" />
-                <span class="expense-form__date-text">{{ dateLabel() }}</span>
+                <span class="c-chip__text c-chip__text--figure">{{ dateLabel() }}</span>
               </button>
             </div>
             @if (dateError(); as error) {
-              <p class="expense-form__error" id="expense-form-date-error" role="alert">
+              <p class="c-message c-message--error" id="expense-form-date-error" role="alert">
                 {{ error }}
               </p>
             }
           </div>
 
-          <div class="l-flex l-flex--column l-flex--gap-2">
-            <div class="expense-form__heading">
-              <label class="expense-form__label" for="expense-form-description">
+          <div class="c-form-field">
+            <div class="c-form-field__heading">
+              <label class="c-form-field__label" for="expense-form-description">
                 Descripción
               </label>
-              <span class="expense-form__counter"
+              <span class="c-form-field__counter"
                 >{{ descriptionLength() }}/{{ maxDescription }}</span
               >
             </div>
             <textarea
               dnField
               id="expense-form-description"
-              class="expense-form__description"
+              class="c-form-field__control"
               rows="1"
               placeholder="Opcional"
               autocapitalize="sentences"
@@ -182,21 +178,25 @@
               (input)="onText('description', $event)"
             ></textarea>
             @if (descriptionError(); as error) {
-              <p class="expense-form__error" id="expense-form-description-error" role="alert">
+              <p
+                class="c-message c-message--error"
+                id="expense-form-description-error"
+                role="alert"
+              >
                 {{ error }}
               </p>
             }
           </div>
 
           @if (saveState() === 'failed') {
-            <p class="expense-form__error" role="alert">No se ha podido guardar</p>
+            <p class="c-message c-message--error" role="alert">No se ha podido guardar</p>
           }
         </div>
       </form>
     } @else if (store.status() === 'error') {
-      <p class="expense-form__error">No se han podido leer los datos</p>
+      <p class="c-message g--color-text">No se han podido leer los datos</p>
     }
-    <div dialogActions class="expense-form__actions">
+    <div dialogActions class="c-actions c-actions--end">
       <button dnButton variant="text" type="button" (click)="dialog.close()">Cancelar</button>
       <button
         dnButton
@@ -209,8 +209,8 @@
     </div>
   </dn-dialog>
   <dn-dialog [open]="confirmOpen()" title="¿Guardar cambios?" (closed)="closeConfirm()">
-    <p class="expense-form__dialog-text">{{ warningText() }}</p>
-    <div dialogActions class="expense-form__actions">
+    <p class="c-message">{{ warningText() }}</p>
+    <div dialogActions class="c-actions c-actions--end">
       <button dnButton type="button" (click)="confirmSave()">Guardar</button>
       <button dnButton variant="text" type="button" (click)="closeConfirm()">Cancelar</button>
     </div>

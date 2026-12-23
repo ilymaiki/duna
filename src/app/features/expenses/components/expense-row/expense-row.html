@@ -1,0 +1,16 @@
+<a
+  class="c-row c-row--roomy"
+  [routerLink]="['/expenses', expense().id]"
+  [attr.aria-label]="ariaLabel()"
+>
+  <span class="c-icon-badge" [style.--icon-badge-color]="colorVar()">
+    <dn-icon [name]="category().icon" />
+  </span>
+  <span class="c-row__body">
+    <span class="c-row__title">{{ expense().title }}</span>
+    @if (subtitle()) {
+      <span class="c-row__subtitle">{{ subtitle() }}</span>
+    }
+  </span>
+  <span class="c-row__value c-row__value--strong">{{ amount() }}</span>
+</a>

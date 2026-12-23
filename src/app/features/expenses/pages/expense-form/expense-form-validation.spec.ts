@@ -1,4 +1,4 @@
-import type { Category } from '../../../data/models';
+import type { Category } from '../../../../data/models';
 import { validateExpenseForm } from './expense-form-validation';
 
 const categories: Category[] = [

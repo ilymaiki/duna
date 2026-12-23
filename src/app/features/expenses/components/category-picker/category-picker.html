@@ -1,0 +1,68 @@
+<dn-dialog [open]="open()" title="Elegir categoría" (closed)="closed.emit()">
+  <div class="c-option-list">
+    <div class="c-search">
+      <dn-icon class="c-search__icon" name="search" />
+      <input
+        dnField
+        class="c-search__field"
+        type="search"
+        placeholder="Buscar categoría"
+        aria-label="Buscar categoría"
+        [value]="query()"
+        (input)="onQuery($event)"
+      />
+    </div>
+
+    @if (filtered().length > 0) {
+      <div class="c-list" [class.c-list--paged]="pagination.pageCount() > 1">
+        <div class="c-carousel">
+          <div class="c-carousel__track" [style.--carousel-page]="pagination.page()">
+            @for (pageOptions of pagination.pages(); track $index) {
+              <ul class="c-carousel__page" [attr.inert]="$index === pagination.page() ? null : ''">
+                @for (category of pageOptions; track category.id) {
+                  <li class="c-list__item">
+                    <button
+                      class="c-row"
+                      [class.c-row--selected]="category.id === selectedId()"
+                      type="button"
+                      [attr.aria-current]="category.id === selectedId() ? 'true' : null"
+                      (click)="choose(category.id)"
+                    >
+                      <span
+                        class="c-icon-badge c-icon-badge--shared-tint"
+                        [style.--icon-badge-color]="category.color | categoryColor"
+                      >
+                        <dn-icon [name]="category.icon" />
+                      </span>
+                      <span class="c-row__title c-row__title--grow">{{ category.name }}</span>
+                      @if (category.archived) {
+                        <span class="c-tag">Archivada</span>
+                      }
+                      @if (category.id === selectedId()) {
+                        <dn-icon class="c-row__icon c-row__icon--accent" name="check" />
+                      }
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
+      </div>
+    } @else {
+      <p class="c-message">
+        {{ hasQuery() ? 'No hay resultados' : 'No hay categorías' }}
+      </p>
+    }
+
+    @if (pagination.pageCount() > 1) {
+      <nav
+        dnPager
+        aria-label="Páginas de categorías"
+        [page]="pagination.page()"
+        [pageCount]="pagination.pageCount()"
+        (pageChange)="pagination.goTo($event)"
+      ></nav>
+    }
+  </div>
+</dn-dialog>

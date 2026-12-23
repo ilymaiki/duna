@@ -1,13 +1,12 @@
-import { monthKey } from '../../../data/values/month';
-import { compareMonthKeys } from '../../../data/values/period';
+import { dateParts } from '../../../../data/values/dates/date';
+import { monthKey } from '../../../../data/values/dates/month';
+import { compareMonthKeys } from '../../../../data/values/dates/period';
 
 function monthKeyOf(isoDate: string, startDay: number): string {
-  const [year, month, day] = isoDate.split('-').map(Number);
+  const [year, month, day] = dateParts(isoDate);
   return monthKey(new Date(year, month - 1, day), startDay);
 }
 
-// The app months, before the current one, that an edit changes: the one of the original date and the
-// one of the new date. Sorted and without duplicates; empty when both are in the current month or later.
 export function editWarningMonths(
   originalDate: string,
   newDate: string,
