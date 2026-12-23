@@ -1,0 +1,81 @@
+<div class="color-picker">
+  <div
+    class="l-grid l-grid--6 l-grid--gap-3 l-grid--justify-items-center"
+    role="radiogroup"
+    aria-label="Color"
+  >
+    @for (color of options; track color) {
+      <label class="c-choice c-choice--round" [class.c-choice--selected]="color === value()">
+        <input
+          class="c-choice__input"
+          type="radio"
+          [name]="groupName"
+          [value]="color"
+          [checked]="color === value()"
+          [attr.aria-label]="'Color ' + color"
+          (change)="select(color)"
+        />
+        <span class="c-choice__tile">
+          <span class="color-picker__swatch" [style.--color-picker-color]="colorVar(color)"></span>
+        </span>
+      </label>
+    }
+    <button
+      class="c-choice c-choice--round"
+      [class.c-choice--selected]="customSelected()"
+      type="button"
+      aria-label="Color personalizado"
+      [attr.aria-expanded]="open()"
+      (click)="toggleCustom()"
+    >
+      <span class="c-choice__tile">
+        <span
+          class="color-picker__swatch"
+          [class.color-picker__swatch--add]="!customSelected()"
+          [style.--color-picker-color]="customValue()"
+        ></span>
+      </span>
+    </button>
+  </div>
+
+  <div
+    class="color-picker__reveal"
+    [class.color-picker__reveal--open]="open()"
+    [attr.inert]="open() ? null : ''"
+  >
+    <div class="color-picker__clip">
+      <div class="c-card c-card--compact g--margin-block-end-3">
+        <div class="l-flex l-flex--column l-flex--gap-3">
+          <div
+            class="color-picker__area"
+            role="slider"
+            tabindex="0"
+            aria-label="Saturación y brillo"
+            [attr.aria-valuetext]="currentHex()"
+            [style.--color-picker-hue-color]="hueColor()"
+            (pointerdown)="onAreaPointer($event)"
+            (pointermove)="onAreaPointer($event)"
+            (keydown)="onAreaKey($event)"
+          >
+            <span
+              class="color-picker__thumb"
+              [style.left.%]="hsv().s * 100"
+              [style.top.%]="(1 - hsv().v) * 100"
+            ></span>
+          </div>
+          <input
+            class="color-picker__hue"
+            type="range"
+            min="0"
+            max="360"
+            step="1"
+            aria-label="Matiz"
+            [value]="hsv().h"
+            (input)="onHue($event)"
+          />
+          <span class="color-picker__hex">{{ currentHex() }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

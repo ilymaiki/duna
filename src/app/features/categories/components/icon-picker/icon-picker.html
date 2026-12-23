@@ -1,0 +1,26 @@
+<div
+  class="l-grid l-grid--6 l-grid--gap-3 l-grid--justify-items-center"
+  role="radiogroup"
+  aria-label="Icono"
+>
+  @for (option of options; track option.icon) {
+    <label
+      class="c-choice c-choice--square"
+      [class.c-choice--selected]="option.icon === value()"
+      [style.--choice-color]="colorVar()"
+    >
+      <input
+        class="c-choice__input"
+        type="radio"
+        [name]="groupName"
+        [value]="option.icon"
+        [checked]="option.icon === value()"
+        [attr.aria-label]="option.label"
+        (change)="select(option.icon)"
+      />
+      <span class="c-choice__tile">
+        <dn-icon [name]="option.icon" />
+      </span>
+    </label>
+  }
+</div>

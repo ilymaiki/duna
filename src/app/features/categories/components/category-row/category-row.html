@@ -1,0 +1,35 @@
+<a
+  class="c-row c-row--long-press"
+  [routerLink]="selecting() ? null : ['/categories', category().id]"
+  [attr.aria-pressed]="selecting() ? selected() : null"
+  (pointerdown)="pressStarted.emit()"
+  (pointerup)="pressEnded.emit()"
+  (pointerleave)="pressEnded.emit()"
+  (pointercancel)="pressEnded.emit()"
+  (contextmenu)="onContextMenu($event)"
+  (click)="chosen.emit($event)"
+>
+  <span
+    class="c-icon-badge c-icon-badge--shared-tint"
+    [style.--icon-badge-color]="category().color | categoryColor"
+  >
+    <dn-icon [name]="category().icon" />
+  </span>
+  @if (spent() !== null) {
+    <span class="c-row__body c-row__body--split">
+      <span class="c-row__title">{{ category().name }}</span>
+      <span class="c-row__value c-row__value--figure">{{ spent() }}</span>
+    </span>
+  } @else {
+    <span class="c-row__title">{{ category().name }}</span>
+  }
+  @if (pinned()) {
+    <dn-icon class="c-row__icon c-row__icon--category" name="pin" aria-hidden="true" />
+    <span class="g--sr-only">Fijada</span>
+  }
+  @if (selected()) {
+    <dn-icon class="c-row__icon c-row__icon--accent" name="check" />
+  } @else {
+    <dn-icon class="c-row__icon" name="chevron" />
+  }
+</a>

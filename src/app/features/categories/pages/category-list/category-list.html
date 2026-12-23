@@ -1,0 +1,118 @@
+<main>
+  <div class="l-page-header l-page-header--wrap">
+    <h1 class="c-heading">Categorías</h1>
+    @if (selecting()) {
+      <div class="l-flex l-flex--align-items-center l-flex--gap-2">
+        <span class="g--min-inline-size-2ch g--text-align-center g--font-weight-semibold">{{
+          selected().length
+        }}</span>
+        <button
+          dnButton
+          variant="icon"
+          type="button"
+          aria-label="Borrar seleccionadas"
+          [disabled]="deleting()"
+          (click)="requestDelete()"
+        >
+          <dn-icon name="delete" />
+        </button>
+        <button
+          dnButton
+          variant="icon"
+          type="button"
+          aria-label="Cancelar selección"
+          (click)="clearSelection()"
+        >
+          <dn-icon name="close" />
+        </button>
+      </div>
+    } @else {
+      <a dnButton class="button--compact" routerLink="/categories/new">
+        <dn-icon class="button__icon" name="add" />
+        Nueva categoría
+      </a>
+    }
+  </div>
+
+  @if (store.status() === 'ready') {
+    <div class="l-flex l-flex--column l-flex--gap-6">
+      <dn-category-sort-menu [sortKey]="sortKey()" (sortKeyChange)="chooseSort($event)" />
+
+      <section aria-label="Categorías">
+        @if (groups().active.length > 0) {
+          <div class="c-carousel c-carousel--bleed">
+            <div class="c-carousel__track" [style.--carousel-page]="pagination.page()">
+              @for (pageRows of pagination.pages(); track $index) {
+                <ul
+                  class="c-carousel__page"
+                  [attr.inert]="$index === pagination.page() ? null : ''"
+                >
+                  @for (row of pageRows; track row.id) {
+                    <li
+                      dnCategoryRow
+                      [category]="row"
+                      [spent]="row.spent"
+                      [pinned]="row.shortcut"
+                      [holdable]="true"
+                      [selecting]="selecting()"
+                      [selected]="isSelected(row.id)"
+                      [locked]="selecting() && !row.deletable"
+                      (pressStarted)="startPress(row)"
+                      (pressEnded)="cancelPress()"
+                      (chosen)="onRowClick($event, row)"
+                    ></li>
+                  }
+                </ul>
+              }
+            </div>
+          </div>
+        } @else {
+          <p class="c-message">No hay categorías activas</p>
+        }
+
+        @if (pagination.pageCount() > 1) {
+          <nav
+            dnPager
+            class="g--margin-block-start-3"
+            aria-label="Páginas de categorías"
+            [page]="pagination.page()"
+            [pageCount]="pagination.pageCount()"
+            (pageChange)="pagination.goTo($event)"
+          ></nav>
+        }
+
+        @if (deleteFailed()) {
+          <p class="c-message c-message--error" role="alert">No se han podido borrar todas</p>
+        }
+      </section>
+
+      @if (groups().archived.length > 0) {
+        <a class="c-row c-row--quiet" routerLink="/categories/archived">
+          <span class="l-flex__area-grow">Archivadas</span>
+          <span class="g--flex-none">{{ groups().archived.length }}</span>
+          <dn-icon class="c-row__icon" name="chevron" />
+        </a>
+      }
+    </div>
+
+    <dn-dialog
+      [open]="deleteDialogOpen()"
+      [title]="
+        selected().length === 1
+          ? '¿Borrar 1 categoría?'
+          : '¿Borrar ' + selected().length + ' categorías?'
+      "
+      (closed)="closeDeleteDialog()"
+    >
+      <p class="c-message g--color-text">Esta acción no se puede deshacer.</p>
+      <div dialogActions class="c-actions c-actions--fill">
+        <button dnButton variant="danger" type="button" (click)="confirmDelete()">Borrar</button>
+        <button dnButton variant="text" type="button" (click)="closeDeleteDialog()">
+          Cancelar
+        </button>
+      </div>
+    </dn-dialog>
+  } @else if (store.status() === 'error') {
+    <p class="c-message c-message--error">No se han podido leer los datos</p>
+  }
+</main>

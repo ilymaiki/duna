@@ -1,0 +1,22 @@
+<main>
+  <div class="l-page-header l-page-header--wrap">
+    <a dnButton variant="icon" routerLink="/categories" aria-label="Volver">
+      <dn-icon name="back" />
+    </a>
+    <h1 class="c-heading">Archivadas</h1>
+  </div>
+
+  @if (store.status() === 'ready') {
+    @if (archived().length > 0) {
+      <ul class="c-list c-list--loose g--padding-block-3 g--padding-inline-4">
+        @for (row of archived(); track row.id) {
+          <li dnCategoryRow [category]="row"></li>
+        }
+      </ul>
+    } @else {
+      <p class="c-message">No hay categorías archivadas</p>
+    }
+  } @else if (store.status() === 'error') {
+    <p class="c-message c-message--error">No se han podido leer los datos</p>
+  }
+</main>

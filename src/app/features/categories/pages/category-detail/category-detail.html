@@ -1,0 +1,189 @@
+@if (missing()) {
+  <dn-not-found-message />
+} @else {
+  <dn-dialog [open]="true" title="Categoría" (closed)="back()">
+    @if (store.status() === 'ready') {
+      @if (category(); as current) {
+        <div class="l-flex l-flex--column l-flex--gap-8">
+          <section class="c-card g--flex-none">
+            <div class="l-flex l-flex--column l-flex--gap-6">
+              <div class="l-flex l-flex--align-items-start l-flex--gap-3">
+                <span class="c-icon-badge" [style.--icon-badge-color]="colorVar()">
+                  <dn-icon [name]="current.icon" />
+                </span>
+                <div class="l-flex__area-grow">
+                  <div class="l-flex l-flex--column l-flex--align-items-start l-flex--gap-3">
+                    <h1 class="c-heading g--overflow-wrap-anywhere">{{ current.name }}</h1>
+                    @if (current.archived) {
+                      <span class="c-tag">Archivada</span>
+                    }
+                    @if (current.description) {
+                      <p
+                        class="c-message c-message--hint c-message--clamp g--line-height-5 g--overflow-wrap-anywhere"
+                      >
+                        {{ current.description }}
+                      </p>
+                    }
+                  </div>
+                </div>
+              </div>
+              @if (summary(); as month) {
+                <dn-category-card
+                  [category]="month"
+                  [currency]="currency()"
+                  [moneyFormat]="moneyFormat()"
+                  [bare]="true"
+                />
+              }
+            </div>
+          </section>
+
+          <section
+            class="l-flex l-flex--column l-flex--gap-4"
+            aria-labelledby="category-detail-expenses"
+          >
+            <div class="l-page-header l-page-header--margin-block-end-0 g--flex-none">
+              <h2 class="c-heading c-heading--section" id="category-detail-expenses">
+                Gastos del mes
+              </h2>
+              @if (!current.archived) {
+                <a
+                  dnButton
+                  variant="icon"
+                  aria-label="Añadir gasto"
+                  [routerLink]="['/expenses/new']"
+                  [queryParams]="{ category: current.id }"
+                >
+                  <dn-icon name="add" />
+                </a>
+              }
+            </div>
+            @if (expenses().length === 0) {
+              <p class="c-message">Aún no hay gastos este mes</p>
+            }
+            @if (expenses().length > 0 || hasHistory()) {
+              <ul class="c-list">
+                @for (expense of visibleExpenses(); track expense.expense.id) {
+                  <li class="c-list__item">
+                    <dn-expense-row
+                      [expense]="expense.expense"
+                      [category]="current"
+                      [dateLabel]="expense.dateLabel"
+                    />
+                  </li>
+                }
+                @if (hasHistory()) {
+                  <li class="c-list__item">
+                    <a
+                      class="c-row c-row--roomy"
+                      [routerLink]="['/history']"
+                      [queryParams]="{ category: current.id }"
+                    >
+                      <span class="c-row__title c-row__title--grow">Ver historial</span>
+                      <dn-icon class="c-row__icon" name="chevron" />
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <div class="c-actions c-actions--grid g--flex-none">
+            <a
+              [class.c-actions__wide]="!canDelete() && !current.archived"
+              dnButton
+              [routerLink]="['/categories', current.id, 'edit']"
+              >Editar</a
+            >
+            @if (!current.archived) {
+              <button
+                dnButton
+                variant="outline"
+                type="button"
+                [disabled]="saving() || (!pinned() && pinsFull())"
+                (click)="togglePin()"
+              >
+                {{ pinned() ? 'Quitar de fijadas' : 'Fijar' }}
+              </button>
+            }
+            @if (current.archived) {
+              <button
+                dnButton
+                variant="outline"
+                type="button"
+                [disabled]="saving()"
+                (click)="unarchive()"
+              >
+                Desarchivar
+              </button>
+            } @else {
+              <button
+                dnButton
+                variant="outline"
+                type="button"
+                [disabled]="saving()"
+                (click)="archive()"
+              >
+                Archivar
+              </button>
+            }
+            @if (canDelete()) {
+              <button
+                [class.c-actions__wide]="current.archived"
+                dnButton
+                variant="outline"
+                type="button"
+                [disabled]="saving()"
+                (click)="requestDelete()"
+              >
+                <dn-icon class="button__icon" name="delete" />
+                Borrar
+              </button>
+            }
+          </div>
+          @if (!current.archived && !pinned() && pinsFull()) {
+            <p class="c-message c-message--hint">Ya tienes el máximo de categorías fijadas</p>
+          }
+          @if (saveFailed()) {
+            <p class="c-message c-message--error" role="alert">No se ha podido guardar</p>
+          }
+          @if (deleteFailed()) {
+            <p class="c-message c-message--error" role="alert">No se ha podido borrar</p>
+          }
+        </div>
+      }
+    } @else if (store.status() === 'error') {
+      <p class="c-message c-message--error">No se han podido leer los datos</p>
+    }
+  </dn-dialog>
+
+  @if (category(); as current) {
+    <dn-dialog
+      [open]="archiveDialogOpen()"
+      [title]="'¿Archivar ' + current.name + '?'"
+      (closed)="closeArchiveDialog()"
+    >
+      <p class="c-message g--color-text">Saldrá de tus fijadas.</p>
+      <div dialogActions class="l-flex l-flex--wrap">
+        <button dnButton type="button" (click)="confirmArchive()">Archivar</button>
+        <button dnButton variant="text" type="button" (click)="closeArchiveDialog()">
+          Cancelar
+        </button>
+      </div>
+    </dn-dialog>
+
+    <dn-dialog
+      [open]="deleteDialogOpen()"
+      [title]="'¿Borrar ' + current.name + '?'"
+      (closed)="closeDeleteDialog()"
+    >
+      <p class="c-message g--color-text">Esta acción no se puede deshacer.</p>
+      <div dialogActions class="l-flex l-flex--wrap">
+        <button dnButton variant="danger" type="button" (click)="confirmDelete()">Borrar</button>
+        <button dnButton variant="text" type="button" (click)="closeDeleteDialog()">
+          Cancelar
+        </button>
+      </div>
+    </dn-dialog>
+  }
+}

@@ -1,0 +1,154 @@
+@if (missing()) {
+  <dn-not-found-message />
+} @else if (pinOffer(); as offer) {
+  <dn-dialog #pinDialog [open]="true" title="¿Fijar categoría?" (closed)="declinePin()">
+    <p class="c-message g--color-text">
+      «{{ offer.name }}» ya está creada. ¿Quieres fijarla en Inicio?
+    </p>
+    <div dialogActions class="c-actions c-actions--end">
+      <button dnButton variant="text" type="button" (click)="pinDialog.close()">No</button>
+      <button dnButton type="button" [disabled]="pinning()" (click)="confirmPin()">Sí</button>
+    </div>
+  </dn-dialog>
+} @else {
+  <dn-dialog
+    #dialog
+    [open]="true"
+    [title]="isEdit ? 'Editar categoría' : 'Nueva categoría'"
+    (closed)="cancel()"
+  >
+    @if (store.status() === 'ready') {
+      <form id="category-form" novalidate (submit)="save($event)">
+        <div class="l-flex l-flex--column l-flex--gap-6">
+          <div class="l-grid l-grid--fixed-end l-grid--gap-3 l-grid--align-items-start">
+            <div class="c-form-field c-form-field--loose">
+              <div class="c-form-field__heading">
+                <label class="c-form-field__label" for="category-form-name"> Nombre </label>
+                <span class="c-form-field__counter">{{ nameLength() }}/{{ maxName }}</span>
+              </div>
+              <input
+                dnField
+                id="category-form-name"
+                type="text"
+                autocapitalize="sentences"
+                enterkeyhint="next"
+                required
+                [attr.aria-invalid]="nameError() !== null"
+                [attr.aria-describedby]="nameError() !== null ? 'category-form-name-error' : null"
+                [attr.maxlength]="maxName"
+                [value]="name()"
+                (input)="onText('name', $event)"
+              />
+              @if (nameError(); as error) {
+                <p class="c-message c-message--error" id="category-form-name-error" role="alert">
+                  {{ error }}
+                </p>
+              }
+            </div>
+
+            <div class="c-form-field c-form-field--loose">
+              <label class="c-form-field__label" for="category-form-limit">Límite del mes</label>
+              <div class="c-form-field__row">
+                <input
+                  dnField
+                  id="category-form-limit"
+                  type="text"
+                  inputmode="decimal"
+                  enterkeyhint="done"
+                  placeholder="Sin límite"
+                  [attr.aria-invalid]="limitError() !== null"
+                  [attr.aria-describedby]="
+                    limitError() !== null ? 'category-form-limit-error' : null
+                  "
+                  [value]="limit()"
+                  (input)="onText('limit', $event)"
+                />
+                <span class="c-form-field__symbol" aria-hidden="true">{{ symbol() }}</span>
+              </div>
+              @if (limitError(); as error) {
+                <p class="c-message c-message--error" id="category-form-limit-error" role="alert">
+                  {{ error }}
+                </p>
+              }
+            </div>
+          </div>
+
+          @if (showShortcut) {
+            <div class="l-flex l-flex--column l-flex--gap-3">
+              <div class="c-row c-row--flush">
+                <label class="c-row__body" for="category-form-shortcut"> Añadir a fijadas </label>
+                <input
+                  dnSwitch
+                  id="category-form-shortcut"
+                  type="checkbox"
+                  [attr.aria-describedby]="shortcutsFull() ? 'category-form-shortcut-note' : null"
+                  [disabled]="shortcutsFull()"
+                  [checked]="shortcut()"
+                  (change)="onShortcut($event)"
+                />
+              </div>
+              @if (shortcutsFull()) {
+                <p class="c-message c-message--hint" id="category-form-shortcut-note">
+                  Ya tienes {{ maxShortcuts }} fijadas
+                </p>
+              }
+            </div>
+          }
+
+          <div class="l-flex l-flex--column l-flex--gap-3">
+            <dn-icon-picker
+              [value]="icon()"
+              [color]="color()"
+              (valueChange)="setDraft({ icon: $event })"
+            />
+          </div>
+
+          <div class="l-flex l-flex--column l-flex--gap-3">
+            <dn-color-picker [value]="color()" (valueChange)="setDraft({ color: $event })" />
+          </div>
+
+          <div class="c-form-field c-form-field--loose">
+            <div class="c-form-field__heading">
+              <label class="c-form-field__label" for="category-form-description">Descripción</label>
+              <span class="c-form-field__counter"
+                >{{ descriptionLength() }}/{{ maxDescription }}</span
+              >
+            </div>
+            <textarea
+              dnField
+              id="category-form-description"
+              class="c-form-field__control"
+              rows="1"
+              placeholder="Opcional"
+              autocapitalize="sentences"
+              [attr.maxlength]="maxDescription"
+              [attr.aria-invalid]="descriptionError() !== null"
+              [value]="description()"
+              (input)="onText('description', $event)"
+            ></textarea>
+            @if (descriptionError(); as error) {
+              <p class="c-message c-message--error" role="alert">{{ error }}</p>
+            }
+          </div>
+
+          @if (saveState() === 'failed') {
+            <p class="c-message c-message--error" role="alert">No se ha podido guardar</p>
+          }
+        </div>
+      </form>
+    } @else if (store.status() === 'error') {
+      <p class="c-message g--color-text">No se han podido leer los datos</p>
+    }
+    <div dialogActions class="c-actions c-actions--end">
+      <button dnButton variant="text" type="button" (click)="dialog.close()">Cancelar</button>
+      <button
+        dnButton
+        type="submit"
+        form="category-form"
+        [disabled]="saveState() === 'saving' || store.status() !== 'ready'"
+      >
+        Guardar
+      </button>
+    </div>
+  </dn-dialog>
+}
