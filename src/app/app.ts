@@ -5,7 +5,7 @@ import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { filter, map } from 'rxjs';
 import { AppHeader } from './shared/app-header/app-header';
-import { OpenDialogs } from './shared/dialog/open-dialogs';
+import { cameFromHomeDialog, OpenDialogs } from './shared/dialog/open-dialogs';
 import { GoBack } from './shared/go-back/go-back';
 import { BackgroundPage } from './shared/modal-layout/background-page';
 import { TabBar } from './shared/tab-bar/tab-bar';
@@ -18,15 +18,10 @@ export function frameFor(url: string): Frame {
 
 export type BackAction = 'back' | 'home' | 'home-edit' | 'exit';
 
-function isFromHome(url: string): boolean {
-  const query = url.split('#')[0].split('?')[1] ?? '';
-  return new URLSearchParams(query).get('from') === 'home';
-}
-
 export function backAction(url: string): BackAction {
   const path = url.split(/[?#]/)[0];
   if (/^\/categories\/[^/]/.test(path)) {
-    return isFromHome(url) ? 'home-edit' : 'back';
+    return cameFromHomeDialog(url) ? 'home-edit' : 'back';
   }
   return path !== '/' && frameFor(url) === 'tabs' ? 'home' : 'exit';
 }

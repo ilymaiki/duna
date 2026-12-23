@@ -1,22 +1,23 @@
 import { Routes } from '@angular/router';
 import { leaveDialogs } from './shared/dialog/leave-dialogs';
 import { ModalLayout } from './shared/modal-layout/modal-layout';
-import { onlyBeforeWelcome, requireWelcome } from './features/welcome/welcome-guards';
+import { onlyBeforeWelcome, requireWelcome } from './features/welcome/logic/welcome-guards';
 
-const notFound = () => import('./features/not-found/not-found').then((m) => m.NotFound);
+const notFound = () =>
+  import('./features/not-found/pages/not-found/not-found').then((m) => m.NotFound);
 
 const categoryForm = () =>
-  import('./features/categories/category-form/category-form').then((m) => m.CategoryForm);
+  import('./features/categories/pages/category-form/category-form').then((m) => m.CategoryForm);
 
 const expenseForm = () =>
-  import('./features/expenses/expense-form/expense-form').then((m) => m.ExpenseForm);
+  import('./features/expenses/pages/expense-form/expense-form').then((m) => m.ExpenseForm);
 
 export const routes: Routes = [
   {
     path: 'welcome',
     title: 'Bienvenida',
     canActivate: [onlyBeforeWelcome],
-    loadComponent: () => import('./features/welcome/welcome').then((m) => m.Welcome),
+    loadComponent: () => import('./features/welcome/pages/welcome/welcome').then((m) => m.Welcome),
   },
   {
     path: '',
@@ -27,19 +28,21 @@ export const routes: Routes = [
         pathMatch: 'full',
         title: 'DUNA',
         canDeactivate: [leaveDialogs],
-        loadComponent: () => import('./features/home/home').then((m) => m.Home),
+        loadComponent: () => import('./features/home/pages/home/home').then((m) => m.Home),
       },
       {
         path: 'categories',
         title: 'Categorías',
         loadComponent: () =>
-          import('./features/categories/category-list/category-list').then((m) => m.CategoryList),
+          import('./features/categories/pages/category-list/category-list').then(
+            (m) => m.CategoryList,
+          ),
       },
       {
         path: 'categories/archived',
         title: 'Archivadas',
         loadComponent: () =>
-          import('./features/categories/category-archived/category-archived').then(
+          import('./features/categories/pages/category-archived/category-archived').then(
             (m) => m.CategoryArchived,
           ),
       },
@@ -64,7 +67,7 @@ export const routes: Routes = [
             title: 'Gasto',
             canDeactivate: [leaveDialogs],
             loadComponent: () =>
-              import('./features/expenses/expense-detail/expense-detail').then(
+              import('./features/expenses/pages/expense-detail/expense-detail').then(
                 (m) => m.ExpenseDetail,
               ),
           },
@@ -79,7 +82,7 @@ export const routes: Routes = [
             title: 'Categoría',
             canDeactivate: [leaveDialogs],
             loadComponent: () =>
-              import('./features/categories/category-detail/category-detail').then(
+              import('./features/categories/pages/category-detail/category-detail').then(
                 (m) => m.CategoryDetail,
               ),
           },
@@ -94,12 +97,14 @@ export const routes: Routes = [
       {
         path: 'history',
         title: 'Historial',
-        loadComponent: () => import('./features/history/history').then((m) => m.History),
+        loadComponent: () =>
+          import('./features/history/pages/history/history').then((m) => m.History),
       },
       {
         path: 'settings',
         title: 'Ajustes',
-        loadComponent: () => import('./features/settings/settings').then((m) => m.Settings),
+        loadComponent: () =>
+          import('./features/settings/pages/settings/settings').then((m) => m.Settings),
       },
       { path: '**', title: 'Página no encontrada', loadComponent: notFound },
     ],

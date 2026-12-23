@@ -3,14 +3,11 @@
 }
 
 .app {
-  --app-background: var(--dn-sys-color-background);
-  --app-text-color: var(--dn-sys-color-text);
-  --app-header-size: var(--dn-sys-size-app-header);
-  --app-tab-bar-size: var(--dn-sys-size-tab-bar);
+  --app-header-size: var(--dn-sys-size-14);
+  --app-tab-bar-size: var(--dn-sys-size-16);
   --app-tab-bar-float: var(--dn-sys-space-2);
   --app-padding-block: var(--dn-sys-space-4);
-  --app-padding-end-block: var(--dn-sys-space-6);
-  --app-min-block-size: var(--dn-sys-size-screen);
+  --app-padding-end-block: var(--dn-sys-space-8);
 
   --app-privateState-padding-start: calc(
     env(safe-area-inset-top) + var(--app-header-size) + var(--app-padding-block)
@@ -23,9 +20,9 @@
   --app-privateState-padding-inline-end: env(safe-area-inset-right);
 
   display: block;
-  min-block-size: var(--app-min-block-size);
-  background: var(--app-background);
-  color: var(--app-text-color);
+  min-block-size: var(--dn-sys-size-screen);
+  background: var(--dn-sys-color-background);
+  color: var(--dn-sys-color-text);
 
   &--full {
     --app-privateState-padding-start: 0;
@@ -36,7 +33,7 @@
 
   &__content {
     box-sizing: border-box;
-    min-block-size: var(--app-min-block-size);
+    min-block-size: var(--dn-sys-size-screen);
     padding-block: var(--app-privateState-padding-start) var(--app-privateState-padding-end);
     padding-inline: var(--app-privateState-padding-inline-start)
       var(--app-privateState-padding-inline-end);
