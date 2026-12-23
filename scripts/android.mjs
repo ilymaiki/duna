@@ -5,7 +5,7 @@ import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
-export const PORT = 4200;
+export const PORT = 4620;
 export const URL_LOCAL = `http://127.0.0.1:${PORT}`;
 export const APP_ID = 'io.github.ilymaiki.duna';
 

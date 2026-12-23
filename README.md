@@ -26,7 +26,7 @@ Requires Node.js 22.12+ and npm 11.
 
 ```bash
 npm install
-npm start      # http://localhost:4200
+npm start      # http://localhost:4620
 npm test
 ```
 

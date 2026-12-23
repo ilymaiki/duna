@@ -59,6 +59,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4620
+          },
           "configurations": {
             "production": {
               "buildTarget": "duna:build:production"
