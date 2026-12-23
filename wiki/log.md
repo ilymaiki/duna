@@ -1,5 +1,43 @@
 # Log
 
+## [2026-12-23] schema | carpetas de `shared/`
+- `schema/frontend/arch.md`: `pagination/`, `pager/` y `long-press/` en el árbol.
+
+## [2026-12-23] update | paginación y pulsación larga, en `shared/`
+- `design-system.md`: `createPagination`, `nav[dnPager]` y `createLongPress`. `features/{expenses,history}/index.md`: enlazan ahí; desaparece `chip-pages.ts`. El comportamiento no cambia.
+
+## [2026-12-23] update | features en `pages/`, `components/` y `logic/`
+- `features/*/index.md` y `design-system.md`: rutas de ficheros nuevas; `dn-not-found-message`, `matchingExpenses`, `buildCategoryListGroups`, `settings-options.ts`, `cameFromHomeDialog`, `shared/keyboard/` y los porqués que estaban en comentarios del código. ADR nuevo en `expenses` (`expense-row`).
+- Corregidos desfases con el código: el formulario de categoría es un modal (ADR reescrito), «Archivadas» tiene ruta propia y el listado permite borrar varias, textos de «fijadas», 12 iconos de categoría, frases y easter eggs del saludo, ejemplos del título del gasto, orden de Ajustes y sus cuatro desplegables.
+- ADR: reescrito en `home` el de la 404; quitado en `settings` el sustituido «Ajustes no se desplaza»; recolocados los que estaban bajo «Pendiente».
+- `index.md`: líneas de Ajustes e Historial iguales a su `description`.
+
+## [2026-12-23] update | data: dominios, `values/` por temas y `DataStore` como fachada
+- `features/data/index.md`: carpetas por dominios, `DataStore` con funciones puras y `commit`, textos de fecha (`date-labels.ts`), límites y resumen del mes; ADR nuevo. Corregidos las longitudes de texto, los colores (1–11 o hex) y las mutaciones que faltaban.
+- `features/{categories,expenses,history,home}/index.md`: nombres de funciones y rutas de fechas, límites y resumen. El JSON y su clave no cambian.
+
+## [2026-12-23] update | páginas sin `.scss`: componentes de feature
+- `features/{home,categories,expenses,settings}/index.md`: componentes nuevos (`dn-month-card`, `dn-shortcut-list`, `dn-category-row`, `dn-category-sort-menu`, `dn-expense-amount`, `dn-erase-data-dialog`, `dn-author-links`, `dn-profile-name`, `dn-not-found-illustration`). Reescrito en `home` el modo edición y puesto al día con los textos «Fijadas»; quitado el pendiente de `home.scss`. `welcome`: sin estilos propios.
+- `design-system.md`: catálogo sin lo podado y con lo nuevo (`row-danger`, `button--compact`, `l-page--flush/--fit`, `c-row`, `c-message`, utilidades generadas) y diferencias conservadas en «Pendiente».
+- Cambios visibles: «Hoy» y «Ayer» ~2 px más anchos; el asa de la vista previa al arrastrar ya no salta ni se oscurece; el foco de teclado de «Archivadas» y «Ver historial» es el contorno de `c-row`.
+
+## [2026-12-23] update | estilos: catálogo de bloques y layouts
+- `design-system.md`: catálogo de bloques `c-` y layouts `l-`, `button__icon`, y qué bloques usan `dn-select`, `dn-expense-row` y los componentes del Historial. Pendiente: la opción de «Ordenar por» mide 40 px.
+- `features/{home,categories,expenses}/index.md`: barra compacta de 8 px, rejillas y casillas de los selectores, foco de la fila de gasto e insignias de «Elegir categoría». En `home`, corregido el título del modal: «Añadir fijada».
+
+## [2026-12-23] update | estilos: escalas en px y paleta por gamas
+- `design-system.md`: temas como gama y tono de `$palette`, y qué paso de cada escala usa la app. Quitadas la escala del acento y las tablas de tokens anteriores. Cambios visibles: botón con radio 16 px, barra gruesa 12 px, trazos de 2 y 4 px, desactivado al 40 %, tintes de foco al 15 %, duraciones de 600 y 400 ms y «Límite del mes» 8 px más ancho.
+- Decisiones de `design-system.md`: el tono por defecto es Oscuro (decía «Sistema»); reescritas las de acento, botón, fuentes, tema claro, `dn-select` y fundido de tono; quitadas las de Fraunces (queda como descartada) y «más contraste entre capas».
+- `features/{home,categories,expenses,history,settings}/index.md`: nombres y valores de los tokens. Reescrita en `settings` la decisión del alto de `dn-select`.
+
+## [2026-12-23] schema | reglas de estilos, estructura y nombres
+- `schema/frontend/`: `styles.md` y `arch.md` reescritos, `naming.md` escrito y `recipes.md` ampliado (recetas, «Qué no se hace» y «Lista de revisión»). El código todavía no se ha adaptado a ellas.
+- `CLAUDE.md`: «Tema oscuro siempre» pasa a dos temas, claro y oscuro, más «Sistema». `overview.md`, al día.
+- `features/data/index.md`: corregido, el tono por defecto es `dark` (lo decía `system` en dos sitios), y los valores de `color` (1-11 o hexadecimal, no 1-8).
+
+## [2026-12-23] update | scripts para probar en el móvil
+- `npm run android` y `npm run android:stop` pasan a `scripts/`, en vez de `raw/scripts/`. `overview.md` explica cómo funcionan en «Probar en el móvil».
+
 ## [2026-12-22] update | categories, expenses: formularios sin `*`
 - Fuera los asteriscos; los campos obligatorios se siguen validando.
 

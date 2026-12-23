@@ -12,13 +12,30 @@ La idea original, con backend, está en `raw/idea-deprecated.md`; los cambios, e
 ## Stack
 
 - Angular (TypeScript, SASS), sin Angular Material ni Ionic. Componentes propios `dn-*`.
-- Capacitor para generar el APK. Release en GitHub. Para probar en el móvil por USB con recarga en vivo: `npm run android` (`raw/scripts/iniciar-dev.mjs`; se para con `npm run android:stop`, que es `raw/scripts/cerrar-dev.mjs`). Arranca `ng serve` (o reutiliza el que ya esté en el 4200), elige el móvil físico, hace `adb reverse` del puerto 4200 e instala la app apuntando a `http://localhost:4200`: la app sirve la web desde `ng serve`, no la copia de la APK. Con varios móviles se pasa `npm run android -- --target <id>`.
+- Capacitor para generar el APK. Release en GitHub. Para probarla en el móvil, ver [Probar en el móvil](#probar-en-el-móvil).
 - `@capacitor/preferences`: un único JSON local, con exportar e importar como copia de seguridad.
 - `@angular/cdk`, solo `drag-drop` (reordenar los accesos directos de Inicio). No es una librería de UI.
 - Tests con Vitest, solo de lógica.
 
-Las reglas globales (importes como texto en el JSON y céntimos en memoria, campos en inglés, tema claro de duna, estilos) están en `schema/frontend/`. Las
+Las reglas globales (importes como texto en el JSON y céntimos en memoria, campos en inglés, temas claro y oscuro, estilos) están en `schema/frontend/`. Las
 decisiones de cada parte van en la sección «Decisiones» de su feature.
+
+## Probar en el móvil
+
+Por USB, con recarga en vivo, igual en Linux y en Windows. Los scripts están en `scripts/`.
+
+| Orden | Qué hace |
+| ----- | -------- |
+| `npm run android` | Comprueba el móvil, arranca `ng serve` en segundo plano (o reutiliza el de DUNA que ya esté en el 4200), compila, instala y abre la app |
+| `npm run android:stop` | Cierra la app del móvil y el servidor. Si el puerto 4200 lo usa otro programa, avisa y no lo cierra |
+
+- La app instalada carga la web desde el PC (`adb reverse` del 4200): sin cable o sin servidor no funciona.
+- Con varios móviles: `npm run android -- --target <id>`.
+- Sin Android SDK, pero con `adb` y un APK de depuración ya compilado, instala ese APK. Los cambios de la web se ven
+  igual; los de `android/` o de plugins de Capacitor, no.
+- La salida del servidor queda en `temp/android/server.log`.
+- No se usa `cap run --url`: no termina nunca y, al cerrarse, borra `network_security_config.xml`. La dirección del
+  servidor se pasa a `capacitor.config.ts` con la variable `DUNA_DEV_SERVER`, que solo pone el script.
 
 ## Pendiente
 

@@ -4,7 +4,9 @@ description: "Categorías: listado de activas y archivadas, detalle con el resum
 
 # Categorías
 
-Pestaña Categorías, en `src/app/features/categories/`. Lee y escribe con `DataStore` (ver
+Pestaña Categorías, en `src/app/features/categories/`: las páginas en `pages/`, los componentes en `components/`
+(`dn-category-card`, `dn-category-row`, `dn-category-sort-menu` y los dos selectores) y en `logic/` lo que usan varias
+piezas (`category-groups.ts` y `category-sort.ts`). Lee y escribe con `DataStore` (ver
 [data](../data/index.md)). La lógica de negocio está en `schema/logic.md`. Desde
 [Inicio](../home/index.md#accesos-directos) se llega al detalle pulsando un acceso directo y se crea una
 categoría con «Créala».
@@ -16,31 +18,40 @@ Todas cuelgan de la ruta padre con `requireWelcome` y cargan con `loadComponent`
 | Ruta                    | Página           | `title`            |
 | ----------------------- | ---------------- | ------------------ |
 | `/categories`           | `CategoryList`   | Categorías         |
+| `/categories/archived`  | `CategoryArchived` | Archivadas       |
 | `/categories/new`       | `CategoryForm`   | Nueva categoría    |
 | `/categories/:id`       | `CategoryDetail` | Categoría          |
 | `/categories/:id/edit`  | `CategoryForm`   | Editar categoría   |
 
-Un `:id` que no existe muestra la página 404 (`NotFound`) en el detalle y en la edición. La barra inferior
+Un `:id` que no existe muestra el contenido de la 404 (`dn-not-found-message`) en el detalle y en la edición. La barra inferior
 marca Categorías en todas las rutas hijas.
 
 ## Listado
 
 `CategoryList`. `<main>` con el título «Categorías» y el botón «Nueva categoría» (`primary`, icono `add`).
 
-- `groupCategories(categories, shortcuts)` (`category-groups.ts`, con test) reparte las filas en `active`
-  (orden del JSON) y `archived`, y marca cuáles tienen acceso directo.
-- Secciones «Activas» y «Archivadas» (solo si hay). Sin activas: «No hay categorías activas».
+- `groupCategories(categories, shortcuts)` (`logic/category-groups.ts`, con test) reparte las filas en `active`
+  (orden del JSON) y `archived`, y marca cuáles tienen acceso directo. Lo usan el listado y las archivadas.
+- `buildCategoryListGroups(data, month, sortKey)` (`pages/category-list/category-list-rows.ts`, con test) añade a
+  las activas lo gastado del mes y si se pueden borrar, y las ordena con `sortRows` (`logic/category-sort.ts`,
+  que está en `logic/` porque el menú de orden usa sus `SORT_OPTIONS`).
+- En el listado van las activas; si hay archivadas, debajo sale la fila «Archivadas» con su número, que lleva a
+  `/categories/archived`. Sin activas: «No hay categorías activas».
+- Mantener pulsada (450 ms) una categoría que se puede borrar empieza una selección múltiple: en la cabecera salen
+  el número, «Borrar» y «Cancelar selección». Las que no se pueden borrar salen bloqueadas. Borrar pide
+  confirmación; si alguna falla: «No se han podido borrar todas».
 - Si el nombre y el importe de una fila no caben juntos, el importe pasa debajo del nombre.
-- Cada fila es un enlace al detalle: icono en el color de la categoría, nombre y, si tiene acceso directo,
-  la etiqueta «Acceso directo» en `text-secondary`. Lo gastado del mes (`&__spent`) va con la fuente de
-  títulos (`display`).
-- «Ordenar por»: botón con el criterio actual que despliega justo debajo un menú pequeño (no un modal) con
-  las opciones (la elegida lleva `check` y el color `accent`). Se anima con `duration-switch`, se cierra al
-  elegir, al tocar fuera o con Escape, y queda por encima de la lista (`layer-dropdown`). Sustituye al
+- Cada fila es `dn-category-row` (`components/category-row/`, atributo `li[dnCategoryRow]`), un enlace al
+  detalle: icono en el color de la categoría, nombre, lo gastado del mes (fuente `numeric`), un icono `pin` si
+  está fijada (con «Fijada» para lectores de pantalla) y un `chevron`. Solo pinta y emite; la pulsación larga
+  y la selección las lleva la página. Las archivadas usan la misma fila, sin importe.
+- «Ordenar por» (`dn-category-sort-menu`, `components/category-sort-menu/`): botón con el criterio actual que despliega justo debajo un menú pequeño (no un modal) con
+  las opciones (la elegida lleva `check` y el color `accent`). Se anima con `duration-4`, se cierra al
+  elegir, al tocar fuera o con Escape, y queda por encima de la lista (`layer-5`). Sustituye al
   `<select>` nativo.
 - Las activas van de 5 en 5, con anterior, siguiente y «n / total». Al cambiar de página se **deslizan** de
-  lado (`duration-switch`, `easing-standard`), como los chips del Historial. La página y el orden elegidos se
-  conservan mientras la app está abierta (`CategoryListView`, `category-list-view.ts`): al cerrar un modal o
+  lado (`duration-4`, `easing-standard`), como los chips del Historial. La página y el orden elegidos se
+  conservan mientras la app está abierta (`CategoryListView`, `pages/category-list/category-list-view.ts`): al cerrar un modal o
   volver de otra pestaña siguen igual.
 - `loading`: solo el título y el botón. `error`: «No se han podido leer los datos».
 
@@ -56,19 +67,19 @@ marca Categorías en todas las rutas hijas.
   por enlace directo no hay página debajo.
 - **Cruce entre modales:** «Editar» (y volver con cerrar) no cierra un modal y luego abre el otro. El modal
   que sale se clona (`dialog-ghost.ts`), se queda encima desvaneciéndose (`dialog--ghost`) mientras el
-  nuevo entra con el mismo tiempo (`duration-handoff`), y el fondo oscuro se mantiene. `OpenDialogs` guarda
+  nuevo entra con el mismo tiempo (`duration-6`), y el fondo oscuro se mantiene. `OpenDialogs` guarda
   el clon (`holdGhost`/`takeGhost`) hasta que abre el siguiente diálogo.
 - Se abre como un `dn-dialog` «Categoría» siempre abierto sobre la ruta; cerrarlo (X, Esc, clic fuera o el
   atrás de Android) llama a `GoBack.go()` cuando acaba la animación de salida. Ya no es `tall`: el modal
   crece con el contenido y, con 3 gastos o más, puede superar la pantalla y hacer scroll entero (no hay
-  scroll interno). Fijar, Archivar, Desarchivar y Borrar usan `dnButton` `outline` (con reborde). Los diálogos de confirmación son hermanos del principal.
+  scroll interno). «Fijar», «Archivar», «Desarchivar» y «Borrar» usan `dnButton` `outline` (con reborde). Los diálogos de confirmación son hermanos del principal.
 - Acciones en rejilla de 2 columnas. En una predeterminada (no se borra) «Editar» ocupa las dos columnas
   arriba y debajo van «Quitar de fijadas»/«Fijar» y «Archivar». En una personalizada archivada «Borrar»
   ocupa las dos columnas debajo de «Editar» y «Desarchivar».
 - Icono en su color, nombre (Roboto Serif), etiqueta «Archivada» si lo está y descripción si la hay.
 - El resumen del mes con `dn-category-card` (gastado, límite, lo que queda), también si está archivada.
 - «Gastos del mes»: cada gasto es una [fila de gasto](../expenses/index.md#fila-de-gasto) (`dn-expense-row`,
-  sin el nombre de la categoría) con título, fecha (`expenseDateLabel`, `es-ES`, día y mes) e importe, del
+  sin el nombre de la categoría) con título, fecha (`dayMonthLabel`, día y mes) e importe, del
   más reciente al más antiguo. Pulsarla abre el modal «Gasto» (`/expenses/:id`, ver
   [Gastos](../expenses/index.md#detalle-de-un-gasto)) y al cerrarlo se vuelve a este detalle. Solo
   salen los 3 más recientes (`VISIBLE_EXPENSES`). Si la categoría tiene algún gasto en cualquier mes
@@ -79,27 +90,28 @@ marca Categorías en todas las rutas hijas.
   `icon`, icono `add`) que abre [Añadir gasto](../expenses/index.md) en `/expenses/new?category=<id>`: sale
   con esa categoría marcada y, al añadir, se vuelve al detalle.
 - Botón «Editar» → `/categories/:id/edit`.
-- Si está activa, botón «Archivar» (`text`). Si tiene acceso directo en `shortcuts`, abre un `dn-dialog`
-  «¿Archivar <nombre>?» con «Saldrá de tus accesos directos.» y los botones «Archivar» (`primary`) y
-  «Cancelar» (`text`); si no, archiva directamente. Si está archivada, botón «Desarchivar» (`text`) sin
+- Si está activa, «Fijar» o «Quitar de fijadas»; con 5 fijadas, «Fijar» sale desactivado con «Ya tienes el
+  máximo de categorías fijadas».
+- Si está activa, botón «Archivar». Si está fijada, abre un `dn-dialog`
+  «¿Archivar <nombre>?» con «Saldrá de tus fijadas.» y los botones «Archivar» (`primary`) y
+  «Cancelar» (`text`); si no, archiva directamente. Si está archivada, botón «Desarchivar» sin
   confirmación.
-- Botón «Borrar» (`text`, icono `delete`) solo si `canDeleteCategory`: personalizada y sin gastos. Abre
+- Botón «Borrar» (icono `delete`) solo si `canDeleteCategory`: personalizada y sin gastos. Abre
   un `dn-dialog` «¿Borrar <nombre>?» con «Esta acción no se puede deshacer.» y los botones «Borrar»
   (`danger`) y «Cancelar» (`text`). Al confirmar, navega a `/categories` sustituyendo la entrada del
   historial (`replaceUrl`).
 - Mientras se guarda, los botones de acción salen desactivados. Si archivar o desarchivar falla:
   «No se ha podido guardar». Si falla el borrado: «No se ha podido borrar» y se queda en el detalle.
-- `loading`: solo «Volver». `error`: «No se han podido leer los datos».
+- `loading`: solo el diálogo. `error`: «No se han podido leer los datos».
 
-Funciones puras en `features/home/month-summary.ts` (con test): `summarizeCategory(data, id, month)` →
-`CategorySummary` de esa categoría (o `null`), y `categoryMonthExpenses(data, id, month)` → sus gastos del
-mes. Comparten con `summarizeMonth` el cálculo interno (`summarizeOne`, `expensesOfMonth`).
+El resumen y los gastos salen de `summarizeCategory` y `categoryMonthExpenses`
+(`data/categories/month-summary.ts`, ver [data](../data/index.md#validación-y-conversión)).
 
 ## Formulario
 
-`CategoryForm`, para crear y editar (en edición se distingue por el parámetro `:id`). Formulario nativo con
-borrador en signals, como [Ajustes](../settings/index.md). Arriba, «Volver» y el título «Nueva categoría» o
-«Editar categoría». Los valores que no se han tocado salen de la categoría (o de los valores por defecto).
+`CategoryForm`, para crear y editar (en edición se distingue por el parámetro `:id`). Es un `dn-dialog` «Nueva
+categoría» o «Editar categoría» sobre la ruta, como el detalle, con un formulario nativo y borrador en signals.
+Los valores que no se han tocado salen de la categoría (o de los valores por defecto).
 
 | Campo                    | Control                                  | Reglas y textos                                                                 |
 | ------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------- |
@@ -108,23 +120,23 @@ borrador en signals, como [Ajustes](../settings/index.md). Arriba, «Volver» y 
 | Icono                    | `dn-icon-picker`                         | Nueva: `other`                                                                  |
 | Color                    | `dn-color-picker`                        | Nueva: `firstFreeColor`                                                         |
 | Límite del mes           | `input dnField`, `inputmode="decimal"`   | Símbolo de la divisa a la derecha (`currencySymbol`), placeholder «Sin límite». Error «Importe no válido» |
-| Añadir a accesos directos| `dnSwitch`                               | Solo al crear y sin `?from=home`. Apagado. Con 5, desactivado y «Ya tienes 5 accesos directos» |
+| Añadir a fijadas         | `dnSwitch`                               | Solo al crear y sin `?from=home`. Apagado. Con 5, desactivado y «Ya tienes 5 fijadas» |
 
-- `validateCategoryForm(values, categories, exceptId?)` (`category-form-validation.ts`, con test): nombre
+- `validateCategoryForm(values, categories, exceptId?)` (`pages/category-form/category-form-validation.ts`, con test): nombre
   limpio (espacios recortados y juntos), longitud en caracteres, nombre repetido (`isCategoryNameTaken`,
   sin contar la propia) e importe (`parseAmountInput`; vacío = sin límite). Los errores solo se ven tras
   intentar guardar.
 - Al editar, el límite se rellena con `formatAmountInput` del límite que manda este mes. Vaciarlo guarda
   «sin límite desde este mes» (ver [data](../data/index.md)).
-- «Guardar» (`primary`) llama a `createCategory` o `updateCategory`; «Cancelar» (`text`) y «Volver» hacen
+- «Guardar» (`primary`) llama a `createCategory` o `updateCategory`; «Cancelar» (`text`) y cerrar el diálogo hacen
   lo mismo que el botón atrás. Fallo al guardar: «No se ha podido guardar».
 - `?name=` en la URL rellena el nombre. Con `?from=home` (flujo «Créala» de Inicio) no hay interruptor,
   se crea sin acceso directo (`createCategory(input, { addShortcut: false })`) y un segundo modal
-  «¿Fijar categoría?» pregunta Sí (la fija y navega a `/?edit=1`) o No (navega a `/?edit=1&add=1`). «Cancelar», «Volver» y el atrás de Android no crean nada y navegan a
+  «¿Fijar categoría?» pregunta Sí (la fija y navega a `/?edit=1`) o No (navega a `/?edit=1&add=1`). «Cancelar», cerrar y el atrás de Android no crean nada y navegan a
   `/?edit=1&add=1`: Inicio en edición con el modal de añadir abierto (ver [Inicio](../home/index.md#accesos-directos)).
 - Tras **crear** (sin `from=home`): detalle de la nueva, sustituyendo la entrada del formulario en el historial
-  (`replaceUrl`); atrás vuelve al listado. Tras **editar**: atrás; si no hay navegación previa, al detalle.
-- `loading`: solo la cabecera. `error`: «No se han podido leer los datos».
+  (`replaceUrl`); atrás no reabre el formulario. Tras **editar**: atrás; si no hay navegación previa, al detalle.
+- `loading`: solo el diálogo. `error`: «No se han podido leer los datos».
 
 ### Selectores de icono y de color
 
@@ -134,12 +146,13 @@ radios nativos con `aria-label` en español.
 - Icono: los 12 de `CATEGORY_ICONS` (Hogar, Comida, Transporte, Ocio, Salud, Compras, Ropa, Educación,
   Viajes, Regalos, Mascotas, Otros), en 6 columnas y 2 filas. El icono se pinta con el color elegido (entrada `color`).
 - Color: los 11 `category-n` (`aria-label` «Color n», repetibles) y un botón «+» (personalizado). El «+»
-  despliega, con animación de altura (`duration-switch`), un panel propio: área de saturación y brillo,
-  barra de matiz y el hex (`hexToHsv`/`hsvToHex` en `data/values/color.ts`, con test). Sin el selector de Android.
+  despliega, con animación de altura (`duration-4`), un panel propio: área de saturación y brillo,
+  barra de matiz y el hex. El panel flota sobre las muestras para no agrandar el diálogo ni obligar a desplazarse
+  (`hexToHsv`/`hsvToHex` en `data/values/color/color.ts`, con test). Sin el selector de Android.
 - Junto a las etiquetas de Nombre y Descripción va el contador de caracteres (los campos obligatorios no llevan `*`). La descripción no se puede redimensionar.
 - Sin etiqueta visible «Icono» ni «Color» (el `radiogroup` ya lleva `aria-label`) para ganar altura.
-- Zona táctil `size-touch`; el seleccionado lleva un anillo `accent`. Estilos en
-  [design-system](../../design-system.md).
+- Celdas de `size-14` (la muestra de color, `size-12`); el seleccionado lleva un anillo `accent`. Las dos rejillas son
+  `l-grid--6` con casillas `c-choice` ([design-system](../../design-system.md#bloques)).
 
 ## Decisiones
 
@@ -148,11 +161,11 @@ radios nativos con `aria-label` en español.
 - **2026-12-20** · El formulario cabe en el alto de un móvil sin scroll (~680 px de 760): nombre y límite en la misma fila, iconos y colores en 2 filas, descripción baja y «Cancelar»/«Guardar» en una fila. Los selectores usan 6 columnas (caben 6×48 px en 332 px), así que se mantienen los 12 iconos y 12 colores.
   *Por qué:* el usuario no quiere que baje (probado en un Nothing 3a) ni que sobren huecos.
 
-- **2026-12-19** · El formulario de categoría es una pantalla con ruta (`/categories/new`, `/categories/:id/edit`), no un modal.
-  *Por qué:* encaja con el botón atrás y el `title` de cada ruta, y el flujo «Créala» desde Inicio puede volver con un parámetro.
+- **2026-12-23** · El formulario de categoría es un modal con ruta (`/categories/new`, `/categories/:id/edit`).
+  *Por qué:* la ruta encaja con el botón atrás y el `title`, y el flujo «Créala» desde Inicio puede volver con un parámetro.
 - **2026-12-19** · Tras crear una categoría se va a su detalle sustituyendo la entrada del formulario; tras editar se vuelve atrás.
   *Por qué:* el usuario ve lo creado al momento y, con `replaceUrl`, atrás no reabre el formulario.
-- **2026-12-19** · El listado marca con «Acceso directo» (texto en `text-secondary`) las filas que lo tienen.
+- **2026-12-19** · El listado marca las filas fijadas (hoy con un icono `pin`).
   *Por qué:* el usuario lo prefirió a no marcar nada; se ve sin depender del color.
 
 - **2026-12-20** · La lista «Gastos del mes» del detalle se limita a 3 gastos y la fila «Ver historial» (→ `/history?category=<id>`) sale si la categoría tiene algún gasto en cualquier mes, no solo si hay más de 3 este mes; el detalle ya no es `tall`. Se descartó la lista con scroll interno.

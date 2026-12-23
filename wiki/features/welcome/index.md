@@ -4,7 +4,7 @@ description: "Bienvenida: pantalla completa que se ve la primera vez que se abre
 
 # Bienvenida
 
-Pantalla `/welcome`, en `src/app/features/welcome/`. Sale la primera vez que se abre la app (recién
+Pantalla `/welcome`, en `src/app/features/welcome/` (la página en `pages/welcome/`). Sale la primera vez que se abre la app (recién
 instalada, o con un JSON en el que `settings.welcomed` es `false`). Ofrece poner un nombre **opcional**
 para el saludo de la [página principal](../home/index.md#saludo); se cambia o se quita en
 [Ajustes](../settings/index.md).
@@ -12,11 +12,11 @@ para el saludo de la [página principal](../home/index.md#saludo); se cambia o s
 ## Qué muestra
 
 Pantalla completa, **sin header ni barra inferior** (el shell la pinta en modo `full`), centrada y con
-fondo plano:
+fondo plano (`l-page--center`; sin componentes ni estilos propios):
 
-- Logo provisional en un cuadrado con fondo de superficie destacada, «DUNA» en Roboto Serif y
+- Logo provisional en un cuadrado con fondo de superficie destacada (`c-icon-badge--featured`), «DUNA» en Roboto Serif y
   «Tus gastos del mes, bajo control.» (una línea).
-- «¿Cómo te llamas?» con un campo `dnField` (`autocomplete="given-name"`, máximo `MAX_NAME_LENGTH`) y la
+- «¿Cómo te llamas?» con un campo `dnField` (`autocomplete="given-name"`, máximo `MAX_PERSON_NAME_LENGTH`) y la
   ayuda «Opcional. DUNA lo usará para saludarte.» (una línea).
 - Botón «Empezar» (`dnButton` principal) y debajo «Saltar» (`variant="text"`).
 
@@ -32,7 +32,7 @@ guardar. Inténtalo otra vez.» (`role="alert"`) y se queda en la pantalla.
 
 ## Guards
 
-En `welcome-guards.ts`. `needsWelcome(status, data)` (función pura, con test) es `true` solo con
+En `logic/welcome-guards.ts`. `needsWelcome(status, data)` (función pura, con test) es `true` solo con
 `status === 'ready'` y `settings.welcomed === false`. No depende del nombre.
 
 | Guard               | Dónde                                               | Si `needsWelcome`     | Si no          |

@@ -4,7 +4,8 @@ description: "Historial: pestaña /history con selector Días, Semana, Mes y Añ
 
 # Historial
 
-Pestaña Historial, en `src/app/features/history/`. Lee con `DataStore` (ver [data](../data/index.md)). La
+Pestaña Historial, en `src/app/features/history/`: la página en `pages/history/`, los componentes (con su lógica
+propia) en `components/` y la de la query, los periodos y los grupos por día en `logic/`. Lee con `DataStore` (ver [data](../data/index.md)). La
 lógica de negocio está en `schema/logic.md`. Tiene cuatro vistas: **Días** (lista continua de todos los
 gastos) y **Semana**, **Mes** y **Año** (gráfico de barras, reparto por categorías y gastos del periodo). Pulsar un gasto abre el modal «Gasto» (ver
 [Gastos](../expenses/index.md#detalle-de-un-gasto)) y al cerrarlo se vuelve al Historial con su filtro.
@@ -24,7 +25,7 @@ El estado se lee de la query con `ActivatedRoute.queryParamMap`:
 | `period`   | Semana: lunes ISO; mes: `AAAA-MM`; año: `AAAA` | El periodo actual (también si es futuro) |
 | `category` | Id de una categoría existente            | «Todas» (se ignora)                        |
 
-`history-query.ts` (con test):
+`logic/history-query.ts` (con test):
 
 - `parseHistoryQuery(params, categories, today, startDay)` → `{ view, period, categoryId }`. `today` es un
   `Date`. Valida `period` con las funciones de [`period.ts`](../data/index.md) y el mes y el año usan
@@ -47,7 +48,7 @@ color), el selector de vista, la fila de chips y, debajo, la vista elegida.
 
 ### Selector de vista
 
-`dn-view-switch` (`view-switch/`): una pastilla `role="radiogroup"` con `aria-label` «Vista» y un botón
+`dn-view-switch` (`components/view-switch/`): una pastilla `role="radiogroup"` con `aria-label` «Vista» y un botón
 `role="radio"` por vista: **Días · Semana · Mes · Año**. Va entre el título y los chips. El fondo amarillo se desliza hasta
 la elegida. Elegir una vista
 navega con `replaceUrl`, **sin `period`** y conservando la categoría: **al cambiar de vista el periodo
@@ -55,12 +56,12 @@ vuelve al actual**.
 
 ### Chips de categoría
 
-`dn-category-chips` (`category-chips/`): una fila con el mismo margen lateral que el selector de vista:
+`dn-category-chips` (`components/category-chips/`): una fila con el mismo margen lateral que el selector de vista:
 flecha, **5 círculos solo con icono** (en el color de su categoría) y flecha. **No hay texto visible**: la
 marcada se distingue por el borde y el fondo. Las flechas
-(`Categorías anteriores/siguientes`) avanzan de 5 en 5 (`chip-pages.ts`, con test), se desactivan en los
+(`Categorías anteriores/siguientes`) avanzan de 5 en 5 ([paginación](../../design-system.md#paginación-y-pulsación-larga)), se desactivan en los
 extremos y no salen si todo cabe en una página. Sin scroll horizontal. Al cambiar de página, los círculos se
-**deslizan** de lado (`duration-switch`, `easing-standard`): todas las páginas van en una fila que se
+**deslizan** de lado (`duration-4`, `easing-standard`): todas las páginas van en una fila que se
 desplaza, así la que sale y la que entra se ven a la vez. Las que no se ven son `inert`. Al abrir no hay
 animación, y con «Reducir animaciones» salta sin moverse. `role="radiogroup"` con
 `aria-label` «Categoría»; cada círculo es un `role="radio"` con `aria-label` con el nombre (y
@@ -75,12 +76,12 @@ atrás no pasa por cada chip.
 
 ### Vista Días
 
-`dn-day-list` (`day-list/`): todos los gastos (o los de la categoría elegida), del más reciente al más
+`dn-day-list` (`components/day-list/`): todos los gastos (o los de la categoría elegida), del más reciente al más
 antiguo, agrupados:
 
-- **Separador de mes** de la app (`monthTitle`, «Diciembre 2026») con su total. El mes sigue
+- **Separador de mes** de la app (`capitalizedMonthYearLabel`, «Diciembre 2026») con su total. El mes sigue
   `monthStartDay`, igual que Inicio.
-- **Cabecera de día** con su total: «Hoy», «Ayer» o «lun 14 dic» (con el año si no es el de hoy:
+- **Cabecera de día** con su total (`relativeDayLabel`): «Hoy», «Ayer» o «lun 14 dic» (con el año si no es el de hoy:
   «lun 14 dic 2025»).
 - Cada gasto es una [fila de gasto](../expenses/index.md#fila-de-gasto) (`dn-expense-row`) con el nombre de
   la categoría solo con «Todas». Pulsarla abre el modal «Gasto».
@@ -98,7 +99,7 @@ guarda `INITIAL_MONTHS`, `MONTHS_STEP`, `nextMonthCount` y `hasMoreMonths`.
 
 ### Vistas Semana, Mes y Año
 
-Se abren en el **periodo actual**. `period-nav.ts` (con test) lleva la lógica de periodos:
+Se abren en el **periodo actual**. `logic/period-nav.ts` (con test) lleva la lógica de periodos:
 
 | Vista  | `period`  | Qué abarca                                                        | Título                                          |
 | ------ | --------- | ----------------------------------------------------------------- | ----------------------------------------------- |
@@ -112,9 +113,9 @@ Funciones: `currentPeriod`, `shiftPeriod(view, period, ±1)`, `oldestPeriod(view
 **Cabecera.** Flechas ‹ › (`dnButton` `icon`, iconos `back` y `chevron`, `aria-label` «Periodo anterior» y
 «Periodo siguiente») a los lados del título. › está desactivada en el periodo actual y ‹ en el del gasto más
 antiguo (el de la categoría filtrada, si la hay). Debajo, el **total** del periodo; con un día marcado, el de
-ese día con su `dayLabel` y un botón «Ver todo el periodo».
+ese día con su `relativeDayLabel` y un botón «Ver todo el periodo».
 
-**Gráfico.** `dn-bar-chart` (`bar-chart/`) pinta las barras de `buildBars(view, period, expenses,
+**Gráfico.** `dn-bar-chart` (`components/bar-chart/`) pinta las barras de `buildBars(view, period, expenses,
 categories, startDay, options)` (`bars.ts`, con test; `options` es `BarOptions`: `currency`, `moneyFormat`,
 `today` y `categoryId?`):
 
@@ -137,7 +138,7 @@ categories, startDay, options)` (`bars.ts`, con test; `options` es `BarOptions`:
 El día marcado es **estado en memoria** (`selection` en `History`), no va en la URL, y se reinicia al
 cambiar de periodo, de vista o de categoría.
 
-**Reparto por categorías.** `dn-category-breakdown` (`category-breakdown/`) pinta lo que calcula
+**Reparto por categorías.** `dn-category-breakdown` (`components/category-breakdown/`) pinta lo que calcula
 `periodBreakdown(data, dates, month?)` (`breakdown.ts`, con test): las categorías con gasto en el periodo
 (**archivadas incluidas**), de mayor a menor, con icono, nombre, total y `percent` (entero redondeado) del
 total del periodo. En **Mes** añade el límite de ese mes (`limitFor`, así un mes antiguo enseña el límite de
@@ -175,17 +176,18 @@ cerrar, la URL del Historial es la de antes.
 
 ## Funciones puras
 
-Todas con test (`*.spec.ts` al lado):
+Todas con test (`*.spec.ts` al lado). Rutas desde `features/history/`:
 
 | Fichero                | Funciones                                                                             |
 | ---------------------- | ------------------------------------------------------------------------------------- |
-| `history-query.ts`     | `parseHistoryQuery`, `historyQueryParams`                                             |
-| `period-nav.ts`        | `currentPeriod`, `shiftPeriod`, `oldestPeriod`, `periodDates`, `periodTitle`          |
-| `bars.ts`              | `buildBars`                                                                           |
-| `breakdown.ts`         | `periodBreakdown`                                                                     |
-| `history-categories.ts`| `historyCategories`                                                                   |
-| `day-groups.ts`        | `groupExpensesByDay(expenses, startDay)` → meses con su total y, dentro, días con su total; `dayLabel(iso, today)` |
-| `day-list/month-chunks.ts` | `nextMonthCount`, `hasMoreMonths`                                                 |
+| `logic/history-query.ts` | `parseHistoryQuery`, `historyQueryParams` |
+| `logic/period-nav.ts` | `currentPeriod`, `shiftPeriod`, `oldestPeriod`, `periodDates`, `periodTitle`          |
+| `components/bar-chart/bars.ts` | `buildBars` |
+| `components/category-breakdown/breakdown.ts` | `periodBreakdown` |
+| `components/category-chips/history-categories.ts` | `historyCategories` |
+| `logic/day-groups.ts` | `groupExpensesByDay(expenses, startDay)` → meses con su total y, dentro, días con su total |
+| `components/day-list/month-chunks.ts` | `nextMonthCount`, `hasMoreMonths` |
+| `pages/history/history-expenses.ts` | `matchingExpenses(expenses, { categoryId, dates })`: el filtrado por categoría y fechas que usa la página |
 
 ## Decisiones
 
