@@ -1,4 +1,4 @@
-import type { CategoryColor, CustomColor, PresetColor } from '../models';
+import type { CategoryColor, CustomColor, PresetColor } from '../../models';
 
 export const PRESET_COLORS: readonly PresetColor[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 

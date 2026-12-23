@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultData } from '../storage/default-data';
 import { MAX_SHORTCUTS, type Category } from '../models';
-import { cleanShortcuts, defaultShortcuts } from './shortcuts';
+import {
+  cleanShortcuts,
+  defaultShortcuts,
+  addShortcut,
+  moveShortcut,
+  removeShortcut,
+} from './shortcuts';
 
 function custom(id: string, archived = false): Category {
   return { id, name: id, description: '', predefined: false, archived, icon: 'other', color: 1 };
@@ -56,5 +62,56 @@ describe('cleanShortcuts', () => {
 
   it('accepts an empty list', () => {
     expect(cleanShortcuts([], categories)).toEqual([]);
+  });
+});
+
+describe('addShortcut', () => {
+  const data = { ...createDefaultData(), shortcuts: ['housing'] };
+
+  it('adds it at the end without touching the input', () => {
+    expect(addShortcut(data, 'leisure')?.shortcuts).toEqual(['housing', 'leisure']);
+    expect(data.shortcuts).toEqual(['housing']);
+  });
+
+  it('returns null for a duplicate, unknown, archived or a sixth shortcut', () => {
+    const archived = {
+      ...data,
+      categories: data.categories.map((c) => ({ ...c, archived: true })),
+    };
+    expect(addShortcut(data, 'housing')).toBeNull();
+    expect(addShortcut(data, 'nope')).toBeNull();
+    expect(addShortcut(archived, 'leisure')).toBeNull();
+    expect(addShortcut({ ...data, shortcuts: ['a', 'b', 'c', 'd', 'e'] }, 'leisure')).toBeNull();
+  });
+});
+
+describe('removeShortcut', () => {
+  const data = createDefaultData();
+
+  it('removes it without touching the input', () => {
+    expect(removeShortcut(data, 'housing')?.shortcuts).not.toContain('housing');
+    expect(data).toEqual(createDefaultData());
+  });
+
+  it('returns null when it is not a shortcut', () => {
+    expect(removeShortcut(data, 'nope')).toBeNull();
+  });
+});
+
+describe('moveShortcut', () => {
+  const data = { ...createDefaultData(), shortcuts: ['a', 'b', 'c'] };
+
+  it('moves it without touching the input', () => {
+    expect(moveShortcut(data, 0, 2)?.shortcuts).toEqual(['b', 'c', 'a']);
+    expect(data.shortcuts).toEqual(['a', 'b', 'c']);
+  });
+
+  it('returns null for positions out of range or with decimals', () => {
+    expect(moveShortcut(data, -1, 0)).toBeNull();
+    expect(moveShortcut(data, 0, -1)).toBeNull();
+    expect(moveShortcut(data, 3, 0)).toBeNull();
+    expect(moveShortcut(data, 0, 3)).toBeNull();
+    expect(moveShortcut(data, 0.5, 1)).toBeNull();
+    expect(moveShortcut(data, 0, 0.5)).toBeNull();
   });
 });

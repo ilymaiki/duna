@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
+  archiveCategory,
   canDeleteCategory,
   categoryNameKey,
+  cleanCategoryInput,
+  createCategory,
+  deleteCategory,
   firstFreeColor,
   isCategoryNameTaken,
-  setLimitForMonth,
+  unarchiveCategory,
+  updateCategory,
+  type CategoryInput,
 } from './categories';
 import { createDefaultData } from '../storage/default-data';
-import type { Category, CategoryColor, Limit } from '../models';
+import type { Category, CategoryColor } from '../models';
 
 function custom(id: string, name = id, color: CategoryColor = 1, archived = false): Category {
   return { id, name, description: '', predefined: false, archived, icon: 'other', color };
@@ -94,38 +100,119 @@ describe('canDeleteCategory', () => {
   });
 });
 
-describe('setLimitForMonth', () => {
-  const limits: Limit[] = [
-    { categoryId: 'a', month: '2026-10', amountCents: 5000 },
-    { categoryId: 'b', month: '2026-12', amountCents: 1000 },
-  ];
+function categoryInput(patch: Partial<CategoryInput> = {}): CategoryInput {
+  return {
+    name: 'Salud',
+    description: '',
+    icon: 'other',
+    color: 6,
+    limitCents: null,
+    ...patch,
+  };
+}
 
-  it('returns the same list when the inherited limit already matches', () => {
-    expect(setLimitForMonth(limits, 'a', '2026-12', 5000)).toBe(limits);
+const created = { id: 'new', today: new Date(2026, 11, 20), addShortcut: false };
+
+describe('cleanCategoryInput', () => {
+  const { categories } = createDefaultData();
+
+  it('trims the name and the description', () => {
+    expect(
+      cleanCategoryInput(categoryInput({ name: ' Salud ', description: ' x ' }), categories),
+    ).toEqual(categoryInput({ description: 'x' }));
   });
 
-  it('returns the same list when there is no limit and none is set', () => {
-    expect(setLimitForMonth(limits, 'c', '2026-12', null)).toBe(limits);
+  it('returns null for invalid input', () => {
+    const invalid: Partial<CategoryInput>[] = [
+      { name: '' },
+      { name: 'Ocio' },
+      { description: 'a'.repeat(51) },
+      { icon: 'nope' as CategoryInput['icon'] },
+      { color: 99 as CategoryColor },
+      { limitCents: -1 },
+      { limitCents: 1.5 },
+    ];
+    for (const patch of invalid) {
+      expect(cleanCategoryInput(categoryInput(patch), categories)).toBeNull();
+    }
+  });
+});
+
+describe('createCategory', () => {
+  it('adds the category with the given id and its limit in the month of today', () => {
+    const data = createDefaultData();
+    const next = createCategory(data, categoryInput({ limitCents: 500 }), created);
+    expect(next?.categories.at(-1)).toEqual(custom('new', 'Salud', 6));
+    expect(next?.limits).toEqual([{ categoryId: 'new', month: '2026-12', amountCents: 500 }]);
+    expect(next?.shortcuts).toEqual(data.shortcuts);
+    expect(data).toEqual(createDefaultData());
   });
 
-  it('adds an entry when the month has none', () => {
-    const result = setLimitForMonth(limits, 'a', '2026-12', 7000);
-    expect(result).toEqual([...limits, { categoryId: 'a', month: '2026-12', amountCents: 7000 }]);
-    expect(limits).toHaveLength(2);
+  it('adds the shortcut only when there is room', () => {
+    const data = { ...createDefaultData(), shortcuts: [] };
+    const options = { ...created, addShortcut: true };
+    expect(createCategory(data, categoryInput(), options)?.shortcuts).toEqual(['new']);
+    const full = createDefaultData();
+    expect(createCategory(full, categoryInput(), options)?.shortcuts).toEqual(full.shortcuts);
   });
 
-  it('replaces the entry of that category and month', () => {
-    const result = setLimitForMonth(limits, 'b', '2026-12', 2000);
-    expect(result).toEqual([limits[0], { categoryId: 'b', month: '2026-12', amountCents: 2000 }]);
+  it('returns null for invalid input', () => {
+    expect(createCategory(createDefaultData(), categoryInput({ name: '' }), created)).toBeNull();
+  });
+});
+
+describe('updateCategory', () => {
+  it('changes the category and writes its limit in the month of today', () => {
+    const data = createDefaultData();
+    const next = updateCategory(data, 'leisure', categoryInput({ limitCents: 700 }), created.today);
+    expect(next?.categories.find((c) => c.id === 'leisure')?.name).toBe('Salud');
+    expect(next?.limits).toEqual([{ categoryId: 'leisure', month: '2026-12', amountCents: 700 }]);
+    expect(data).toEqual(createDefaultData());
   });
 
-  it('writes null to remove an inherited limit', () => {
-    const result = setLimitForMonth(limits, 'a', '2026-12', null);
-    expect(result).toEqual([...limits, { categoryId: 'a', month: '2026-12', amountCents: null }]);
+  it('returns null for an unknown category or invalid input', () => {
+    const data = createDefaultData();
+    expect(updateCategory(data, 'nope', categoryInput(), created.today)).toBeNull();
+    expect(updateCategory(data, 'leisure', categoryInput({ name: '' }), created.today)).toBeNull();
+  });
+});
+
+describe('archiveCategory and unarchiveCategory', () => {
+  it('archives removing the shortcut and unarchives without restoring it', () => {
+    const data = createDefaultData();
+    const archived = archiveCategory(data, 'leisure')!;
+    expect(archived.shortcuts).not.toContain('leisure');
+    expect(archived.categories.find((c) => c.id === 'leisure')?.archived).toBe(true);
+    const restored = unarchiveCategory(archived, 'leisure');
+    expect(restored?.categories).toEqual(data.categories);
+    expect(restored?.shortcuts).toEqual(archived.shortcuts);
+    expect(data).toEqual(createDefaultData());
   });
 
-  it('replaces the entry of the month with null', () => {
-    const result = setLimitForMonth(limits, 'b', '2026-12', null);
-    expect(result[1]).toEqual({ categoryId: 'b', month: '2026-12', amountCents: null });
+  it('returns null when there is nothing to change', () => {
+    const data = createDefaultData();
+    expect(archiveCategory(data, 'nope')).toBeNull();
+    expect(archiveCategory(archiveCategory(data, 'leisure')!, 'leisure')).toBeNull();
+    expect(unarchiveCategory(data, 'nope')).toBeNull();
+    expect(unarchiveCategory(data, 'leisure')).toBeNull();
+  });
+});
+
+describe('deleteCategory', () => {
+  it('removes the category with its limits and shortcut', () => {
+    const data = createCategory(createDefaultData(), categoryInput({ limitCents: 1 }), {
+      ...created,
+      addShortcut: true,
+    })!;
+    const next = deleteCategory({ ...data, shortcuts: ['new'] }, 'new');
+    expect(next?.categories).toEqual(createDefaultData().categories);
+    expect(next?.shortcuts).toEqual([]);
+    expect(next?.limits).toEqual([]);
+    expect(data.categories.at(-1)?.id).toBe('new');
+  });
+
+  it('returns null when it cannot be deleted', () => {
+    expect(deleteCategory(createDefaultData(), 'leisure')).toBeNull();
+    expect(deleteCategory(createDefaultData(), 'nope')).toBeNull();
   });
 });

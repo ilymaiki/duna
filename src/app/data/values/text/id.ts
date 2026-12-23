@@ -1,5 +1,3 @@
-// `crypto.randomUUID()` only exists in secure contexts (HTTPS or localhost), and the dev server is
-// opened over plain HTTP from the phone. `getRandomValues` works everywhere.
 export function newId(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6] & 0x0f) | 0x40;

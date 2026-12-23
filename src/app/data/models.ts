@@ -4,7 +4,9 @@ export const MAX_SHORTCUTS = 5;
 
 export type Currency = 'EUR' | 'GBP' | 'USD';
 
-export type MoneyFormat = 'comma' | 'plain' | 'point';
+export const MONEY_FORMATS = ['comma', 'plain', 'point'] as const;
+
+export type MoneyFormat = (typeof MONEY_FORMATS)[number];
 
 export const MAX_MONTH_START_DAY = 28;
 

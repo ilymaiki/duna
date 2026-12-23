@@ -1,16 +1,47 @@
 import {
   addDays,
+  dateFromIso,
+  dateParts,
   daysInMonth,
   firstWeekdayIndex,
   isoDate,
   isValidIsoDate,
   shiftMonth,
+  weekdayIndex,
 } from './date';
 
 describe('isoDate', () => {
   it('pads month and day with zeros', () => {
     expect(isoDate(new Date(2027, 0, 5))).toBe('2027-01-05');
     expect(isoDate(new Date(2026, 11, 19))).toBe('2026-12-19');
+  });
+});
+
+describe('dateParts', () => {
+  it('reads year, month and day as numbers', () => {
+    expect(dateParts('2027-01-05')).toEqual([2027, 1, 5]);
+  });
+});
+
+describe('dateFromIso', () => {
+  it('builds the local day at midnight', () => {
+    expect(dateFromIso('2024-02-29')).toEqual(new Date(2024, 1, 29));
+  });
+
+  it('keeps years below 100', () => {
+    expect(dateFromIso('0050-03-01').getFullYear()).toBe(50);
+  });
+
+  it('rolls an impossible day over to the next month', () => {
+    expect(isoDate(dateFromIso('2026-02-29'))).toBe('2026-03-01');
+  });
+});
+
+describe('weekdayIndex', () => {
+  it('goes from Monday as 0 to Sunday as 6', () => {
+    expect(weekdayIndex(new Date(2026, 11, 21))).toBe(0);
+    expect(weekdayIndex(new Date(2026, 11, 25))).toBe(4);
+    expect(weekdayIndex(new Date(2026, 11, 27, 23, 59))).toBe(6);
   });
 });
 

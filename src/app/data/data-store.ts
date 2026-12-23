@@ -1,60 +1,36 @@
-import { isCategoryColor } from './values/color';
 import { Injectable, signal } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
+import {
+  archiveCategory,
+  createCategory,
+  deleteCategory,
+  unarchiveCategory,
+  updateCategory,
+  type CategoryInput,
+} from './categories/categories';
+import { addShortcut, moveShortcut, removeShortcut } from './categories/shortcuts';
+import {
+  addExpense,
+  deleteAllExpenses,
+  deleteExpense,
+  updateExpense,
+  type ExpenseInput,
+} from './expenses/expenses';
+import type { AppData, Currency, MoneyFormat, Theme } from './models';
+import {
+  completeWelcome,
+  setCurrency,
+  setMoneyFormat,
+  setMonthStartDay,
+  setName,
+  setReduceMotion,
+  setTheme,
+} from './settings/settings';
 import { createDefaultData } from './storage/default-data';
-import { newId } from './values/id';
-import { CATEGORY_ICONS, type CategoryIcon } from '../shared/icon/icons';
-import { canDeleteCategory, isCategoryNameTaken, setLimitForMonth } from './categories/categories';
-import {
-  MAX_MONTH_START_DAY,
-  MAX_SHORTCUTS,
-  type AppData,
-  type Category,
-  type CategoryColor,
-  type Currency,
-  type MoneyFormat,
-  type Theme,
-} from './models';
-import { isoDate } from './values/date';
-import { cleanExpenseInput, type ExpenseInput } from './expenses/expenses';
-import { monthKey } from './values/month';
-import {
-  MAX_CATEGORY_NAME_LENGTH,
-  MAX_DESCRIPTION_LENGTH,
-  normalizeName,
-  normalizeOptionalName,
-} from './values/name';
 import { parseStoredData, serializeData } from './storage/stored-data';
+import { newId } from './values/text/id';
 
 const STORAGE_KEY = 'duna-data';
-
-export interface CategoryInput {
-  name: string;
-  description: string;
-  icon: CategoryIcon;
-  color: CategoryColor;
-  limitCents: number | null;
-}
-
-function cleanCategoryInput(
-  input: CategoryInput,
-  categories: Category[],
-  exceptId?: string,
-): CategoryInput | null {
-  const name = normalizeName(input.name, MAX_CATEGORY_NAME_LENGTH);
-  const description = input.description.trim();
-  if (
-    name === null ||
-    Array.from(description).length > MAX_DESCRIPTION_LENGTH ||
-    isCategoryNameTaken(name, categories, exceptId) ||
-    !CATEGORY_ICONS.includes(input.icon) ||
-    !isCategoryColor(input.color) ||
-    (input.limitCents !== null && (!Number.isSafeInteger(input.limitCents) || input.limitCents < 0))
-  ) {
-    return null;
-  }
-  return { ...input, name, description };
-}
 
 export type DataStatus = 'loading' | 'ready' | 'error';
 
@@ -70,8 +46,9 @@ export class DataStore {
     try {
       const { value } = await Preferences.get({ key: STORAGE_KEY });
       if (value === null) {
-        this.dataState.set(createDefaultData());
-        await this.save();
+        const data = createDefaultData();
+        this.dataState.set(data);
+        await this.write(data);
         this.statusState.set('ready');
         return;
       }
@@ -87,310 +64,107 @@ export class DataStore {
     }
   }
 
-  async setName(text: string): Promise<boolean> {
-    const data = this.dataState();
-    const name = normalizeOptionalName(text);
-    if (data === null || name === null) {
-      return false;
-    }
-    const next: AppData = { ...data, settings: { ...data.settings, name } };
-    await Preferences.set({ key: STORAGE_KEY, value: serializeData(next) });
-    this.dataState.set(next);
-    return true;
+  setName(text: string): Promise<boolean> {
+    return this.commit((data) => setName(data, text));
   }
 
-  async completeWelcome(text: string): Promise<boolean> {
-    const data = this.dataState();
-    const name = normalizeOptionalName(text);
-    if (data === null || name === null) {
-      return false;
-    }
-    const next: AppData = { ...data, settings: { ...data.settings, name, welcomed: true } };
-    await Preferences.set({ key: STORAGE_KEY, value: serializeData(next) });
-    this.dataState.set(next);
-    return true;
+  completeWelcome(text: string): Promise<boolean> {
+    return this.commit((data) => completeWelcome(data, text));
   }
 
-  async setReduceMotion(value: boolean): Promise<boolean> {
-    const data = this.dataState();
-    if (data === null) {
-      return false;
-    }
-    const next: AppData = { ...data, settings: { ...data.settings, reduceMotion: value } };
-    await Preferences.set({ key: STORAGE_KEY, value: serializeData(next) });
-    this.dataState.set(next);
-    return true;
+  setReduceMotion(value: boolean): Promise<boolean> {
+    return this.commit((data) => setReduceMotion(data, value));
   }
 
-  async setTheme(value: Theme): Promise<boolean> {
-    const data = this.dataState();
-    if (data === null) {
-      return false;
-    }
-    const next: AppData = { ...data, settings: { ...data.settings, theme: value } };
-    await Preferences.set({ key: STORAGE_KEY, value: serializeData(next) });
-    this.dataState.set(next);
-    return true;
+  setTheme(value: Theme): Promise<boolean> {
+    return this.commit((data) => setTheme(data, value));
   }
 
-  async setCurrency(value: Currency): Promise<boolean> {
-    const data = this.dataState();
-    if (data === null) {
-      return false;
-    }
-    const next: AppData = { ...data, settings: { ...data.settings, currency: value } };
-    await Preferences.set({ key: STORAGE_KEY, value: serializeData(next) });
-    this.dataState.set(next);
-    return true;
+  setCurrency(value: Currency): Promise<boolean> {
+    return this.commit((data) => setCurrency(data, value));
   }
 
-  async setMonthStartDay(value: number): Promise<boolean> {
-    const data = this.dataState();
-    if (data === null || !Number.isInteger(value) || value < 1 || value > MAX_MONTH_START_DAY) {
-      return false;
-    }
-    await this.commit({ ...data, settings: { ...data.settings, monthStartDay: value } });
-    return true;
+  setMonthStartDay(value: number): Promise<boolean> {
+    return this.commit((data) => setMonthStartDay(data, value));
   }
 
-  async setMoneyFormat(value: MoneyFormat): Promise<boolean> {
-    const data = this.dataState();
-    if (data === null) {
-      return false;
-    }
-    await this.commit({ ...data, settings: { ...data.settings, moneyFormat: value } });
-    return true;
+  setMoneyFormat(value: MoneyFormat): Promise<boolean> {
+    return this.commit((data) => setMoneyFormat(data, value));
   }
 
-  // Softer erase: the expenses go, categories, limits, shortcuts and settings stay.
-  async deleteAllExpenses(): Promise<boolean> {
-    const data = this.dataState();
-    if (data === null) {
-      return false;
-    }
-    await this.commit({ ...data, expenses: [] });
-    return true;
+  deleteAllExpenses(): Promise<boolean> {
+    return this.commit((data) => deleteAllExpenses(data));
   }
 
-  // Harder erase: back to a fresh install (welcome included).
-  async resetAll(): Promise<boolean> {
-    if (this.dataState() === null) {
-      return false;
-    }
-    await this.commit(createDefaultData());
-    return true;
+  resetAll(): Promise<boolean> {
+    return this.commit(() => createDefaultData());
   }
 
   async createCategory(
     input: CategoryInput,
-    options: { addShortcut: boolean },
+    { addShortcut }: { addShortcut: boolean },
   ): Promise<string | null> {
-    const data = this.dataState();
-    const clean = data === null ? null : cleanCategoryInput(input, data.categories);
-    if (data === null || clean === null) {
-      return null;
-    }
     const id = newId();
-    const category: Category = {
-      id,
-      name: clean.name,
-      description: clean.description,
-      predefined: false,
-      archived: false,
-      icon: clean.icon,
-      color: clean.color,
-    };
-    const canAddShortcut = options.addShortcut && data.shortcuts.length < MAX_SHORTCUTS;
-    const next: AppData = {
-      ...data,
-      categories: [...data.categories, category],
-      shortcuts: canAddShortcut ? [...data.shortcuts, id] : data.shortcuts,
-      limits:
-        clean.limitCents === null
-          ? data.limits
-          : setLimitForMonth(
-              data.limits,
-              id,
-              monthKey(new Date(), data.settings.monthStartDay),
-              clean.limitCents,
-            ),
-    };
-    await this.commit(next);
-    return id;
+    const saved = await this.commit((data) =>
+      createCategory(data, input, { id, today: new Date(), addShortcut }),
+    );
+    return saved ? id : null;
   }
 
   async addExpense(input: ExpenseInput): Promise<string | null> {
-    const data = this.dataState();
-    const clean =
-      data === null ? null : cleanExpenseInput(input, data.categories, isoDate(new Date()));
-    if (data === null || clean === null) {
-      return null;
-    }
     const id = newId();
-    await this.commit({ ...data, expenses: [...data.expenses, { id, ...clean }] });
-    return id;
+    const saved = await this.commit((data) => addExpense(data, input, { id, today: new Date() }));
+    return saved ? id : null;
   }
 
-  async updateExpense(id: string, input: ExpenseInput): Promise<boolean> {
+  updateExpense(id: string, input: ExpenseInput): Promise<boolean> {
+    return this.commit((data) => updateExpense(data, id, input, new Date()));
+  }
+
+  deleteExpense(id: string): Promise<boolean> {
+    return this.commit((data) => deleteExpense(data, id));
+  }
+
+  updateCategory(id: string, input: CategoryInput): Promise<boolean> {
+    return this.commit((data) => updateCategory(data, id, input, new Date()));
+  }
+
+  archiveCategory(id: string): Promise<boolean> {
+    return this.commit((data) => archiveCategory(data, id));
+  }
+
+  unarchiveCategory(id: string): Promise<boolean> {
+    return this.commit((data) => unarchiveCategory(data, id));
+  }
+
+  deleteCategory(id: string): Promise<boolean> {
+    return this.commit((data) => deleteCategory(data, id));
+  }
+
+  addShortcut(id: string): Promise<boolean> {
+    return this.commit((data) => addShortcut(data, id));
+  }
+
+  removeShortcut(id: string): Promise<boolean> {
+    return this.commit((data) => removeShortcut(data, id));
+  }
+
+  moveShortcut(from: number, to: number): Promise<boolean> {
+    return this.commit((data) => moveShortcut(data, from, to));
+  }
+
+  private async commit(change: (data: AppData) => AppData | null): Promise<boolean> {
     const data = this.dataState();
-    const current = data?.expenses.find((e) => e.id === id);
-    if (data === null || current === undefined) {
+    const next = data === null ? null : change(data);
+    if (next === null) {
       return false;
     }
-    const clean = cleanExpenseInput(input, data.categories, isoDate(new Date()), {
-      allowArchivedCategoryId: current.categoryId,
-    });
-    if (clean === null) {
-      return false;
-    }
-    await this.commit({
-      ...data,
-      expenses: data.expenses.map((e) => (e.id === id ? { id, ...clean } : e)),
-    });
-    return true;
-  }
-
-  async deleteExpense(id: string): Promise<boolean> {
-    const data = this.dataState();
-    if (data === null || !data.expenses.some((e) => e.id === id)) {
-      return false;
-    }
-    await this.commit({ ...data, expenses: data.expenses.filter((e) => e.id !== id) });
-    return true;
-  }
-
-  async updateCategory(id: string, input: CategoryInput): Promise<boolean> {
-    const data = this.dataState();
-    if (data === null || !data.categories.some((c) => c.id === id)) {
-      return false;
-    }
-    const clean = cleanCategoryInput(input, data.categories, id);
-    if (clean === null) {
-      return false;
-    }
-    const next: AppData = {
-      ...data,
-      categories: data.categories.map((c) =>
-        c.id === id
-          ? {
-              ...c,
-              name: clean.name,
-              description: clean.description,
-              icon: clean.icon,
-              color: clean.color,
-            }
-          : c,
-      ),
-      limits: setLimitForMonth(
-        data.limits,
-        id,
-        monthKey(new Date(), data.settings.monthStartDay),
-        clean.limitCents,
-      ),
-    };
-    await this.commit(next);
-    return true;
-  }
-
-  async archiveCategory(id: string): Promise<boolean> {
-    const data = this.dataState();
-    const category = data?.categories.find((c) => c.id === id);
-    if (data === null || category === undefined || category.archived) {
-      return false;
-    }
-    await this.commit({
-      ...data,
-      categories: data.categories.map((c) => (c.id === id ? { ...c, archived: true } : c)),
-      shortcuts: data.shortcuts.filter((shortcut) => shortcut !== id),
-    });
-    return true;
-  }
-
-  async unarchiveCategory(id: string): Promise<boolean> {
-    const data = this.dataState();
-    const category = data?.categories.find((c) => c.id === id);
-    if (data === null || category === undefined || !category.archived) {
-      return false;
-    }
-    await this.commit({
-      ...data,
-      categories: data.categories.map((c) => (c.id === id ? { ...c, archived: false } : c)),
-    });
-    return true;
-  }
-
-  async deleteCategory(id: string): Promise<boolean> {
-    const data = this.dataState();
-    if (data === null || !canDeleteCategory(data, id)) {
-      return false;
-    }
-    await this.commit({
-      ...data,
-      categories: data.categories.filter((c) => c.id !== id),
-      shortcuts: data.shortcuts.filter((shortcut) => shortcut !== id),
-      limits: data.limits.filter((l) => l.categoryId !== id),
-    });
-    return true;
-  }
-
-  async addShortcut(id: string): Promise<boolean> {
-    const data = this.dataState();
-    const category = data?.categories.find((c) => c.id === id);
-    if (
-      data === null ||
-      category === undefined ||
-      category.archived ||
-      data.shortcuts.includes(id) ||
-      data.shortcuts.length >= MAX_SHORTCUTS
-    ) {
-      return false;
-    }
-    await this.commit({ ...data, shortcuts: [...data.shortcuts, id] });
-    return true;
-  }
-
-  async removeShortcut(id: string): Promise<boolean> {
-    const data = this.dataState();
-    if (data === null || !data.shortcuts.includes(id)) {
-      return false;
-    }
-    await this.commit({ ...data, shortcuts: data.shortcuts.filter((shortcut) => shortcut !== id) });
-    return true;
-  }
-
-  async moveShortcut(from: number, to: number): Promise<boolean> {
-    const data = this.dataState();
-    if (data === null) {
-      return false;
-    }
-    const last = data.shortcuts.length - 1;
-    if (
-      !Number.isInteger(from) ||
-      !Number.isInteger(to) ||
-      from < 0 ||
-      to < 0 ||
-      from > last ||
-      to > last
-    ) {
-      return false;
-    }
-    const shortcuts = [...data.shortcuts];
-    const [moved] = shortcuts.splice(from, 1);
-    shortcuts.splice(to, 0, moved);
-    await this.commit({ ...data, shortcuts });
-    return true;
-  }
-
-  private async commit(next: AppData): Promise<void> {
-    await Preferences.set({ key: STORAGE_KEY, value: serializeData(next) });
+    await this.write(next);
     this.dataState.set(next);
+    return true;
   }
 
-  private async save(): Promise<void> {
-    const data = this.dataState();
-    if (data === null) {
-      return;
-    }
-    await Preferences.set({ key: STORAGE_KEY, value: serializeData(data) });
+  private write(data: AppData): Promise<void> {
+    return Preferences.set({ key: STORAGE_KEY, value: serializeData(data) });
   }
 }

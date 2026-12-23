@@ -6,23 +6,34 @@ export function isoDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+export function dateParts(iso: string): [number, number, number] {
+  const [year, month, day] = iso.split('-').map(Number);
+  return [year, month, day];
+}
+
+export function dateFromIso(iso: string): Date {
+  const [year, month, day] = dateParts(iso);
+  const date = new Date(year, month - 1, day);
+  date.setFullYear(year);
+  return date;
+}
+
+export function weekdayIndex(date: Date): number {
+  return (date.getDay() + 6) % 7;
+}
+
 export function isValidIsoDate(text: string): boolean {
   const match = ISO_DATE.exec(text);
   if (!match) {
     return false;
   }
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(year, month - 1, day);
-  date.setFullYear(year);
+  const [year, month, day] = dateParts(text);
+  const date = dateFromIso(text);
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 }
 
 export function addDays(iso: string, days: number): string {
-  const [year, month, day] = iso.split('-').map(Number);
-  const date = new Date(year, month - 1, day);
-  date.setFullYear(year);
+  const date = dateFromIso(iso);
   date.setDate(date.getDate() + days);
   return isoDate(date);
 }
@@ -36,7 +47,7 @@ export function daysInMonth(year: number, month: number): number {
 export function firstWeekdayIndex(year: number, month: number): number {
   const date = new Date(year, month - 1, 1);
   date.setFullYear(year);
-  return (date.getDay() + 6) % 7;
+  return weekdayIndex(date);
 }
 
 export function shiftMonth(year: number, month: number, offset: number): [number, number] {

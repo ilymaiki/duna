@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_DESCRIPTION_LENGTH } from '../values/name';
-import { cleanExpenseInput, type ExpenseInput } from './expenses';
+import { MAX_DESCRIPTION_LENGTH } from '../values/text/name';
+import { createDefaultData } from '../storage/default-data';
+import {
+  addExpense,
+  cleanExpenseInput,
+  deleteAllExpenses,
+  deleteExpense,
+  updateExpense,
+  type ExpenseInput,
+} from './expenses';
 import type { Category } from '../models';
 
 const categories: Category[] = [
@@ -105,5 +113,40 @@ describe('cleanExpenseInput', () => {
     ['description of 50 characters', { description: 'x'.repeat(MAX_DESCRIPTION_LENGTH) }],
   ] as [string, Partial<ExpenseInput>][])('accepts %s', (_name, patch) => {
     expect(cleanExpenseInput(input(patch), categories, today)).not.toBeNull();
+  });
+});
+
+describe('expense changes', () => {
+  const day = new Date(2026, 11, 20);
+  const base = { ...createDefaultData(), categories };
+  const added = addExpense(base, input(), { id: 'e1', today: day })!;
+
+  it('adds the expense with the given id without touching the input', () => {
+    expect(added.expenses).toEqual([
+      { id: 'e1', categoryId: 'a', title: 'Cine', amountCents: 1050, date: today },
+    ]);
+    expect(base.expenses).toEqual([]);
+  });
+
+  it('does not add an expense dated after today', () => {
+    expect(addExpense(base, input({ date: '2026-12-21' }), { id: 'e2', today: day })).toBeNull();
+  });
+
+  it('replaces the expense keeping its id', () => {
+    const next = updateExpense(added, 'e1', input({ title: 'Teatro' }), day);
+    expect(next?.expenses).toEqual([{ ...added.expenses[0], title: 'Teatro' }]);
+    expect(added.expenses[0].title).toBe('Cine');
+  });
+
+  it('returns null updating an unknown expense or with invalid input', () => {
+    expect(updateExpense(added, 'nope', input(), day)).toBeNull();
+    expect(updateExpense(added, 'e1', input({ title: '' }), day)).toBeNull();
+  });
+
+  it('deletes one expense or all of them without touching the input', () => {
+    expect(deleteExpense(added, 'e1')?.expenses).toEqual([]);
+    expect(deleteExpense(added, 'nope')).toBeNull();
+    expect(deleteAllExpenses(added).expenses).toEqual([]);
+    expect(added.expenses).toHaveLength(1);
   });
 });

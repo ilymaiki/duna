@@ -1,4 +1,4 @@
-import type { Currency, MoneyFormat } from '../models';
+import type { Currency, MoneyFormat } from '../../models';
 
 const STORED_FORMAT = /^\d+\.\d{2}$/;
 
@@ -12,15 +12,19 @@ interface MoneyStyle {
   readonly symbolFirst: boolean;
 }
 
-// de-DE groups every thousand («1.234»); es-ES would leave four-digit numbers ungrouped («1234» but «12.345»).
+const GROUPS_FOUR_DIGITS_LOCALE = 'de-DE';
+
 const STYLES: Record<MoneyFormat, MoneyStyle> = {
   comma: {
-    integer: new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }),
+    integer: new Intl.NumberFormat(GROUPS_FOUR_DIGITS_LOCALE, { maximumFractionDigits: 0 }),
     decimal: ',',
     symbolFirst: false,
   },
   plain: {
-    integer: new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0, useGrouping: false }),
+    integer: new Intl.NumberFormat(GROUPS_FOUR_DIGITS_LOCALE, {
+      maximumFractionDigits: 0,
+      useGrouping: false,
+    }),
     decimal: ',',
     symbolFirst: false,
   },

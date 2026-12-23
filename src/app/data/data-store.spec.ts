@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Preferences } from '@capacitor/preferences';
 import { createDefaultData } from './storage/default-data';
-import { DataStore, type CategoryInput } from './data-store';
+import type { CategoryInput } from './categories/categories';
+import { DataStore } from './data-store';
 import type { ExpenseInput } from './expenses/expenses';
 import type { AppData } from './models';
 import { serializeData } from './storage/stored-data';

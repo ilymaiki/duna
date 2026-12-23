@@ -1,10 +1,10 @@
-import { isCategoryColor } from '../values/color';
+import { isCategoryColor } from '../values/color/color';
 import { CATEGORY_ICONS, type CategoryIcon } from '../../shared/icon/icons';
-import { formatStoredAmount, parseAmount } from '../values/amount';
-import { isValidIsoDate } from '../values/date';
-import { normalizeName } from '../values/name';
+import { formatStoredAmount, parseAmount } from '../values/money/amount';
+import { isValidIsoDate } from '../values/dates/date';
+import { normalizeName } from '../values/text/name';
 import { cleanShortcuts, defaultShortcuts } from '../categories/shortcuts';
-import { MAX_MONTH_START_DAY } from '../models';
+import { MAX_MONTH_START_DAY, MONEY_FORMATS } from '../models';
 import type {
   AppData,
   Category,
@@ -20,7 +20,6 @@ import type {
 
 const CURRENCIES: readonly string[] = ['EUR', 'GBP', 'USD'];
 const THEMES: readonly string[] = ['light', 'dark', 'system'];
-const MONEY_FORMATS: readonly string[] = ['comma', 'plain', 'point'];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -151,7 +150,10 @@ export function parseStoredData(raw: string): AppData | null {
     return null;
   }
   const moneyFormat = json['settings']['moneyFormat'] ?? 'comma';
-  if (typeof moneyFormat !== 'string' || !MONEY_FORMATS.includes(moneyFormat)) {
+  if (
+    typeof moneyFormat !== 'string' ||
+    !(MONEY_FORMATS as readonly string[]).includes(moneyFormat)
+  ) {
     return null;
   }
   const categories = parseList(json['categories'], parseCategory);

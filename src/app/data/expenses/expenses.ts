@@ -1,6 +1,6 @@
-import type { Category, Expense } from '../models';
-import { isValidIsoDate } from '../values/date';
-import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, normalizeName } from '../values/name';
+import type { AppData, Category, Expense } from '../models';
+import { isoDate, isValidIsoDate } from '../values/dates/date';
+import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, normalizeName } from '../values/text/name';
 
 export interface ExpenseInput {
   categoryId: string;
@@ -11,7 +11,6 @@ export interface ExpenseInput {
 }
 
 export interface CleanExpenseOptions {
-  /** Archived category that is still accepted (the one an edited expense already has). */
   allowArchivedCategoryId?: string;
 }
 
@@ -46,4 +45,43 @@ export function cleanExpenseInput(
     expense.description = description;
   }
   return expense;
+}
+
+export function addExpense(
+  data: AppData,
+  input: ExpenseInput,
+  { id, today }: { id: string; today: Date },
+): AppData | null {
+  const clean = cleanExpenseInput(input, data.categories, isoDate(today));
+  return clean === null ? null : { ...data, expenses: [...data.expenses, { id, ...clean }] };
+}
+
+export function updateExpense(
+  data: AppData,
+  id: string,
+  input: ExpenseInput,
+  today: Date,
+): AppData | null {
+  const current = data.expenses.find((e) => e.id === id);
+  if (current === undefined) {
+    return null;
+  }
+  const clean = cleanExpenseInput(input, data.categories, isoDate(today), {
+    allowArchivedCategoryId: current.categoryId,
+  });
+  if (clean === null) {
+    return null;
+  }
+  return { ...data, expenses: data.expenses.map((e) => (e.id === id ? { id, ...clean } : e)) };
+}
+
+export function deleteExpense(data: AppData, id: string): AppData | null {
+  if (!data.expenses.some((e) => e.id === id)) {
+    return null;
+  }
+  return { ...data, expenses: data.expenses.filter((e) => e.id !== id) };
+}
+
+export function deleteAllExpenses(data: AppData): AppData {
+  return { ...data, expenses: [] };
 }
