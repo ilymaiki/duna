@@ -19,7 +19,7 @@ Las dependencias exactas están en `package.json`. No se añade una dependencia 
 
 ## Decisiones de producto
 
-- Tema oscuro siempre. El tema claro, si algún día se hace, es una ampliación.
+- Dos temas, claro y oscuro, más «Sistema» (el del móvil). Se elige en Ajustes.
 - Importes: en el JSON, **texto con dos decimales y punto** (`"30.50"`), legible y sin `float`; en memoria,
   **céntimos (entero)**. Se convierten al cargar y al guardar. Nunca `float`.
 - Campos del JSON y código, en inglés. Interfaz en español.
