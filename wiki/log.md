@@ -546,3 +546,6 @@
 
 ## [2026-12-21] update | color 8 de categoría = acento de DUNA
 - `design-system.md`: el color 8 (marrón) pasa a ser el `accent` de cada tono (#9A5518 claro, #E8B86D oscuro), como guiño al color de DUNA.
+
+## [2026-12-23] update | puerto de desarrollo 4620
+- `overview.md`: `ng serve`, `npm run android` y `android:stop` usan el 4620 en vez del 4200, para no chocar con otros proyectos.

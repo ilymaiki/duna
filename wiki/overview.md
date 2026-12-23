@@ -26,10 +26,10 @@ Por USB, con recarga en vivo, igual en Linux y en Windows. Los scripts están en
 
 | Orden | Qué hace |
 | ----- | -------- |
-| `npm run android` | Comprueba el móvil, arranca `ng serve` en segundo plano (o reutiliza el de DUNA que ya esté en el 4200), compila, instala y abre la app |
-| `npm run android:stop` | Cierra la app del móvil y el servidor. Si el puerto 4200 lo usa otro programa, avisa y no lo cierra |
+| `npm run android` | Comprueba el móvil, arranca `ng serve` en segundo plano (o reutiliza el de DUNA que ya esté en el 4620), compila, instala y abre la app |
+| `npm run android:stop` | Cierra la app del móvil y el servidor. Si el puerto 4620 lo usa otro programa, avisa y no lo cierra |
 
-- La app instalada carga la web desde el PC (`adb reverse` del 4200): sin cable o sin servidor no funciona.
+- La app instalada carga la web desde el PC (`adb reverse` del 4620): sin cable o sin servidor no funciona.
 - Con varios móviles: `npm run android -- --target <id>`.
 - Sin Android SDK, pero con `adb` y un APK de depuración ya compilado, instala ese APK. Los cambios de la web se ven
   igual; los de `android/` o de plugins de Capacitor, no.
