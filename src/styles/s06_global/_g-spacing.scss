@@ -1,0 +1,28 @@
+$spacing: (
+  margin: 0,
+  margin-block-start: (
+    2,
+    3,
+    4,
+    6,
+  ),
+  margin-block-end: (
+    2,
+    3,
+    6,
+  ),
+  padding-inline: 4,
+  padding-block: (
+    3,
+    6,
+    12,
+  ),
+);
+
+@each $property, $keys in $spacing {
+  @each $key in $keys {
+    .g--#{$property}-#{$key} {
+      #{$property}: var(--dn-sys-space-#{$key}) !important;
+    }
+  }
+}

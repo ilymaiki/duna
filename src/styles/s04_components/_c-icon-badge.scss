@@ -1,0 +1,62 @@
+.c-icon-badge {
+  --icon-badge-color: var(--dn-sys-color-category-1);
+  --icon-badge-size: var(--dn-sys-size-10);
+  --icon-badge-background: color-mix(
+    in srgb,
+    var(--icon-badge-color) var(--dn-sys-tint-4),
+    var(--dn-sys-color-surface)
+  );
+  --icon-badge-shared-background: color-mix(
+    in srgb,
+    var(--dn-sys-color-category-1) var(--dn-sys-tint-4),
+    var(--dn-sys-color-surface)
+  );
+  --icon-badge-compact-size: calc(var(--dn-sys-size-10) - var(--dn-sys-space-1));
+  --icon-badge-featured-size: var(--dn-sys-size-14);
+  --icon-badge-featured-color: var(--dn-sys-color-accent);
+  --icon-badge-featured-background: var(--dn-sys-color-surface-raised);
+  --icon-badge-featured-border-color: color-mix(
+    in srgb,
+    var(--dn-sys-color-accent) var(--dn-sys-tint-7),
+    transparent
+  );
+  --icon-badge-featured-shadow: var(--dn-sys-shadow-3);
+
+  --icon-badge-privateState-size: var(--icon-badge-size);
+  --icon-badge-privateState-color: var(--icon-badge-color);
+  --icon-badge-privateState-background: var(--icon-badge-background);
+  --icon-badge-privateState-border-width: 0;
+  --icon-badge-privateState-border-color: transparent;
+  --icon-badge-privateState-shadow: none;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--icon-badge-privateState-size);
+  block-size: var(--icon-badge-privateState-size);
+  border: var(--icon-badge-privateState-border-width) solid
+    var(--icon-badge-privateState-border-color);
+  border-radius: var(--dn-sys-radius-6);
+  background: var(--icon-badge-privateState-background);
+  box-shadow: var(--icon-badge-privateState-shadow);
+  color: var(--icon-badge-privateState-color);
+
+  &--shared-tint {
+    --icon-badge-privateState-background: var(--icon-badge-shared-background);
+  }
+
+  &--compact {
+    --icon-badge-privateState-size: var(--icon-badge-compact-size);
+  }
+
+  &--featured {
+    --icon-badge-privateState-size: var(--icon-badge-featured-size);
+    --icon-badge-privateState-color: var(--icon-badge-featured-color);
+    --icon-badge-privateState-background: var(--icon-badge-featured-background);
+    --icon-badge-privateState-border-width: var(--dn-sys-border-width-1);
+    --icon-badge-privateState-border-color: var(--icon-badge-featured-border-color);
+    --icon-badge-privateState-shadow: var(--icon-badge-featured-shadow);
+  }
+}

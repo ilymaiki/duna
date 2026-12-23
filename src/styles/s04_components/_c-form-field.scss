@@ -1,0 +1,67 @@
+.c-form-field {
+  --form-field-gap: var(--dn-sys-space-2);
+  --form-field-loose-gap: var(--dn-sys-space-3);
+  --form-field-secondary-color: var(--dn-sys-color-text-secondary);
+  --form-field-figure-size: var(--dn-sys-font-size-8);
+  --form-field-compact-multiline-size: var(--dn-sys-size-12);
+
+  --form-field-privateState-gap: var(--form-field-gap);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-field-privateState-gap);
+  min-inline-size: 0;
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--dn-sys-space-2);
+    min-block-size: 1lh;
+
+    > * {
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  &__label {
+    font-weight: var(--dn-sys-font-weight-medium);
+  }
+
+  &__counter {
+    color: var(--form-field-secondary-color);
+    font-size: var(--dn-sys-font-size-2);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--form-field-privateState-gap);
+  }
+
+  &__symbol {
+    color: var(--form-field-secondary-color);
+  }
+
+  & &__control:is(textarea) {
+    --field-multiline-block-size: var(--form-field-compact-multiline-size);
+
+    field-sizing: content;
+    resize: none;
+  }
+
+  &--figure &__control {
+    --field-font-size: var(--form-field-figure-size);
+
+    font-family: var(--dn-sys-font-family-numeric);
+    font-weight: var(--dn-sys-font-weight-medium);
+  }
+
+  &--figure &__symbol {
+    font-family: var(--dn-sys-font-family-numeric);
+    font-size: var(--form-field-figure-size);
+  }
+
+  &--loose {
+    --form-field-privateState-gap: var(--form-field-loose-gap);
+  }
+}

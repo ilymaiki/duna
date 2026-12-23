@@ -1,8 +1,35 @@
 @use '../s01_utilities' as u;
 
+@keyframes dn-welcome-out {
+  to {
+    opacity: 0;
+    transform: scale(var(--dn-sys-scale-4));
+  }
+}
+
+@keyframes dn-welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--dn-sys-space-6));
+  }
+}
+
+@keyframes dn-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dn-step-in {
+  from {
+    opacity: var(--dn-sys-opacity-0);
+    transform: translateY(calc(-1 * var(--dn-sys-space-3)));
+  }
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--dn-sys-duration-fade);
+  animation-duration: var(--dn-sys-duration-4);
   animation-timing-function: var(--dn-sys-easing-standard);
 }
 
@@ -16,73 +43,27 @@
   animation: none;
 }
 
-@keyframes dn-welcome-out {
-  to {
-    opacity: 0;
-    transform: scale(var(--dn-sys-scale-welcome-out));
-  }
-}
-
-@keyframes dn-welcome-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--dn-sys-space-5));
-  }
-}
-
-@keyframes dn-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
 :root.welcome-transition::view-transition-old(root) {
-  animation: dn-welcome-out var(--dn-sys-duration-welcome) var(--dn-sys-easing-standard) both;
+  animation: dn-welcome-out var(--dn-sys-duration-6) var(--dn-sys-easing-standard) both;
 }
 
 :root.welcome-transition::view-transition-new(root) {
-  animation: dn-welcome-in var(--dn-sys-duration-welcome) var(--dn-sys-easing-standard) both;
+  animation: dn-welcome-in var(--dn-sys-duration-6) var(--dn-sys-easing-standard) both;
 }
 
 :root.welcome-transition::view-transition-new(app-header),
 :root.welcome-transition::view-transition-new(tab-bar) {
-  animation: dn-fade-in var(--dn-sys-duration-welcome) var(--dn-sys-easing-standard) both;
+  animation: dn-fade-in var(--dn-sys-duration-6) var(--dn-sys-easing-standard) both;
 }
 
 :root.theme-transition::view-transition-old(root),
 :root.theme-transition::view-transition-new(root) {
-  animation-duration: var(--dn-sys-duration-theme);
+  animation-duration: var(--dn-sys-duration-7);
   animation-timing-function: var(--dn-sys-easing-gentle);
 }
 
-:root.reduce-motion {
-  @each $key, $value in u.$duration {
-    --dn-sys-duration-#{$key}: 0s;
-  }
-  @each $key, $value in u.$scale {
-    --dn-sys-scale-#{$key}: 1;
-  }
-}
-
-:root.reduce-motion::view-transition-group(*),
-:root.reduce-motion::view-transition-old(*),
-:root.reduce-motion::view-transition-new(*) {
-  animation: none;
-}
+@include u.reduce-motion(':root.reduce-motion');
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    @each $key, $value in u.$duration {
-      --dn-sys-duration-#{$key}: 0s;
-    }
-    @each $key, $value in u.$scale {
-      --dn-sys-scale-#{$key}: 1;
-    }
-  }
-
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none;
-  }
+  @include u.reduce-motion(':root', '');
 }

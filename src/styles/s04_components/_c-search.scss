@@ -1,0 +1,14 @@
+.c-search {
+  display: flex;
+  align-items: center;
+  gap: var(--dn-sys-space-2);
+
+  &__icon {
+    color: var(--dn-sys-color-text-secondary);
+  }
+
+  &__field {
+    flex: 1;
+    min-inline-size: 0;
+  }
+}

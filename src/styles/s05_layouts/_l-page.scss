@@ -1,0 +1,34 @@
+.l-page {
+  --l-page-display: block;
+  --l-page-padding-block: 0;
+  --l-page-padding-inline: var(--dn-sys-space-4);
+  --l-page-center-padding: var(--dn-sys-space-6);
+
+  --l-page-privateState-display: var(--l-page-display);
+  --l-page-privateState-padding-block: var(--l-page-padding-block);
+  --l-page-privateState-padding-inline: var(--l-page-padding-inline);
+
+  display: var(--l-page-privateState-display);
+  padding-block: var(--l-page-privateState-padding-block);
+  padding-inline: var(--l-page-privateState-padding-inline);
+
+  &--flush {
+    --l-page-privateState-padding-inline: 0;
+  }
+
+  &--center {
+    --l-page-privateState-display: grid;
+    --l-page-privateState-padding-block: calc(
+        env(safe-area-inset-top) + var(--l-page-center-padding)
+      )
+      calc(env(safe-area-inset-bottom) + var(--l-page-center-padding));
+    --l-page-privateState-padding-inline: calc(
+        env(safe-area-inset-left) + var(--l-page-center-padding)
+      )
+      calc(env(safe-area-inset-right) + var(--l-page-center-padding));
+
+    place-items: center;
+    box-sizing: border-box;
+    min-block-size: var(--dn-sys-size-screen);
+  }
+}

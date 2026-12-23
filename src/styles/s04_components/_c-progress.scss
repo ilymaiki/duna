@@ -1,0 +1,47 @@
+.c-progress {
+  --progress-size: var(--dn-sys-size-3);
+  --progress-compact-size: calc(var(--dn-sys-size-3) - var(--dn-sys-space-1));
+  --progress-track-color: var(--dn-sys-color-border);
+  --progress-success-color: var(--dn-sys-color-success);
+  --progress-warning-color: var(--dn-sys-color-warning);
+  --progress-danger-color: var(--dn-sys-color-danger);
+  --progress-segment-color: var(--dn-sys-color-category-1);
+
+  --progress-privateState-display: block;
+  --progress-privateState-size: var(--progress-size);
+  --progress-privateState-status-color: var(--progress-success-color);
+
+  display: var(--progress-privateState-display);
+  overflow: hidden;
+  block-size: var(--progress-privateState-size);
+  border-radius: var(--dn-sys-radius-full);
+  background: var(--progress-track-color);
+
+  &__fill {
+    max-inline-size: 100%;
+    block-size: 100%;
+    border-radius: var(--dn-sys-radius-full);
+    background: var(--progress-privateState-status-color);
+  }
+
+  &__segment {
+    block-size: 100%;
+    background: var(--progress-segment-color);
+  }
+
+  &--compact {
+    --progress-privateState-size: var(--progress-compact-size);
+  }
+
+  &--segmented {
+    --progress-privateState-display: flex;
+  }
+
+  &--warning {
+    --progress-privateState-status-color: var(--progress-warning-color);
+  }
+
+  &--danger {
+    --progress-privateState-status-color: var(--progress-danger-color);
+  }
+}

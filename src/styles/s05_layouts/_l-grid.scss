@@ -1,0 +1,46 @@
+.l-grid {
+  --l-grid-columns: repeat(2, minmax(0, 1fr));
+  --l-grid-gap: 0;
+  --l-grid-align-items: normal;
+  --l-grid-justify-items: normal;
+  --l-grid-fixed-column-size: var(--dn-sys-size-40);
+
+  --l-grid-privateState-columns: var(--l-grid-columns);
+  --l-grid-privateState-gap: var(--l-grid-gap);
+  --l-grid-privateState-align-items: var(--l-grid-align-items);
+  --l-grid-privateState-justify-items: var(--l-grid-justify-items);
+
+  display: grid;
+  grid-template-columns: var(--l-grid-privateState-columns);
+  gap: var(--l-grid-privateState-gap);
+  align-items: var(--l-grid-privateState-align-items);
+  justify-items: var(--l-grid-privateState-justify-items);
+
+  @each $columns in 2, 6 {
+    &--#{$columns} {
+      --l-grid-privateState-columns: repeat(#{$columns}, minmax(0, 1fr));
+    }
+  }
+
+  &--fixed-end {
+    --l-grid-privateState-columns: 1fr var(--l-grid-fixed-column-size);
+  }
+
+  @each $key in 2, 3 {
+    &--gap-#{$key} {
+      --l-grid-privateState-gap: var(--dn-sys-space-#{$key});
+    }
+  }
+
+  &--align-items-start {
+    --l-grid-privateState-align-items: start;
+  }
+
+  &--justify-items-center {
+    --l-grid-privateState-justify-items: center;
+  }
+
+  &--fill-odd > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

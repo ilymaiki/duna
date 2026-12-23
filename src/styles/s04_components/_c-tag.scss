@@ -1,0 +1,54 @@
+.c-tag {
+  --tag-color: var(--dn-sys-color-text-secondary);
+  --tag-background: transparent;
+  --tag-border-color: var(--dn-sys-color-border);
+  --tag-font-size: var(--dn-sys-font-size-3);
+  --tag-small-font-size: var(--dn-sys-font-size-2);
+  --tag-filled-color: var(--dn-sys-color-text-muted);
+  --tag-filled-background: var(--dn-sys-color-surface-raised);
+  --tag-accent-color: var(--dn-sys-color-accent);
+  --tag-accent-background: color-mix(
+    in srgb,
+    var(--dn-sys-color-accent) var(--dn-sys-tint-4),
+    transparent
+  );
+  --tag-accent-border-color: color-mix(
+    in srgb,
+    var(--dn-sys-color-accent) var(--dn-sys-tint-7),
+    transparent
+  );
+
+  --tag-privateState-color: var(--tag-color);
+  --tag-privateState-background: var(--tag-background);
+  --tag-privateState-border-width: var(--dn-sys-border-width-1);
+  --tag-privateState-border-color: var(--tag-border-color);
+  --tag-privateState-padding-inline: var(--dn-sys-space-3);
+  --tag-privateState-font-size: var(--tag-font-size);
+  --tag-privateState-font-weight: inherit;
+
+  display: inline-block;
+  margin: 0;
+  padding: var(--dn-sys-space-1) var(--tag-privateState-padding-inline);
+  border: var(--tag-privateState-border-width) solid var(--tag-privateState-border-color);
+  border-radius: var(--dn-sys-radius-full);
+  background: var(--tag-privateState-background);
+  color: var(--tag-privateState-color);
+  font-size: var(--tag-privateState-font-size);
+  font-weight: var(--tag-privateState-font-weight);
+
+  &--filled {
+    --tag-privateState-color: var(--tag-filled-color);
+    --tag-privateState-background: var(--tag-filled-background);
+    --tag-privateState-border-width: 0;
+    --tag-privateState-padding-inline: var(--dn-sys-space-2);
+    --tag-privateState-font-size: var(--tag-small-font-size);
+  }
+
+  &--accent {
+    --tag-privateState-color: var(--tag-accent-color);
+    --tag-privateState-background: var(--tag-accent-background);
+    --tag-privateState-border-color: var(--tag-accent-border-color);
+    --tag-privateState-font-size: var(--tag-small-font-size);
+    --tag-privateState-font-weight: var(--dn-sys-font-weight-semibold);
+  }
+}

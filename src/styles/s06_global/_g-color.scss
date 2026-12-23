@@ -1,0 +1,5 @@
+@each $key in text, text-secondary, text-muted {
+  .g--color-#{$key} {
+    color: var(--dn-sys-color-#{$key}) !important;
+  }
+}

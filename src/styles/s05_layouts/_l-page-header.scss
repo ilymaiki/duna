@@ -1,0 +1,34 @@
+.l-page-header {
+  --l-page-header-wrap: nowrap;
+  --l-page-header-gap: var(--dn-sys-space-3);
+  --l-page-header-margin-block-end: var(--dn-sys-space-6);
+
+  --l-page-header-privateState-wrap: var(--l-page-header-wrap);
+  --l-page-header-privateState-gap: var(--l-page-header-gap);
+  --l-page-header-privateState-margin-block-end: var(--l-page-header-margin-block-end);
+
+  display: flex;
+  flex-wrap: var(--l-page-header-privateState-wrap);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--l-page-header-privateState-gap);
+  margin-block-end: var(--l-page-header-privateState-margin-block-end);
+
+  &--wrap {
+    --l-page-header-privateState-wrap: wrap;
+  }
+
+  &--gap-2 {
+    --l-page-header-privateState-gap: var(--dn-sys-space-2);
+  }
+
+  @each $key in 0, 2, 3 {
+    &--margin-block-end-#{$key} {
+      --l-page-header-privateState-margin-block-end: var(--dn-sys-space-#{$key});
+    }
+  }
+
+  &__area-overlap {
+    margin-block: calc(-1 * var(--dn-sys-space-2));
+  }
+}

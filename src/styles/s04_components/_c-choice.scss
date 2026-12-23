@@ -1,0 +1,73 @@
+.c-choice {
+  --choice-color: var(--dn-sys-color-category-1);
+  --choice-size: var(--dn-sys-size-14);
+  --choice-background: var(--dn-sys-color-surface-raised);
+  --choice-border-color: var(--dn-sys-color-border);
+  --choice-selected-color: var(--dn-sys-color-accent);
+  --choice-focus-color: var(--dn-sys-color-accent);
+  --choice-focus-width: var(--dn-sys-space-1);
+
+  --choice-privateState-radius: var(--dn-sys-radius-4);
+  --choice-privateState-tile-background: var(--choice-background);
+  --choice-privateState-tile-border-width: var(--dn-sys-border-width-1);
+  --choice-privateState-tile-border-color: var(--choice-border-color);
+
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--choice-privateState-radius);
+  background: transparent;
+  cursor: pointer;
+
+  &:has(:focus-visible),
+  &:focus-visible {
+    outline: var(--choice-focus-width) solid var(--choice-focus-color);
+    outline-offset: var(--choice-focus-width);
+  }
+
+  &__input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    appearance: none;
+    opacity: var(--dn-sys-opacity-0);
+    cursor: pointer;
+  }
+
+  &__tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    border: var(--choice-privateState-tile-border-width) solid
+      var(--choice-privateState-tile-border-color);
+    border-radius: var(--choice-privateState-radius);
+    background: var(--choice-privateState-tile-background);
+    color: var(--choice-color);
+  }
+
+  &--square,
+  &--round {
+    justify-self: center;
+    inline-size: 100%;
+    max-inline-size: var(--choice-size);
+  }
+
+  &--round {
+    --choice-privateState-radius: var(--dn-sys-radius-full);
+    --choice-privateState-tile-background: transparent;
+    --choice-privateState-tile-border-width: var(--dn-sys-border-width-2);
+    --choice-privateState-tile-border-color: transparent;
+  }
+
+  &--selected {
+    --choice-privateState-tile-border-width: var(--dn-sys-border-width-2);
+    --choice-privateState-tile-border-color: var(--choice-selected-color);
+  }
+}

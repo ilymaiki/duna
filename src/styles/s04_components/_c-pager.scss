@@ -1,0 +1,14 @@
+.c-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  &__page {
+    color: var(--dn-sys-color-text-secondary);
+    font-size: var(--dn-sys-font-size-3);
+  }
+
+  &__previous {
+    transform: rotate(180deg);
+  }
+}

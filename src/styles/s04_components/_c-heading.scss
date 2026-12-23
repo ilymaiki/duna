@@ -1,0 +1,41 @@
+.c-heading {
+  --heading-font-size: var(--dn-sys-font-size-8);
+  --heading-section-font-size: var(--dn-sys-font-size-6);
+  --heading-display-font-size: var(--dn-sys-font-size-12);
+  --heading-group-font-size: var(--dn-sys-font-size-3);
+  --heading-group-color: var(--dn-sys-color-text-secondary);
+
+  --heading-privateState-color: inherit;
+  --heading-privateState-font-family: var(--dn-sys-font-family-display);
+  --heading-privateState-font-stretch: var(--dn-sys-font-stretch-display);
+  --heading-privateState-font-size: var(--heading-font-size);
+  --heading-privateState-font-weight: var(--dn-sys-font-weight-semibold);
+
+  margin: 0;
+  color: var(--heading-privateState-color);
+  font-family: var(--heading-privateState-font-family);
+  font-stretch: var(--heading-privateState-font-stretch);
+  font-size: var(--heading-privateState-font-size);
+  font-weight: var(--heading-privateState-font-weight);
+
+  &--section {
+    --heading-privateState-font-size: var(--heading-section-font-size);
+  }
+
+  &--body {
+    --heading-privateState-font-family: var(--dn-sys-font-family-body);
+    --heading-privateState-font-stretch: normal;
+  }
+
+  &--display {
+    --heading-privateState-font-size: var(--heading-display-font-size);
+  }
+
+  &--group {
+    --heading-privateState-color: var(--heading-group-color);
+    --heading-privateState-font-family: var(--dn-sys-font-family-body);
+    --heading-privateState-font-stretch: normal;
+    --heading-privateState-font-size: var(--heading-group-font-size);
+    --heading-privateState-font-weight: var(--dn-sys-font-weight-medium);
+  }
+}

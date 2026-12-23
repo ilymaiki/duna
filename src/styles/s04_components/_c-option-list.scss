@@ -1,0 +1,25 @@
+.c-option-list {
+  --option-list-link-color: var(--dn-sys-color-accent);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--dn-sys-space-3);
+
+  &__footer {
+    display: grid;
+    align-items: center;
+  }
+
+  &__layer {
+    grid-area: 1 / 1;
+  }
+
+  &__layer--hidden {
+    visibility: hidden;
+  }
+
+  &__link {
+    color: var(--option-list-link-color);
+    font-weight: var(--dn-sys-font-weight-medium);
+  }
+}

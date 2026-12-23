@@ -1,0 +1,44 @@
+.c-actions {
+  --actions-gap: var(--dn-sys-space-4);
+  --actions-end-gap: var(--dn-sys-space-3);
+  --actions-start-gap: var(--dn-sys-space-2);
+
+  --actions-privateState-gap: var(--actions-gap);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--actions-privateState-gap);
+
+  &--fill > * {
+    flex: 1;
+  }
+
+  &--center {
+    justify-content: center;
+  }
+
+  &--end {
+    --actions-privateState-gap: var(--actions-end-gap);
+
+    justify-content: flex-end;
+  }
+
+  &--start {
+    --actions-privateState-gap: var(--actions-start-gap);
+  }
+
+  &--grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  &--entering {
+    animation: dn-step-in var(--dn-sys-duration-6) var(--dn-sys-easing-standard) backwards;
+  }
+
+  &__wide {
+    grid-column: 1 / -1;
+  }
+}

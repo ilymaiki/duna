@@ -1,0 +1,53 @@
+.c-message {
+  --message-color: var(--dn-sys-color-text-secondary);
+  --message-error-color: var(--dn-sys-color-danger);
+  --message-success-color: var(--dn-sys-color-success);
+  --message-font-size: var(--dn-sys-font-size-4);
+  --message-small-font-size: var(--dn-sys-font-size-3);
+
+  --message-privateState-display: block;
+  --message-privateState-padding: 0;
+  --message-privateState-gap: var(--dn-sys-space-2);
+  --message-privateState-color: var(--message-color);
+  --message-privateState-font-size: var(--message-font-size);
+
+  display: var(--message-privateState-display);
+  align-items: center;
+  justify-content: center;
+  gap: var(--message-privateState-gap);
+  margin: 0;
+  padding: var(--message-privateState-padding);
+  color: var(--message-privateState-color);
+  font-size: var(--message-privateState-font-size);
+
+  &--hint {
+    --message-privateState-font-size: var(--message-small-font-size);
+  }
+
+  &--error {
+    --message-privateState-color: var(--message-error-color);
+    --message-privateState-font-size: var(--message-small-font-size);
+  }
+
+  &--success {
+    --message-privateState-display: inline-flex;
+    --message-privateState-gap: var(--dn-sys-space-1);
+    --message-privateState-color: var(--message-success-color);
+    --message-privateState-font-size: var(--message-small-font-size);
+  }
+
+  &--clamp {
+    --message-privateState-display: -webkit-box;
+
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  &--empty {
+    --message-privateState-display: flex;
+    --message-privateState-padding: var(--dn-sys-space-6) var(--dn-sys-space-4);
+    --message-privateState-font-size: var(--message-font-size);
+  }
+}

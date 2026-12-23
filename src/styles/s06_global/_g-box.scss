@@ -1,0 +1,25 @@
+@each $key in 96 {
+  .g--max-inline-size-#{$key} {
+    max-inline-size: var(--dn-sys-size-#{$key}) !important;
+  }
+}
+
+.g--inline-size-full {
+  inline-size: 100% !important;
+}
+
+.g--min-inline-size-2ch {
+  min-inline-size: 2ch !important;
+}
+
+.g--flex-none {
+  flex: none !important;
+}
+
+.g--align-self-stretch {
+  align-self: stretch !important;
+}
+
+.g--align-self-center {
+  align-self: center !important;
+}

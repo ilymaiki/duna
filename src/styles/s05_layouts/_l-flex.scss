@@ -1,41 +1,47 @@
-@use '../s01_utilities' as u;
-
 .l-flex {
   --l-flex-direction: row;
+  --l-flex-wrap: nowrap;
   --l-flex-gap: 0;
   --l-flex-align-items: stretch;
   --l-flex-justify-content: flex-start;
 
+  --l-flex-privateState-direction: var(--l-flex-direction);
+  --l-flex-privateState-wrap: var(--l-flex-wrap);
+  --l-flex-privateState-gap: var(--l-flex-gap);
+  --l-flex-privateState-align-items: var(--l-flex-align-items);
+  --l-flex-privateState-justify-content: var(--l-flex-justify-content);
+
   display: flex;
-  flex-direction: var(--l-flex-direction);
-  gap: var(--l-flex-gap);
-  align-items: var(--l-flex-align-items);
-  justify-content: var(--l-flex-justify-content);
+  flex-direction: var(--l-flex-privateState-direction);
+  flex-wrap: var(--l-flex-privateState-wrap);
+  gap: var(--l-flex-privateState-gap);
+  align-items: var(--l-flex-privateState-align-items);
+  justify-content: var(--l-flex-privateState-justify-content);
 
   &--column {
-    --l-flex-direction: column;
+    --l-flex-privateState-direction: column;
   }
 
-  @each $key, $value in u.$space {
+  &--wrap {
+    --l-flex-privateState-wrap: wrap;
+  }
+
+  @each $key in 1, 2, 3, 4, 6, 8 {
     &--gap-#{$key} {
-      --l-flex-gap: var(--dn-sys-space-#{$key});
+      --l-flex-privateState-gap: var(--dn-sys-space-#{$key});
     }
   }
 
-  @each $name, $value in (start: flex-start, center: center, end: flex-end) {
+  @each $name, $value in (start: flex-start, center: center) {
     &--align-items-#{$name} {
-      --l-flex-align-items: #{$value};
+      --l-flex-privateState-align-items: #{$value};
     }
   }
 
-  @each $name, $value in (start: flex-start, center: center, end: flex-end, between: space-between) {
+  @each $name, $value in (center: center, between: space-between) {
     &--justify-content-#{$name} {
-      --l-flex-justify-content: #{$value};
+      --l-flex-privateState-justify-content: #{$value};
     }
-  }
-
-  &__area {
-    min-inline-size: 0;
   }
 
   &__area-grow {

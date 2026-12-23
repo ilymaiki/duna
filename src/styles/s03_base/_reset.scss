@@ -16,23 +16,20 @@ body {
   color: var(--dn-sys-color-text);
   font-family: var(--dn-sys-font-family-body);
   font-variant-numeric: tabular-nums;
-  font-size: var(--dn-sys-font-size-md);
+  font-size: var(--dn-sys-font-size-4);
 }
 
-// Home fits in one screen: it only scrolls when a phone is too short to show everything.
-html:has(.home:not(.home--editing)) {
+html:has(.l-page--fit) {
   &,
   body {
     overscroll-behavior: none;
   }
 
-  // Without the extra air under the content, there is nothing to scroll while everything is visible.
   .app {
-    --app-padding-end-block: 0rem;
+    --app-padding-end-block: 0px;
   }
 }
 
-// A modal dialog keeps the page behind it still: when the keyboard shrinks the screen, Android would scroll it.
 html:has(dialog:modal) {
   &,
   body {

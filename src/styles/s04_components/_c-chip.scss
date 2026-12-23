@@ -1,0 +1,133 @@
+.c-chip {
+  --chip-icon-color: var(--dn-sys-color-category-1);
+  --chip-color: var(--dn-sys-color-text);
+  --chip-background: var(--dn-sys-color-surface-raised);
+  --chip-border-color: var(--dn-sys-color-border);
+  --chip-selected-border-color: var(--dn-sys-color-accent);
+  --chip-neutral-icon-color: var(--dn-sys-color-text-secondary);
+  --chip-size: var(--dn-sys-size-12);
+  --chip-round-background: var(--dn-sys-color-surface);
+  --chip-round-selected-background: color-mix(
+    in srgb,
+    var(--dn-sys-color-accent) var(--dn-sys-tint-3),
+    var(--dn-sys-color-surface)
+  );
+  --chip-inline-padding-inline: var(--dn-sys-space-3);
+  --chip-grow-padding-inline: var(--dn-sys-space-2);
+  --chip-focus-color: var(--dn-sys-color-accent);
+  --chip-focus-width: var(--dn-sys-space-1);
+
+  --chip-privateState-direction: column;
+  --chip-privateState-inline-size: auto;
+  --chip-privateState-block-size: auto;
+  --chip-privateState-padding-block: var(--dn-sys-space-2);
+  --chip-privateState-padding-inline: var(--dn-sys-space-2);
+  --chip-privateState-border-width: var(--dn-sys-border-width-1);
+  --chip-privateState-border-color: var(--chip-border-color);
+  --chip-privateState-radius: var(--dn-sys-radius-4);
+  --chip-privateState-background: var(--chip-background);
+  --chip-privateState-color: var(--chip-color);
+  --chip-privateState-icon-color: var(--chip-icon-color);
+  --chip-privateState-focus-offset: var(--chip-focus-width);
+
+  display: flex;
+  flex-direction: var(--chip-privateState-direction);
+  align-items: center;
+  justify-content: center;
+  gap: var(--dn-sys-space-1);
+  box-sizing: border-box;
+  inline-size: var(--chip-privateState-inline-size);
+  block-size: var(--chip-privateState-block-size);
+  min-inline-size: 0;
+  min-block-size: var(--chip-size);
+  padding: var(--chip-privateState-padding-block) var(--chip-privateState-padding-inline);
+  border: var(--chip-privateState-border-width) solid var(--chip-privateState-border-color);
+  border-radius: var(--chip-privateState-radius);
+  background: var(--chip-privateState-background);
+  color: var(--chip-privateState-color);
+  font-family: inherit;
+  font-size: var(--dn-sys-font-size-3);
+  text-align: center;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--chip-focus-width) solid var(--chip-focus-color);
+    outline-offset: var(--chip-privateState-focus-offset);
+  }
+
+  &__icon {
+    color: var(--chip-privateState-icon-color);
+  }
+
+  &__text {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__text--figure {
+    font-family: var(--dn-sys-font-family-numeric);
+    font-size: var(--dn-sys-font-size-2);
+  }
+
+  &--neutral {
+    --chip-privateState-icon-color: var(--chip-neutral-icon-color);
+  }
+
+  &--inline {
+    --chip-privateState-direction: row;
+    --chip-privateState-padding-block: 0;
+    --chip-privateState-padding-inline: var(--chip-inline-padding-inline);
+    --chip-privateState-radius: var(--dn-sys-radius-6);
+    --chip-privateState-background: transparent;
+    --chip-privateState-icon-color: currentColor;
+
+    flex: none;
+    font-size: var(--dn-sys-font-size-4);
+    font-weight: var(--dn-sys-font-weight-semibold);
+
+    &:active {
+      background: var(--chip-background);
+      transform: scale(var(--dn-sys-scale-7));
+    }
+  }
+
+  &--grow {
+    --chip-privateState-padding-inline: var(--chip-grow-padding-inline);
+
+    flex: 1;
+  }
+
+  &--round {
+    --chip-privateState-inline-size: var(--chip-size);
+    --chip-privateState-block-size: var(--chip-size);
+    --chip-privateState-padding-block: 0;
+    --chip-privateState-padding-inline: 0;
+    --chip-privateState-radius: var(--dn-sys-radius-full);
+    --chip-privateState-background: var(--chip-round-background);
+    --chip-privateState-color: var(--chip-icon-color);
+    --chip-privateState-icon-color: currentColor;
+    --chip-privateState-focus-offset: var(--dn-sys-border-width-1);
+  }
+
+  &--round#{&}--neutral {
+    --chip-privateState-color: inherit;
+  }
+
+  &--inactive {
+    border-style: dashed;
+  }
+
+  &--selected,
+  &[aria-pressed='true'] {
+    --chip-privateState-border-width: var(--dn-sys-border-width-2);
+    --chip-privateState-border-color: var(--chip-selected-border-color);
+  }
+
+  &--round#{&}--selected {
+    --chip-privateState-border-width: var(--dn-sys-border-width-1);
+    --chip-privateState-background: var(--chip-round-selected-background);
+  }
+}

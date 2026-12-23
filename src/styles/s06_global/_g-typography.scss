@@ -1,0 +1,55 @@
+$tokens: (
+  font-family: display,
+  font-size: (
+    2,
+    3,
+    8,
+  ),
+  font-weight: (
+    regular,
+    medium,
+    semibold,
+  ),
+  line-height: 5,
+);
+
+$keywords: (
+  text-align: (
+    center,
+    end,
+  ),
+  text-wrap: balance,
+  white-space: pre-line,
+  overflow-wrap: anywhere,
+);
+
+@each $property, $keys in $tokens {
+  @each $key in $keys {
+    .g--#{$property}-#{$key} {
+      #{$property}: var(--dn-sys-#{$property}-#{$key}) !important;
+    }
+  }
+}
+
+@each $property, $values in $keywords {
+  @each $value in $values {
+    .g--#{$property}-#{$value} {
+      #{$property}: #{$value} !important;
+    }
+  }
+}
+
+.g--truncate {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.g--sr-only {
+  position: absolute !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}

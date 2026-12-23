@@ -1,0 +1,59 @@
+.c-list {
+  --list-background: var(--dn-sys-color-surface);
+  --list-border-color: var(--dn-sys-color-border);
+  --list-spaced-gap: var(--dn-sys-space-2);
+  --list-loose-gap: var(--dn-sys-space-3);
+  --list-page-rows: 5;
+  --list-page-row-size: max(
+    var(--dn-sys-size-12),
+    calc(var(--dn-sys-size-10) + 2 * var(--dn-sys-space-3))
+  );
+
+  --list-privateState-gap: 0;
+  --list-privateState-border-width: var(--dn-sys-border-width-1);
+  --list-privateState-separator-width: var(--dn-sys-border-width-1);
+  --list-privateState-radius: var(--dn-sys-radius-6);
+  --list-privateState-background: var(--list-background);
+  --list-privateState-overflow: hidden;
+  --list-privateState-min-block-size: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--list-privateState-gap);
+  overflow: var(--list-privateState-overflow);
+  min-block-size: var(--list-privateState-min-block-size);
+  margin: 0;
+  padding: 0;
+  border: var(--list-privateState-border-width) solid var(--list-border-color);
+  border-radius: var(--list-privateState-radius);
+  background: var(--list-privateState-background);
+  list-style: none;
+
+  &__item + &__item {
+    border-block-start: var(--list-privateState-separator-width) solid var(--list-border-color);
+  }
+
+  &--spaced,
+  &--loose {
+    --list-privateState-border-width: 0;
+    --list-privateState-separator-width: 0;
+    --list-privateState-radius: 0;
+    --list-privateState-background: transparent;
+    --list-privateState-overflow: visible;
+  }
+
+  &--spaced {
+    --list-privateState-gap: var(--list-spaced-gap);
+  }
+
+  &--loose {
+    --list-privateState-gap: var(--list-loose-gap);
+  }
+
+  &--paged {
+    --list-privateState-min-block-size: calc(
+      var(--list-page-rows) * var(--list-page-row-size) + (var(--list-page-rows) - 1) *
+        var(--dn-sys-border-width-1)
+    );
+  }
+}

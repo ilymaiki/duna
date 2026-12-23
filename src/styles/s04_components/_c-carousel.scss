@@ -1,0 +1,53 @@
+.c-carousel {
+  --carousel-duration: var(--dn-sys-duration-4);
+  --carousel-easing: var(--dn-sys-easing-standard);
+  --carousel-bleed-inline: var(--dn-sys-space-4);
+  --carousel-bleed-block: var(--dn-sys-space-3);
+  --carousel-grid-columns: 5;
+  --carousel-grid-gap: var(--dn-sys-space-2);
+  --carousel-grid-focus-space: calc(var(--dn-sys-space-1) + var(--dn-sys-border-width-1));
+
+  min-inline-size: 0;
+  overflow: hidden;
+
+  &__track {
+    display: grid;
+    grid-auto-columns: 100%;
+    grid-auto-flow: column;
+    transform: translateX(calc(var(--carousel-page, 0) * -100%));
+    transition: transform var(--carousel-duration) var(--carousel-easing);
+  }
+
+  &__page {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &--bleed {
+    margin-block: calc(-1 * var(--carousel-bleed-block));
+    margin-inline: calc(-1 * var(--carousel-bleed-inline));
+  }
+
+  &--bleed &__page {
+    gap: var(--carousel-bleed-block);
+    padding: var(--carousel-bleed-block) var(--carousel-bleed-inline);
+  }
+
+  &--grid {
+    flex: 1;
+    margin-inline: calc(-1 * var(--carousel-grid-gap));
+  }
+
+  &--grid &__page {
+    display: grid;
+    grid-template-columns: repeat(var(--carousel-grid-columns), minmax(0, 1fr));
+    justify-items: center;
+    gap: var(--carousel-grid-gap);
+    padding-block: var(--carousel-grid-focus-space);
+    padding-inline: var(--carousel-grid-gap);
+  }
+}

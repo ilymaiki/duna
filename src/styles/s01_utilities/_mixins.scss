@@ -7,3 +7,20 @@
     }
   }
 }
+
+@mixin reduce-motion($tokens-root, $transitions-root: $tokens-root) {
+  #{$tokens-root} {
+    @each $key, $value in v.$duration {
+      --dn-sys-duration-#{$key}: 0s;
+    }
+    @each $key, $value in v.$scale {
+      --dn-sys-scale-#{$key}: 1;
+    }
+  }
+
+  #{$transitions-root}::view-transition-group(*),
+  #{$transitions-root}::view-transition-old(*),
+  #{$transitions-root}::view-transition-new(*) {
+    animation: none;
+  }
+}
