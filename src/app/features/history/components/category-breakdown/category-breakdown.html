@@ -1,0 +1,44 @@
+<div class="category-breakdown">
+  <ul class="c-list c-list--spaced">
+    @for (row of rows(); track row.id) {
+      <li class="c-card c-card--compact">
+        <div
+          class="category-breakdown__row"
+          [class.category-breakdown__row--warning]="row.status === 'warning'"
+          [class.category-breakdown__row--danger]="row.status === 'danger'"
+        >
+          <span class="category-breakdown__icon">
+            <span
+              class="c-icon-badge c-icon-badge--compact"
+              [style.--icon-badge-color]="row.colorVar"
+            >
+              <dn-icon [name]="row.icon" />
+            </span>
+          </span>
+          <span class="category-breakdown__name g--truncate">{{ row.name }}</span>
+          <span class="category-breakdown__total">{{ row.total }}</span>
+          <span class="category-breakdown__percent">{{ row.percent }} % del total</span>
+          @if (row.limit !== null) {
+            <span class="category-breakdown__limit"
+              >{{ row.limitPercent }} % de {{ row.limit }}</span
+            >
+            <div class="category-breakdown__bar">
+              <div
+                class="c-progress c-progress--compact"
+                [class.c-progress--warning]="row.status === 'warning'"
+                [class.c-progress--danger]="row.status === 'danger'"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="row.barPercent"
+                [attr.aria-label]="'Gastado en ' + row.name"
+              >
+                <div class="c-progress__fill" [style.inline-size.%]="row.barPercent"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+</div>

@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+
+.bar-chart {
+  --bar-chart-plot-size: calc(var(--dn-sys-space-12) * 4);
+  --bar-chart-bar-min-size: var(--dn-sys-space-1);
+  --bar-chart-empty: var(--dn-sys-color-border);
+  --bar-chart-label-color: var(--dn-sys-color-text-muted);
+  --bar-chart-label-size: var(--dn-sys-font-size-2);
+
+  display: flex;
+  gap: var(--dn-sys-space-1);
+
+  &__column {
+    --bar-chart-privateState-background: transparent;
+    --bar-chart-privateState-label-color: var(--bar-chart-label-color);
+
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--dn-sys-space-1);
+    min-inline-size: 0;
+    padding: var(--dn-sys-space-1) 0;
+    border: 0;
+    border-radius: var(--dn-sys-radius-4);
+    background: var(--bar-chart-privateState-background);
+    color: var(--bar-chart-privateState-label-color);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color var(--dn-sys-duration-4) var(--dn-sys-easing-standard);
+
+    &--selected {
+      --bar-chart-privateState-background: var(--dn-sys-color-surface-raised);
+      --bar-chart-privateState-label-color: var(--dn-sys-color-accent);
+    }
+
+    &:focus-visible {
+      outline: var(--dn-sys-space-1) solid var(--dn-sys-color-accent);
+      outline-offset: var(--dn-sys-border-width-1);
+    }
+  }
+
+  &__track {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    block-size: var(--bar-chart-plot-size);
+  }
+
+  &__bar {
+    --bar-chart-privateState-background: transparent;
+
+    display: flex;
+    flex-direction: column-reverse;
+    overflow: hidden;
+    inline-size: 100%;
+    min-block-size: var(--bar-chart-bar-min-size);
+    border-radius: var(--dn-sys-radius-4);
+    background: var(--bar-chart-privateState-background);
+    transition: block-size var(--dn-sys-duration-4) var(--dn-sys-easing-standard);
+
+    &--empty {
+      --bar-chart-privateState-background: var(--bar-chart-empty);
+    }
+  }
+
+  &__segment {
+    flex-basis: 0;
+    flex-shrink: 0;
+    min-block-size: 0;
+  }
+
+  &__label {
+    min-block-size: calc(var(--bar-chart-label-size) * var(--dn-sys-line-height-6));
+    font-size: var(--bar-chart-label-size);
+    line-height: var(--dn-sys-line-height-6);
+    text-align: center;
+    white-space: nowrap;
+  }
+}

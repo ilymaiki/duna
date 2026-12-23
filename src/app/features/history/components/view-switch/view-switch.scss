@@ -1,0 +1,55 @@
+:host {
+  display: block;
+}
+
+.view-switch {
+  --view-switch-padding: var(--dn-sys-space-1);
+  --view-switch-block-size: var(--dn-sys-size-12);
+
+  position: relative;
+  display: flex;
+  gap: var(--view-switch-padding);
+  margin-block-end: var(--dn-sys-space-4);
+  padding: var(--view-switch-padding);
+  border: var(--dn-sys-border-width-1) solid var(--dn-sys-color-border);
+  border-radius: var(--dn-sys-radius-full);
+  background: var(--dn-sys-color-surface);
+
+  &__indicator {
+    position: absolute;
+    inset-block: var(--view-switch-padding);
+    inset-inline-start: var(--view-switch-padding);
+    inline-size: calc((100% - 5 * var(--view-switch-padding)) / 4);
+    border-radius: var(--dn-sys-radius-full);
+    background: var(--dn-sys-color-accent);
+    transform: translateX(calc(var(--view-switch-index, 0) * (100% + var(--view-switch-padding))));
+    transition: transform var(--dn-sys-duration-4) var(--dn-sys-easing-standard);
+  }
+
+  &__option {
+    --view-switch-privateState-color: inherit;
+
+    position: relative;
+    flex: 1;
+    box-sizing: border-box;
+    min-block-size: var(--view-switch-block-size);
+    padding-inline: var(--view-switch-padding);
+    border: 0;
+    border-radius: var(--dn-sys-radius-full);
+    background: transparent;
+    color: var(--view-switch-privateState-color);
+    font: inherit;
+    font-weight: var(--dn-sys-font-weight-medium);
+    cursor: pointer;
+    transition: color var(--dn-sys-duration-4) var(--dn-sys-easing-standard);
+
+    &--selected {
+      --view-switch-privateState-color: var(--dn-sys-color-on-accent);
+    }
+
+    &:focus-visible {
+      outline: var(--dn-sys-space-1) solid var(--dn-sys-color-accent);
+      outline-offset: var(--dn-sys-border-width-1);
+    }
+  }
+}

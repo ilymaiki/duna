@@ -1,0 +1,71 @@
+<div class="category-chips">
+  <div class="l-flex l-flex--align-items-center l-flex--gap-2">
+    @if (pagination.pageCount() > 1) {
+      <button
+        dnButton
+        variant="icon"
+        type="button"
+        aria-label="Categorías anteriores"
+        [disabled]="pagination.page() === 0"
+        (click)="pagination.goTo(pagination.page() - 1)"
+      >
+        <dn-icon name="back" />
+      </button>
+    }
+    <div class="c-carousel c-carousel--grid">
+      <div
+        class="c-carousel__track"
+        role="radiogroup"
+        aria-label="Categoría"
+        [style.--carousel-page]="pagination.page()"
+      >
+        @for (chipPage of pages(); track $index) {
+          <div class="c-carousel__page" [attr.inert]="$index === pagination.page() ? null : ''">
+            @if (chipPage.showTodas) {
+              <button
+                class="c-chip c-chip--round c-chip--neutral"
+                [class.c-chip--selected]="selectedId() === null"
+                type="button"
+                role="radio"
+                aria-label="Todas"
+                [attr.aria-checked]="selectedId() === null"
+                (click)="selected.emit(null)"
+              >
+                <dn-icon name="categories" />
+              </button>
+            }
+            @for (category of chipPage.categories; track category.id) {
+              <button
+                class="c-chip c-chip--round"
+                [class.c-chip--selected]="selectedId() === category.id"
+                [class.c-chip--inactive]="category.archived"
+                [style.--chip-icon-color]="category.color | categoryColor"
+                type="button"
+                role="radio"
+                [attr.aria-label]="
+                  category.archived ? category.name + ' (archivada)' : category.name
+                "
+                [attr.aria-checked]="selectedId() === category.id"
+                (click)="selected.emit(category.id)"
+              >
+                <dn-icon [name]="category.icon" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    @if (pagination.pageCount() > 1) {
+      <button
+        dnButton
+        variant="icon"
+        type="button"
+        aria-label="Categorías siguientes"
+        [disabled]="pagination.page() === pagination.pageCount() - 1"
+        (click)="pagination.goTo(pagination.page() + 1)"
+      >
+        <dn-icon name="chevron" />
+      </button>
+    }
+  </div>
+</div>

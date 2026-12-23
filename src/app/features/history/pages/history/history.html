@@ -1,0 +1,121 @@
+<main>
+  <h1 class="c-heading g--margin-block-end-6 g--overflow-wrap-anywhere">
+    Historial
+    @if (selectedCategory(); as selected) {
+      &ngsp;de&ngsp;<span [style.color]="selected.color | categoryColor">{{ selected.name }}</span>
+    }
+  </h1>
+  @if (store.status() === 'ready') {
+    <dn-view-switch [view]="query()?.view ?? 'days'" (selected)="selectView($event)" />
+    <dn-category-chips
+      [categories]="categories()"
+      [selectedId]="categoryId()"
+      (selected)="selectCategory($event)"
+    />
+    @if (periodView() !== null) {
+      <section
+        class="l-flex l-flex--column l-flex--gap-2 g--margin-block-start-6"
+        aria-label="Periodo"
+      >
+        <div class="l-flex l-flex--align-items-center l-flex--justify-content-between">
+          <button
+            dnButton
+            variant="icon"
+            type="button"
+            aria-label="Periodo anterior"
+            [disabled]="isOldestPeriod()"
+            (click)="shiftPeriodBy(-1)"
+          >
+            <dn-icon name="back" />
+          </button>
+          <h2 class="c-heading c-heading--section c-heading--body">{{ title() }}</h2>
+          <button
+            dnButton
+            variant="icon"
+            type="button"
+            aria-label="Periodo siguiente"
+            [disabled]="isCurrentPeriod()"
+            (click)="shiftPeriodBy(1)"
+          >
+            <dn-icon name="chevron" />
+          </button>
+        </div>
+        <p
+          class="l-flex l-flex--column l-flex--align-items-center g--margin-0 g--font-family-display g--font-size-8 g--font-weight-semibold"
+        >
+          @if (selectedDayLabel(); as label) {
+            <span class="g--color-text-secondary g--font-size-3 g--font-weight-regular">{{
+              label
+            }}</span>
+          }
+          {{ totalLabel() }}
+        </p>
+        @if (selectedDay() !== null) {
+          <button
+            dnButton
+            variant="text"
+            type="button"
+            class="g--align-self-center"
+            (click)="clearSelection()"
+          >
+            Ver todo el periodo
+          </button>
+        }
+        <dn-bar-chart
+          class="g--padding-inline-4"
+          [bars]="bars()"
+          [selectedKey]="selectedDay()"
+          (barSelected)="selectBar($event)"
+        />
+      </section>
+      @if (breakdown().length > 0) {
+        <dn-category-breakdown
+          class="g--margin-block-start-6"
+          [items]="breakdown()"
+          [currency]="store.data()!.settings.currency"
+          [moneyFormat]="store.data()!.settings.moneyFormat"
+        />
+      }
+      @if (periodEmptyMessage(); as message) {
+        <p class="c-message g--margin-block-start-6 g--text-align-center">{{ message }}</p>
+      } @else if (showPeriodList()) {
+        <dn-day-list
+          class="g--margin-block-start-6"
+          [groups]="periodGroups()"
+          [categories]="allCategories()"
+          [today]="todayIso"
+          [showMonths]="periodView() === 'year'"
+          [showCategory]="categoryId() === null"
+        />
+      }
+    } @else {
+      @if (groups().length > 0) {
+        <dn-day-list
+          class="g--margin-block-start-6"
+          [groups]="groups()"
+          [categories]="allCategories()"
+          [today]="todayIso"
+          [showCategory]="categoryId() === null"
+        />
+      } @else {
+        @if (!selectedCategory()?.archived) {
+          <div
+            class="l-flex l-flex--column l-flex--align-items-center l-flex--gap-2 g--padding-block-6"
+          >
+            <a
+              dnButton
+              variant="primary"
+              routerLink="/expenses/new"
+              [queryParams]="{ category: selectedCategory()?.id }"
+            >
+              <dn-icon class="button__icon" name="add" />
+              Añadir gasto
+            </a>
+          </div>
+        }
+      }
+    }
+  } @else if (store.status() === 'error') {
+    <p class="c-message c-message--error">No se han podido leer los datos</p>
+  }
+</main>

@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+.day-list {
+  &__month,
+  &__day {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--dn-sys-space-2);
+  }
+
+  &__month {
+    margin-block: var(--dn-sys-space-6) var(--dn-sys-space-2);
+    font-family: var(--dn-sys-font-family-display);
+    font-size: var(--dn-sys-font-size-6);
+    font-weight: var(--dn-sys-font-weight-semibold);
+
+    &:first-child {
+      margin-block-start: 0;
+    }
+  }
+
+  &__day {
+    margin-block: var(--dn-sys-space-2);
+    color: var(--dn-sys-color-text-secondary);
+    font-size: var(--dn-sys-font-size-3);
+  }
+
+  &__month-title,
+  &__day-title {
+    min-inline-size: 0;
+  }
+
+  &__total {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__sentinel {
+    block-size: var(--dn-sys-space-6);
+  }
+}
