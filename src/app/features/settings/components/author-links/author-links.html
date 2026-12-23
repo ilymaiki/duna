@@ -1,0 +1,17 @@
+<nav aria-label="Enlaces del autor" class="author-links">
+  <div class="l-flex l-flex--justify-content-center l-flex--gap-1">
+    @for (link of links(); track link.href) {
+      <a
+        class="author-links__link"
+        target="_blank"
+        rel="noopener noreferrer"
+        [href]="link.href"
+        [attr.aria-label]="link.label"
+      >
+        <span class="author-links__icon">
+          <dn-icon [name]="link.icon" />
+        </span>
+      </a>
+    }
+  </div>
+</nav>

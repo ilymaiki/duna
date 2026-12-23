@@ -1,0 +1,62 @@
+<div class="profile-name">
+  <form class="c-card" (submit)="saveName($event)">
+    <div class="l-flex l-flex--column l-flex--gap-2">
+      <div class="l-flex l-flex--align-items-center l-flex--gap-3">
+        <label class="g--font-weight-medium" for="settings-name">Tu nombre</label>
+        <p class="profile-name__status" role="status">
+          @switch (saveState()) {
+            @case ('saved') {
+              <span
+                class="l-flex l-flex--align-items-center l-flex--gap-1"
+                animate.enter="profile-name__fade-in"
+                animate.leave="profile-name__fade-out"
+              >
+                <dn-icon name="check" />
+                Guardado
+              </span>
+            }
+            @case ('failed') {
+              <span
+                class="c-message c-message--error"
+                animate.enter="profile-name__fade-in"
+                animate.leave="profile-name__fade-out"
+              >
+                No se ha podido guardar
+              </span>
+            }
+          }
+        </p>
+        @if (name() !== '') {
+          <button
+            class="profile-name__clear"
+            type="button"
+            animate.enter="profile-name__fade-in"
+            animate.leave="profile-name__fade-out"
+            [disabled]="saveState() === 'saving'"
+            (click)="clearName()"
+          >
+            Borrar nombre
+          </button>
+        }
+      </div>
+      <div class="l-flex l-flex--align-items-center l-flex--gap-3">
+        <input
+          dnField
+          class="l-flex__area-grow"
+          id="settings-name"
+          type="text"
+          autocomplete="given-name"
+          autocapitalize="words"
+          enterkeyhint="done"
+          [attr.maxlength]="maxLength"
+          [value]="name()"
+          (input)="onInput($event)"
+        />
+        <button dnButton class="profile-name__save" type="submit" [disabled]="!canSave()">
+          Guardar
+        </button>
+      </div>
+      <p class="c-message c-message--hint">Opcional. Sale en el saludo del inicio.</p>
+    </div>
+  </form>
+</div>

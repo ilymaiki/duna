@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { DataStore } from '../../data/data-store';
-import { FirstGreeting } from '../../shared/first-greeting/first-greeting';
+import { DataStore } from '../../../../data/data-store';
+import { FirstGreeting } from '../../../../shared/first-greeting/first-greeting';
 import { Welcome } from './welcome';
 
 async function render(completeWelcome: (name: string) => Promise<boolean>) {
@@ -81,7 +81,7 @@ describe('Welcome', () => {
 
   it('shows the short tagline and the optional hint', async () => {
     const { el } = await render(vi.fn());
-    expect(el.querySelector('.welcome__text')?.textContent?.trim()).toBe(
+    expect(el.querySelector('.c-message')?.textContent?.trim()).toBe(
       'Tus gastos del mes, bajo control.',
     );
     expect(el.textContent).toContain('Opcional. DUNA lo usará para saludarte.');

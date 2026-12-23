@@ -1,0 +1,238 @@
+<main>
+  <div class="l-page-header l-page-header--margin-block-end-3">
+    <h1 class="c-heading">Ajustes</h1>
+  </div>
+
+  @if (store.status() === 'ready') {
+    <div class="l-flex l-flex--column l-flex--gap-4">
+      <section aria-labelledby="settings-profile">
+        <h2 class="c-heading c-heading--group g--margin-block-end-2" id="settings-profile">
+          Perfil
+        </h2>
+        <dn-profile-name />
+      </section>
+
+      <section aria-labelledby="settings-preferences">
+        <h2 class="c-heading c-heading--group g--margin-block-end-2" id="settings-preferences">
+          Preferencias
+        </h2>
+        <div class="l-flex l-flex--column l-flex--gap-2">
+          <div class="c-card c-card--rows">
+            <div class="c-row c-row--flush c-row--divided">
+              <span class="c-row__body">Idioma</span>
+              <span class="c-row__value">Español</span>
+              <span class="c-tag c-tag--filled">Próximamente</span>
+            </div>
+            <div class="c-row c-row--flush c-row--divided">
+              <span class="c-row__body" id="settings-currency-label">Moneda</span>
+              <dn-select
+                labelledby="settings-currency-label"
+                [options]="currencyOptions"
+                [sizeWith]="selectTexts()"
+                [value]="currency()"
+                (changed)="onCurrencyChange($event)"
+              />
+            </div>
+            <div class="c-row c-row--flush c-row--divided">
+              <span class="c-row__body" id="settings-money-format-label">Formato de importes</span>
+              <dn-select
+                labelledby="settings-money-format-label"
+                [options]="moneyFormatOptions()"
+                [sizeWith]="selectTexts()"
+                [value]="moneyFormat()"
+                (changed)="onMoneyFormatChange($event)"
+              />
+            </div>
+            <div class="c-row c-row--flush c-row--divided">
+              <span class="c-row__body" id="settings-month-start-label">Primer día del mes</span>
+              <dn-select
+                labelledby="settings-month-start-label"
+                [options]="monthStartOptions()"
+                [sizeWith]="selectTexts()"
+                [value]="monthStartSelected()"
+                (changed)="onMonthStartChange($event)"
+              />
+            </div>
+            <div class="c-row c-row--flush c-row--divided">
+              <span class="c-row__body" id="settings-theme-label">Tono de la aplicación</span>
+              <dn-select
+                labelledby="settings-theme-label"
+                [options]="themeOptions"
+                [sizeWith]="selectTexts()"
+                [value]="theme()"
+                (changed)="onThemeChange($event)"
+              />
+            </div>
+            <div class="c-row c-row--flush c-row--divided">
+              <div class="c-row__body">
+                <div>
+                  <label for="settings-reduce-motion">Reducir animaciones</label>
+                </div>
+                @if (motion.system()) {
+                  <p class="c-message c-message--hint" id="settings-reduce-motion-note">
+                    Desactivada por el dispositivo
+                  </p>
+                }
+              </div>
+              <input
+                dnSwitch
+                class="switch--kept-on"
+                id="settings-reduce-motion"
+                type="checkbox"
+                [attr.aria-describedby]="motion.system() ? 'settings-reduce-motion-note' : null"
+                [disabled]="motion.system()"
+                [checked]="motion.system() || motion.setting()"
+                (change)="onReduceMotionChange($event)"
+              />
+            </div>
+          </div>
+          @if (currencyFailed()) {
+            <p class="c-message c-message--error" role="alert">No se ha podido guardar</p>
+          }
+          @if (moneyFormatFailed()) {
+            <p class="c-message c-message--error" role="alert">No se ha podido guardar</p>
+          }
+          @if (monthStartFailed()) {
+            <p class="c-message c-message--error" role="alert">No se ha podido guardar</p>
+          }
+          @if (themeFailed()) {
+            <p class="c-message c-message--error" role="alert">No se ha podido guardar</p>
+          }
+          @if (reduceMotionFailed()) {
+            <p class="c-message c-message--error" role="alert">No se ha podido guardar</p>
+          }
+        </div>
+      </section>
+
+      <section aria-labelledby="settings-backup">
+        <h2 class="c-heading c-heading--group g--margin-block-end-2" id="settings-backup">
+          Avanzado
+        </h2>
+        <div class="c-card c-card--rows">
+          <div class="c-row c-row--flush c-row--divided">
+            <span class="c-row__body">Exportar datos</span>
+            <span class="c-tag c-tag--filled">Próximamente</span>
+          </div>
+          <div class="c-row c-row--flush c-row--divided">
+            <span class="c-row__body">Importar datos</span>
+            <span class="c-tag c-tag--filled">Próximamente</span>
+          </div>
+          <div class="c-row c-row--flush c-row--divided">
+            <span class="c-row__body">Borrar datos</span>
+            <button dnButton variant="row-danger" type="button" (click)="openErase()">
+              Borrar
+            </button>
+          </div>
+        </div>
+        @if (expensesErased()) {
+          <p class="c-message c-message--success" role="status">
+            <dn-icon name="check" />
+            Gastos borrados
+          </p>
+        }
+      </section>
+
+      <section aria-labelledby="settings-about">
+        <h2 class="c-heading c-heading--group g--margin-block-end-2" id="settings-about">
+          Acerca de
+        </h2>
+        <div class="c-card c-card--rows">
+          <button class="c-row c-row--flush c-row--divided" type="button" (click)="openLicense()">
+            <span class="c-row__body">Licencia</span>
+            <span class="c-row__value">MIT</span>
+          </button>
+          <a
+            class="c-row c-row--flush c-row--divided"
+            target="_blank"
+            rel="noopener noreferrer"
+            [href]="repositoryUrl"
+          >
+            <span class="c-row__body">Código fuente</span>
+            <span class="c-row__value">GitHub</span>
+          </a>
+        </div>
+      </section>
+
+      @if (licenseOpen()) {
+        <dn-dialog [open]="true" title="Licencia MIT" (closed)="closeLicense()">
+          <div class="l-flex l-flex--column l-flex--gap-3">
+            <p class="c-message">
+              DUNA es software libre y de código abierto. Su licencia es la MIT: puedes usarlo,
+              copiarlo, modificarlo y compartirlo, también con fines comerciales, siempre que
+              conserves el aviso de copyright.
+            </p>
+            <p class="c-message">
+              Se ofrece «tal cual», sin garantía de ningún tipo. Tus datos se guardan solo en este
+              móvil: no hay cuentas ni servidor.
+            </p>
+            <dl class="l-flex l-flex--column l-flex--gap-2 g--margin-0">
+              <div class="l-flex l-flex--column l-flex--gap-1">
+                <dt class="g--color-text-muted g--font-size-2">Copyright</dt>
+                <dd class="g--margin-0 g--font-size-3">© 2026 ilymaiki</dd>
+              </div>
+              <div class="l-flex l-flex--column l-flex--gap-1">
+                <dt class="g--color-text-muted g--font-size-2">Tipografías</dt>
+                <dd class="g--margin-0 g--font-size-3">
+                  Inter, Unbounded y Roboto Serif (SIL OFL 1.1)
+                </dd>
+              </div>
+              <div class="l-flex l-flex--column l-flex--gap-1">
+                <dt class="g--color-text-muted g--font-size-2">Código</dt>
+                <dd class="g--margin-0 g--font-size-3">github.com/ilymaiki/duna</dd>
+              </div>
+            </dl>
+          </div>
+          <div dialogActions class="l-flex l-flex--gap-3">
+            <button dnButton type="button" (click)="closeLicense()">Cerrar</button>
+          </div>
+        </dn-dialog>
+      }
+
+      @if (dayOpen()) {
+        <dn-dialog [open]="true" title="Primer día del mes" (closed)="closeDay()">
+          <form
+            id="settings-day-form"
+            class="l-flex l-flex--column l-flex--gap-3"
+            (submit)="confirmDay($event)"
+          >
+            <label class="g--font-weight-medium" for="settings-day">
+              Día en que empieza el mes (1-{{ maxMonthStartDay }})
+            </label>
+            <input
+              dnField
+              id="settings-day"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="2"
+              enterkeyhint="done"
+              [value]="dayText()"
+              (input)="onDayInput($event)"
+            />
+            @if (dayFailed()) {
+              <p class="c-message c-message--error" role="alert">No se ha podido guardar</p>
+            }
+          </form>
+          <div dialogActions class="l-flex l-flex--gap-3">
+            <button
+              dnButton
+              type="submit"
+              form="settings-day-form"
+              [disabled]="dayValue() === null"
+            >
+              Guardar
+            </button>
+            <button dnButton variant="text" type="button" (click)="closeDay()">Cancelar</button>
+          </div>
+        </dn-dialog>
+      }
+
+      @if (eraseOpen()) {
+        <dn-erase-data-dialog (expensesErased)="expensesErased.set(true)" (closed)="closeErase()" />
+      }
+    </div>
+  } @else if (store.status() === 'error') {
+    <p class="c-message c-message--error">No se han podido leer los datos</p>
+  }
+  <dn-author-links class="g--margin-block-start-4" [links]="creditLinks" />
+</main>

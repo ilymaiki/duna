@@ -7,9 +7,9 @@ import {
   type ActivatedRouteSnapshot,
   type RouterStateSnapshot,
 } from '@angular/router';
-import { DataStore, type DataStatus } from '../../data/data-store';
-import { createDefaultData } from '../../data/storage/default-data';
-import type { AppData } from '../../data/models';
+import { DataStore, type DataStatus } from '../../../data/data-store';
+import { createDefaultData } from '../../../data/storage/default-data';
+import type { AppData } from '../../../data/models';
 import { needsWelcome, onlyBeforeWelcome, requireWelcome } from './welcome-guards';
 
 describe('needsWelcome', () => {

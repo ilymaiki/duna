@@ -1,0 +1,38 @@
+:host {
+  display: contents;
+}
+
+.erase-data {
+  &__step {
+    animation: dn-step-in var(--dn-sys-duration-6) var(--dn-sys-easing-standard) backwards;
+  }
+
+  &__option {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dn-sys-space-1);
+    inline-size: 100%;
+    padding: var(--dn-sys-space-4);
+    border: var(--dn-sys-border-width-1) solid var(--dn-sys-color-border);
+    border-radius: var(--dn-sys-radius-6);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--dn-sys-color-danger);
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  &__option-name {
+    color: var(--dn-sys-color-danger);
+    font-weight: var(--dn-sys-font-weight-semibold);
+  }
+}

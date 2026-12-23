@@ -1,0 +1,156 @@
+:host {
+  display: block;
+}
+
+.not-found-illustration {
+  --not-found-illustration-size: var(--dn-sys-size-56);
+  --not-found-illustration-raised: var(--dn-sys-color-surface-raised);
+  --not-found-illustration-surface: var(--dn-sys-color-surface);
+  --not-found-illustration-border: var(--dn-sys-color-border);
+  --not-found-illustration-glow: color-mix(
+    in srgb,
+    var(--dn-sys-color-accent) var(--dn-sys-tint-7),
+    transparent
+  );
+  --not-found-illustration-accent: var(--dn-sys-color-accent);
+  --not-found-illustration-strong: var(--dn-sys-color-accent-strong);
+  --not-found-illustration-shade: color-mix(
+    in srgb,
+    var(--dn-sys-color-accent-strong),
+    var(--dn-sys-color-background) var(--dn-sys-tint-11)
+  );
+  --not-found-illustration-glass: color-mix(
+    in srgb,
+    var(--dn-sys-color-text) var(--dn-sys-tint-3),
+    transparent
+  );
+  --not-found-illustration-glass-faint: color-mix(
+    in srgb,
+    var(--dn-sys-color-text) var(--dn-sys-tint-1),
+    transparent
+  );
+  --not-found-illustration-glass-edge: color-mix(
+    in srgb,
+    var(--dn-sys-color-text) var(--dn-sys-tint-12),
+    transparent
+  );
+  --not-found-illustration-shine: color-mix(
+    in srgb,
+    var(--dn-sys-color-text) var(--dn-sys-tint-16),
+    transparent
+  );
+  --not-found-illustration-floor-shadow: color-mix(
+    in srgb,
+    var(--dn-sys-color-background) var(--dn-sys-tint-15),
+    transparent
+  );
+  --not-found-illustration-stroke: var(--dn-sys-border-width-4);
+  --not-found-illustration-stroke-fine: var(--dn-sys-border-width-2);
+
+  display: block;
+  inline-size: var(--not-found-illustration-size);
+  block-size: auto;
+  overflow: visible;
+
+  &__stop {
+    --not-found-illustration-privateState-stop: var(--not-found-illustration-accent);
+
+    stop-color: var(--not-found-illustration-privateState-stop);
+
+    &--raised {
+      --not-found-illustration-privateState-stop: var(--not-found-illustration-raised);
+    }
+
+    &--surface {
+      --not-found-illustration-privateState-stop: var(--not-found-illustration-surface);
+    }
+
+    &--glow {
+      --not-found-illustration-privateState-stop: var(--not-found-illustration-glow);
+    }
+
+    &--clear {
+      --not-found-illustration-privateState-stop: transparent;
+    }
+
+    &--strong {
+      --not-found-illustration-privateState-stop: var(--not-found-illustration-strong);
+    }
+
+    &--shade {
+      --not-found-illustration-privateState-stop: var(--not-found-illustration-shade);
+    }
+
+    &--glass {
+      --not-found-illustration-privateState-stop: var(--not-found-illustration-glass);
+    }
+
+    &--glass-faint {
+      --not-found-illustration-privateState-stop: var(--not-found-illustration-glass-faint);
+    }
+
+    &--shine {
+      --not-found-illustration-privateState-stop: var(--not-found-illustration-shine);
+    }
+  }
+
+  &__medallion {
+    fill: url(#not-found-hero);
+    stroke: var(--not-found-illustration-border);
+    stroke-width: var(--dn-sys-border-width-1);
+  }
+
+  &__glow {
+    fill: url(#not-found-glow);
+  }
+
+  &__sparkle {
+    fill: var(--not-found-illustration-accent);
+  }
+
+  &__floor-shadow {
+    fill: var(--not-found-illustration-floor-shadow);
+  }
+
+  &__glass {
+    fill: url(#not-found-glass);
+    stroke: var(--not-found-illustration-glass-edge);
+    stroke-width: var(--not-found-illustration-stroke-fine);
+  }
+
+  &__sand {
+    fill: url(#not-found-sand);
+  }
+
+  &__stream {
+    fill: none;
+    stroke: var(--not-found-illustration-strong);
+    stroke-width: var(--not-found-illustration-stroke);
+  }
+
+  &__crack {
+    fill: none;
+    stroke: var(--not-found-illustration-shine);
+    stroke-width: var(--not-found-illustration-stroke-fine);
+  }
+
+  &__shine {
+    fill: none;
+    stroke: var(--not-found-illustration-shine);
+    stroke-width: var(--not-found-illustration-stroke);
+  }
+
+  &__pillar {
+    fill: url(#not-found-gold-across);
+  }
+
+  &__cap {
+    fill: url(#not-found-gold-down);
+  }
+
+  &__shard {
+    fill: url(#not-found-shard);
+    stroke: var(--not-found-illustration-glass-edge);
+    stroke-width: var(--not-found-illustration-stroke-fine);
+  }
+}

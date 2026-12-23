@@ -1,12 +1,13 @@
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DataStore } from '../../data/data-store';
-import { createDefaultData } from '../../data/storage/default-data';
-import type { AppData, Currency, Theme } from '../../data/models';
-import { Icon } from '../../shared/icon/icon';
-import { ReduceMotion } from '../../shared/reduce-motion/reduce-motion';
-import { isEraseConfirmed, Settings } from './settings';
+import { DataStore } from '../../../../data/data-store';
+import { createDefaultData } from '../../../../data/storage/default-data';
+import type { AppData, Currency, Theme } from '../../../../data/models';
+import { Icon } from '../../../../shared/icon/icon';
+import { ReduceMotion } from '../../../../shared/reduce-motion/reduce-motion';
+import { isEraseConfirmed } from '../../components/erase-data-dialog/erase-data-dialog';
+import { Settings } from './settings';
 
 interface RenderOptions {
   reduceMotion?: boolean;
@@ -96,7 +97,7 @@ describe('Settings', () => {
     expect(el.textContent).toContain('Euro (€)');
     expect(el.textContent).toContain('Idioma');
     expect(el.textContent).toContain('Español');
-    expect(el.querySelectorAll('.settings__badge').length).toBe(3);
+    expect(el.querySelectorAll('.c-tag').length).toBe(3);
   });
 
   it('shows the saved name and only enables Guardar for a new valid one, empty included', () => {
@@ -171,7 +172,7 @@ describe('Settings', () => {
     });
 
     function eraseButton(el: HTMLElement, row: string): HTMLButtonElement {
-      const name = Array.from(el.querySelectorAll('.settings__row .settings__name')).find(
+      const name = Array.from(el.querySelectorAll('.c-row .c-row__body')).find(
         (n) => n.textContent?.trim() === row,
       )!;
       return name.parentElement!.querySelector('button')!;
@@ -179,9 +180,9 @@ describe('Settings', () => {
     async function open(r: ReturnType<typeof render>, option: string) {
       eraseButton(r.el, 'Borrar datos').click();
       r.fixture.detectChanges();
-      const choice = Array.from(r.el.querySelectorAll<HTMLButtonElement>('.settings__option')).find(
-        (b) => b.querySelector('.settings__option-name')?.textContent?.trim() === option,
-      )!;
+      const choice = Array.from(
+        r.el.querySelectorAll<HTMLButtonElement>('.erase-data__option'),
+      ).find((b) => b.querySelector('.erase-data__option-name')?.textContent?.trim() === option)!;
       choice.click();
       r.fixture.detectChanges();
     }
@@ -206,16 +207,16 @@ describe('Settings', () => {
 
     it('has a single row that shows both options with their description, and can go back', () => {
       const r = render(vi.fn());
-      const rows = Array.from(r.el.querySelectorAll('.settings__row .settings__name')).map((n) =>
+      const rows = Array.from(r.el.querySelectorAll('.c-row .c-row__body')).map((n) =>
         n.textContent?.trim(),
       );
       expect(rows).toContain('Borrar datos');
       expect(rows).not.toContain('Borrar gastos');
       eraseButton(r.el, 'Borrar datos').click();
       r.fixture.detectChanges();
-      const options = Array.from(r.el.querySelectorAll('.settings__option'));
+      const options = Array.from(r.el.querySelectorAll('.erase-data__option'));
       expect(
-        options.map((o) => o.querySelector('.settings__option-name')?.textContent?.trim()),
+        options.map((o) => o.querySelector('.erase-data__option-name')?.textContent?.trim()),
       ).toEqual(['Borrar gastos', 'Borrar todo']);
       expect(options[0].textContent).toContain('Se quedan tus categorías');
       expect(r.el.querySelector('#settings-erase-word')).toBeNull();
@@ -227,7 +228,7 @@ describe('Settings', () => {
       )!;
       back.click();
       r.fixture.detectChanges();
-      expect(r.el.querySelectorAll('.settings__option').length).toBe(2);
+      expect(r.el.querySelectorAll('.erase-data__option').length).toBe(2);
     });
 
     it('does nothing until the dialog is confirmed with the word', async () => {
@@ -355,7 +356,7 @@ describe('Settings', () => {
       expect(r.el.querySelector('#settings-currency-label')?.textContent?.trim()).toBe('Moneda');
       expect(trigger(r.el).textContent?.trim()).toBe('Dólar ($)');
       expect(trigger(r.el).getAttribute('aria-labelledby')).toContain('settings-currency-label');
-      expect(r.el.querySelectorAll('.settings__badge').length).toBe(3);
+      expect(r.el.querySelectorAll('.c-tag').length).toBe(3);
     });
 
     it('lists euro, dollar and pound with the saved one selected', () => {
@@ -457,7 +458,7 @@ describe('Settings', () => {
 
   it('links to the repo, the GitHub and the X in the author links, in a new tab', () => {
     const { el } = render(vi.fn());
-    const footer = el.querySelector('.settings__credits')!;
+    const footer = el.querySelector('.author-links')!;
     expect(footer.textContent?.trim()).toBe('');
     const links = Array.from(footer.querySelectorAll('a'));
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
@@ -474,7 +475,7 @@ describe('Settings', () => {
 
   it('shows one icon per author link: the logo, GitHub and X', () => {
     const { fixture } = render(vi.fn());
-    const footer = fixture.debugElement.query(By.css('.settings__credits'));
+    const footer = fixture.debugElement.query(By.css('.author-links'));
     const links = footer.queryAll(By.css('a'));
     expect(links.length).toBe(3);
     const icons = links.map((link) => {

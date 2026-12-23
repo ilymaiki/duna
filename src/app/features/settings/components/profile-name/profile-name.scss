@@ -1,0 +1,74 @@
+:host {
+  display: block;
+}
+
+@keyframes profile-name-fade-out {
+  to {
+    opacity: var(--dn-sys-opacity-0);
+  }
+}
+
+.profile-name {
+  --profile-name-action-inline-size: var(--dn-sys-size-30);
+  --profile-name-fade-duration: var(--dn-sys-duration-4);
+
+  &__save {
+    --button-inline-size: var(--profile-name-action-inline-size);
+  }
+
+  &__clear {
+    --profile-name-privateState-clear-color: var(--dn-sys-color-text-muted);
+
+    inline-size: var(--profile-name-action-inline-size);
+    margin: calc(-1 * var(--dn-sys-space-2)) 0;
+    padding: var(--dn-sys-space-2) 0;
+    text-align: center;
+    border: 0;
+    background: transparent;
+    color: var(--profile-name-privateState-clear-color);
+    font: inherit;
+    font-size: var(--dn-sys-font-size-3);
+    cursor: pointer;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      --profile-name-privateState-clear-color: var(--dn-sys-color-text);
+    }
+
+    &:focus-visible {
+      outline: var(--dn-sys-space-1) solid var(--dn-sys-color-accent);
+      border-radius: var(--dn-sys-radius-full);
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  &__fade-in {
+    animation: dn-fade-in var(--profile-name-fade-duration) var(--dn-sys-easing-gentle) backwards;
+  }
+
+  &__fade-out {
+    animation: profile-name-fade-out var(--profile-name-fade-duration) var(--dn-sys-easing-gentle)
+      forwards;
+  }
+
+  &__status &__fade-out {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    translate: 0 -50%;
+    white-space: nowrap;
+  }
+
+  &__status {
+    position: relative;
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    margin: 0;
+    color: var(--dn-sys-color-success);
+    font-size: var(--dn-sys-font-size-3);
+  }
+}

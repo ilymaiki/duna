@@ -1,0 +1,31 @@
+:host {
+  display: block;
+}
+
+.author-links {
+  color: var(--dn-sys-color-text-secondary);
+  font-size: var(--dn-sys-font-size-3);
+
+  &__link {
+    display: grid;
+    place-items: center;
+    inline-size: var(--dn-sys-size-12);
+    block-size: var(--dn-sys-size-12);
+    border-radius: var(--dn-sys-radius-full);
+    color: inherit;
+
+    &:focus-visible {
+      outline: var(--dn-sys-space-1) solid var(--dn-sys-color-accent);
+    }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    inline-size: var(--dn-sys-size-10);
+    block-size: var(--dn-sys-size-10);
+    border-radius: var(--dn-sys-radius-full);
+    background: var(--dn-sys-color-surface-raised);
+    color: var(--dn-sys-color-text-secondary);
+  }
+}
