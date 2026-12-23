@@ -1,0 +1,55 @@
+<div class="shortcut-list">
+  <ul
+    class="c-list c-list--spaced"
+    cdkDropList
+    [cdkDropListDisabled]="!editing()"
+    (cdkDropListDropped)="drop($event)"
+  >
+    @for (category of cards(); track category.id) {
+      <li
+        #row
+        class="shortcut-list__item"
+        [class.shortcut-list__item--editing]="editing()"
+        [class.shortcut-list__item--added]="added().includes(category.id)"
+        (animationend)="entered.emit(category.id)"
+        cdkDrag
+        [cdkDragDisabled]="!editing()"
+      >
+        <a
+          class="shortcut-list__link"
+          [routerLink]="editing() ? null : ['/categories', category.id]"
+          [attr.aria-disabled]="editing() ? 'true' : null"
+        >
+          <dn-category-card
+            [category]="category"
+            [currency]="currency()"
+            [moneyFormat]="moneyFormat()"
+            [editing]="editing()"
+            [compact]="true"
+          />
+        </a>
+        <button
+          class="shortcut-list__handle"
+          type="button"
+          cdkDragHandle
+          aria-label="Mover"
+          [attr.inert]="editing() ? null : ''"
+        >
+          <dn-icon name="grip" />
+        </button>
+        <span class="shortcut-list__remove" [attr.inert]="editing() ? null : ''">
+          <button
+            dnButton
+            variant="icon"
+            type="button"
+            [attr.aria-label]="'Quitar ' + category.name + ' de fijadas'"
+            [disabled]="saving()"
+            (click)="remove(category, row)"
+          >
+            <dn-icon name="close" />
+          </button>
+        </span>
+      </li>
+    }
+  </ul>
+</div>

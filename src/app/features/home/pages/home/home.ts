@@ -1,69 +1,35 @@
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { formatMoney } from '../../data/values/amount';
-import { DataStore } from '../../data/data-store';
-import { MAX_SHORTCUTS } from '../../data/models';
-import { monthKey } from '../../data/values/month';
-import { isoDate } from '../../data/values/date';
-import { Button } from '../../shared/button/button';
-import { FirstGreeting } from '../../shared/first-greeting/first-greeting';
-import { Icon } from '../../shared/icon/icon';
-import { CategoryCard } from './category-card/category-card';
-import { isLongGreeting, pickGreeting } from './greeting';
+import { ActivatedRoute, Router } from '@angular/router';
+import { formatMoney } from '../../../../data/values/money/amount';
+import { DataStore } from '../../../../data/data-store';
+import { MAX_SHORTCUTS } from '../../../../data/models';
+import { monthKey } from '../../../../data/values/dates/month';
+import { isoDate } from '../../../../data/values/dates/date';
+import { Button } from '../../../../shared/button/button';
+import { FirstGreeting } from '../../../../shared/first-greeting/first-greeting';
+import { Icon } from '../../../../shared/icon/icon';
+import { MonthCard } from '../../components/month-card/month-card';
 import {
-  buildSegments,
-  monthTitle,
-  summarizeMonth,
-  type CategorySummary,
-  type LimitStatus,
-} from './month-summary';
-import { shortcutCards } from './shortcut-cards';
-import { ShortcutAdd } from './shortcut-add/shortcut-add';
-import { availableForShortcut } from './shortcut-options';
-import { CategoryColorPipe } from '../../shared/category-color/category-color.pipe';
+  ShortcutList,
+  type ShortcutMove,
+  type ShortcutRemoval,
+} from '../../components/shortcut-list/shortcut-list';
+import { isLongGreeting, pickGreeting } from '../../logic/greeting';
+import type { LimitStatus } from '../../../../data/categories/limits';
+import { summarizeMonth } from '../../../../data/categories/month-summary';
+import { buildSegments } from '../../components/month-card/month-card-segments';
+import { capitalizedMonthYearLabel } from '../../../../data/values/dates/date-labels';
+import { shortcutCards } from '../../components/shortcut-list/shortcut-cards';
+import { ShortcutAdd } from '../../components/shortcut-add/shortcut-add';
+import { availableForShortcut } from '../../components/shortcut-add/shortcut-options';
 
 const LAUNCH_ROLL = Math.random();
 
-// The card fades out first and then its row closes up (what is below slides up).
-function playRemoval(row: HTMLElement): Animation | null {
-  if (typeof row.animate !== 'function') {
-    return null;
-  }
-  const style = getComputedStyle(row);
-  const gap = parseFloat(getComputedStyle(row.parentElement ?? row).rowGap) || 0;
-  const duration =
-    parseFloat(style.getPropertyValue('--dn-sys-duration-dialog')) *
-    (style.getPropertyValue('--dn-sys-duration-dialog').trim().endsWith('ms') ? 0.8 : 800);
-  if (!duration) {
-    return null;
-  }
-  row.style.overflow = 'hidden';
-  return row.animate(
-    [
-      { opacity: 1, blockSize: `${row.offsetHeight}px`, marginBlockStart: '0px' },
-      { opacity: 0, offset: 0.45 },
-      { opacity: 0, blockSize: '0px', marginBlockStart: `${-gap}px` },
-    ],
-    { duration, easing: 'ease-out', fill: 'forwards' },
-  );
-}
-
 @Component({
-  imports: [
-    Button,
-    CdkDrag,
-    CdkDragHandle,
-    CdkDropList,
-    Icon,
-    CategoryCard,
-    RouterLink,
-    ShortcutAdd,
-    CategoryColorPipe,
-  ],
-  styleUrl: './home.scss',
+  imports: [Button, Icon, MonthCard, ShortcutAdd, ShortcutList],
   templateUrl: './home.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'l-page', '[class.l-page--fit]': '!editing()' },
 })
 export class Home {
   protected readonly store = inject(DataStore);
@@ -76,7 +42,6 @@ export class Home {
   protected readonly saveFailed = signal(false);
   protected readonly restored = this.route.snapshot.queryParamMap.get('add') === '1';
   protected readonly addDialogOpen = signal(this.restored);
-  // The shortcut that has just been added: its card plays an entrance animation.
   protected readonly justAdded = signal<readonly string[]>([]);
   protected readonly addQuery = signal('');
   protected readonly addSaving = signal(false);
@@ -87,7 +52,7 @@ export class Home {
     monthKey(this.now, this.store.data()?.settings.monthStartDay ?? 1),
   );
 
-  protected readonly title = computed(() => monthTitle(this.month()));
+  protected readonly title = computed(() => capitalizedMonthYearLabel(this.month()));
   protected readonly moneyFormat = computed(
     () => this.store.data()?.settings.moneyFormat ?? 'comma',
   );
@@ -117,7 +82,6 @@ export class Home {
       ? null
       : formatMoney(summary.totalCents, this.currency(), this.moneyFormat());
   });
-  // Spent today (the phone's day), shown under the month total. Null when nothing was spent.
   protected readonly today = computed(() => {
     const data = this.store.data();
     if (data === null) {
@@ -178,23 +142,17 @@ export class Home {
     this.editing.update((editing) => !editing);
   }
 
-  protected async remove(category: CategorySummary, row: HTMLElement): Promise<void> {
-    if (this.saving()) {
-      return;
-    }
-    const leaving = playRemoval(row);
-    await leaving?.finished.catch(() => undefined);
-    await this.change(() => this.store.removeShortcut(category.id));
-    // If it could not be saved the card stays: bring it back.
-    leaving?.cancel();
-    row.style.removeProperty('overflow');
+  protected async remove(removal: ShortcutRemoval): Promise<void> {
+    await removal.left;
+    await this.change(() => this.store.removeShortcut(removal.id));
+    removal.restore();
   }
 
-  protected async drop(event: CdkDragDrop<unknown>): Promise<void> {
-    if (event.previousIndex === event.currentIndex) {
+  protected async drop({ previousIndex, currentIndex }: ShortcutMove): Promise<void> {
+    if (previousIndex === currentIndex) {
       return;
     }
-    await this.change(() => this.store.moveShortcut(event.previousIndex, event.currentIndex));
+    await this.change(() => this.store.moveShortcut(previousIndex, currentIndex));
   }
 
   protected clearJustAdded(id: string): void {

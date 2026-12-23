@@ -1,0 +1,110 @@
+<main>
+  @if (greeting(); as text) {
+    <p
+      class="c-heading g--margin-block-end-3"
+      [class.c-heading--section]="greetingIsSmall()"
+      [class.g--truncate]="!greetingIsSmall()"
+    >
+      {{ text }}
+    </p>
+  }
+  <dn-month-card
+    [title]="title()"
+    [total]="total()"
+    [today]="today()"
+    [budget]="budget()"
+    [segments]="segments()"
+  />
+
+  @switch (store.status()) {
+    @case ('error') {
+      <p class="c-message c-message--error c-message--empty">
+        <dn-icon name="warning" />
+        <span>No se han podido leer los datos</span>
+      </p>
+    }
+    @case ('ready') {
+      @if (summary() !== null) {
+        <div class="l-page-header l-page-header--gap-2 l-page-header--margin-block-end-2">
+          <h2 class="c-heading c-heading--section">Fijadas</h2>
+          @if (editing()) {
+            <button
+              dnButton
+              class="l-page-header__area-overlap"
+              variant="text"
+              type="button"
+              (click)="toggleEditing()"
+            >
+              Listo
+            </button>
+          } @else {
+            <button
+              dnButton
+              class="l-page-header__area-overlap"
+              variant="icon"
+              type="button"
+              aria-label="Editar fijadas"
+              (click)="toggleEditing()"
+            >
+              <dn-icon name="edit" />
+            </button>
+          }
+        </div>
+        @if (cards().length > 0) {
+          <dn-shortcut-list
+            [cards]="cards()"
+            [currency]="currency()"
+            [moneyFormat]="moneyFormat()"
+            [editing]="editing()"
+            [saving]="saving()"
+            [added]="justAdded()"
+            (removed)="remove($event)"
+            (moved)="drop($event)"
+            (entered)="clearJustAdded($event)"
+          />
+        } @else if (!editing()) {
+          <div class="l-flex l-flex--column l-flex--align-items-center l-flex--gap-2">
+            <p class="c-message c-message--empty">No tienes fijadas</p>
+            <button dnButton type="button" (click)="openAdd()">
+              <dn-icon class="button__icon" name="add" />
+              Añadir
+            </button>
+          </div>
+        }
+        @if (editing()) {
+          @if (saveFailed()) {
+            <p class="c-message c-message--error c-message--empty" role="alert">
+              No se ha podido guardar
+            </p>
+          }
+          <div
+            class="c-actions c-actions--start g--margin-block-start-4"
+            [class.c-actions--entering]="!restored"
+          >
+            <button dnButton type="button" [disabled]="!canAdd() || saving()" (click)="openAdd()">
+              <dn-icon class="button__icon" name="add" />
+              Añadir
+            </button>
+            @if (!canAdd()) {
+              <p class="c-message c-message--hint">Máximo 5</p>
+            }
+          </div>
+        }
+        @if (addDialogOpen()) {
+          <dn-shortcut-add
+            [open]="addDialogOpen()"
+            [query]="addQuery()"
+            [options]="addOptions()"
+            [saving]="addSaving()"
+            [failed]="addFailed()"
+            [slots]="freeSlots()"
+            (closed)="closeAdd()"
+            (queryChange)="addQuery.set($event)"
+            (add)="addShortcut($event)"
+            (addMany)="addShortcuts($event)"
+          />
+        }
+      }
+    }
+  }
+</main>

@@ -3,10 +3,10 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { DataStore, type DataStatus } from '../../data/data-store';
-import { createDefaultData } from '../../data/storage/default-data';
-import type { AppData } from '../../data/models';
-import { monthKey } from '../../data/values/month';
+import { DataStore, type DataStatus } from '../../../../data/data-store';
+import { createDefaultData } from '../../../../data/storage/default-data';
+import type { AppData } from '../../../../data/models';
+import { monthKey } from '../../../../data/values/dates/month';
 import { Home } from './home';
 
 interface RenderOptions {
@@ -104,8 +104,8 @@ describe('Home', () => {
   it('shows the total and no legend when nothing is spent', () => {
     const { el } = render('ready', createDefaultData());
     expect(el.textContent).toContain('Gastado este mes');
-    expect(el.querySelector('.home__legend')).toBeNull();
-    expect(el.querySelectorAll('.home__segment').length).toBe(0);
+    expect(el.querySelector('.month-card__legend')).toBeNull();
+    expect(el.querySelectorAll('.c-progress__segment').length).toBe(0);
   });
 
   it('shows one legend item and segment per category with spending', () => {
@@ -116,18 +116,18 @@ describe('Home', () => {
       { id: 'e2', categoryId: 'transport', title: 'Metro', amountCents: 1000, date: today },
     ];
     const { el } = render('ready', data);
-    const legend = Array.from(el.querySelectorAll('.home__legend-item')).map((item) =>
+    const legend = Array.from(el.querySelectorAll('.month-card__legend-item')).map((item) =>
       item.textContent?.trim(),
     );
     expect(legend).toEqual(['Supermercado', 'Transporte']);
-    expect(el.querySelectorAll('.home__segment').length).toBe(2);
+    expect(el.querySelectorAll('.c-progress__segment').length).toBe(2);
   });
 
   it('shows an error message and no total when the data cannot be read', () => {
     const { el } = render('error', null);
     expect(el.textContent).toContain('No se han podido leer los datos');
     expect(el.textContent).not.toContain('Gastado este mes');
-    expect(el.querySelector('.home__greeting')).toBeNull();
+    expect(el.querySelector('main > p.c-heading')).toBeNull();
   });
 
   it('asks for a limit instead of showing what is left when there are no limits', () => {
@@ -151,9 +151,9 @@ describe('Home', () => {
     data.limits = [{ categoryId: 'groceries', month, amountCents: 20000 }];
     const { el } = render('ready', data);
     expect(el.textContent).toContain('Te queda');
-    expect(el.querySelector('.home__remaining')?.textContent).toMatch(/154,70\s€/);
+    expect(el.querySelector('.month-card__remaining')?.textContent).toMatch(/154,70\s€/);
     expect(el.textContent).toMatch(/de 200,00\s€ de límites/);
-    expect(el.querySelector('.home__stat--over')).toBeNull();
+    expect(el.querySelector('.month-card__stat--over')).toBeNull();
   });
 
   it('says how much the limits were exceeded by', () => {
@@ -165,8 +165,8 @@ describe('Home', () => {
     data.limits = [{ categoryId: 'leisure', month, amountCents: 5000 }];
     const { el } = render('ready', data);
     expect(el.textContent).toContain('Excedido');
-    expect(el.querySelector('.home__remaining')?.textContent).toMatch(/12,00\s€/);
-    expect(el.querySelector('.home__stat--over')).toBeTruthy();
+    expect(el.querySelector('.month-card__remaining')?.textContent).toMatch(/12,00\s€/);
+    expect(el.querySelector('.month-card__stat--over')).toBeTruthy();
   });
 
   it('shows only the shortcut cards in the order of the shortcuts', () => {
@@ -183,7 +183,7 @@ describe('Home', () => {
     const data = createDefaultData();
     data.shortcuts = ['leisure', 'housing'];
     const { el } = render('ready', data);
-    const links = Array.from(el.querySelectorAll('a.home__shortcut'));
+    const links = Array.from(el.querySelectorAll('a.shortcut-list__link'));
     expect(links.length).toBe(2);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/categories/leisure',
@@ -199,7 +199,7 @@ describe('Home', () => {
     data.shortcuts = [];
     const { el } = render('ready', data);
     expect(el.querySelectorAll('dn-category-card').length).toBe(0);
-    expect(el.querySelectorAll('a.home__shortcut').length).toBe(0);
+    expect(el.querySelectorAll('a.shortcut-list__link').length).toBe(0);
     expect(el.textContent).toContain('No tienes fijadas');
   });
 
@@ -217,17 +217,17 @@ describe('Home', () => {
       },
     ];
     const { el } = render('ready', data);
-    expect(el.querySelector('.home__total')?.textContent).toMatch(/30,00\s€/);
-    expect(el.querySelectorAll('.home__legend-item').length).toBe(1);
+    expect(el.querySelector('.month-card__total')?.textContent).toMatch(/30,00\s€/);
+    expect(el.querySelectorAll('.month-card__legend-item').length).toBe(1);
   });
 
   it('greets the user by name above the summary', () => {
     const data = createDefaultData();
     data.settings.name = 'Ana';
     const { el } = render('ready', data);
-    const greeting = el.querySelector('.home__greeting');
+    const greeting = el.querySelector('main > p.c-heading');
     expect(greeting?.textContent).toBeTruthy();
-    expect(greeting?.nextElementSibling?.classList.contains('home__hero')).toBe(true);
+    expect(greeting?.nextElementSibling?.tagName).toBe('DN-MONTH-CARD');
   });
 
   it('shows the shortcuts heading and the edit button', () => {
@@ -244,9 +244,9 @@ describe('Home', () => {
     enterEditing(el, fixture);
     expect(el.querySelector('button[aria-label="Editar fijadas"]')).toBeNull();
     expect(buttonByText(el, 'Listo')).toBeTruthy();
-    expect(el.querySelectorAll('li.home__item--editing').length).toBe(5);
+    expect(el.querySelectorAll('li.shortcut-list__item--editing').length).toBe(5);
     expect(el.querySelectorAll('dn-category-card').length).toBe(5);
-    expect(el.querySelectorAll('a.home__shortcut:not([href])').length).toBe(5);
+    expect(el.querySelectorAll('a.shortcut-list__link:not([href])').length).toBe(5);
 
     buttonByText(el, 'Listo')!.click();
     fixture.detectChanges();
@@ -262,11 +262,18 @@ describe('Home', () => {
     expect(navigate).toHaveBeenCalledWith(['/'], { replaceUrl: true });
   });
 
+  it('keeps the page fitted to the screen except while editing', () => {
+    const { el, fixture } = render('ready', createDefaultData());
+    expect(el.classList.contains('l-page--fit')).toBe(true);
+    enterEditing(el, fixture);
+    expect(el.classList.contains('l-page--fit')).toBe(false);
+  });
+
   it('starts in editing with ?edit=1 and removes the parameter from the url', () => {
     const { el, navigate } = render('ready', createDefaultData(), { edit: '1' });
     expect(el.querySelector('button[aria-label="Editar fijadas"]')).toBeNull();
     expect(buttonByText(el, 'Listo')).toBeTruthy();
-    expect(el.querySelectorAll('li.home__item--editing').length).toBe(5);
+    expect(el.querySelectorAll('li.shortcut-list__item--editing').length).toBe(5);
     expect(navigate).toHaveBeenCalledWith(['/'], { replaceUrl: true });
   });
 
@@ -275,7 +282,7 @@ describe('Home', () => {
     data.shortcuts = ['leisure', 'housing'];
     const { el, fixture } = render('ready', data);
     enterEditing(el, fixture);
-    const items = Array.from(el.querySelectorAll<HTMLElement>('li.home__item'));
+    const items = Array.from(el.querySelectorAll<HTMLElement>('li.shortcut-list__item'));
     expect(items.length).toBe(2);
     expect(
       items.map((item) => item.querySelector('.category-card__name')?.textContent?.trim()),
@@ -296,8 +303,8 @@ describe('Home', () => {
     const data = createDefaultData();
     data.shortcuts = ['leisure'];
     const { el } = render('ready', data);
-    expect(el.querySelector('.home__handle')?.hasAttribute('inert')).toBe(true);
-    expect(el.querySelector('.home__remove')?.hasAttribute('inert')).toBe(true);
+    expect(el.querySelector('.shortcut-list__handle')?.hasAttribute('inert')).toBe(true);
+    expect(el.querySelector('.shortcut-list__remove')?.hasAttribute('inert')).toBe(true);
     expect(el.querySelector('.category-card--editing')).toBeNull();
   });
 
@@ -415,7 +422,7 @@ describe('Home', () => {
   }
 
   function optionNames(dialog: HTMLElement): (string | undefined)[] {
-    return Array.from(dialog.querySelectorAll('.shortcut-add__option')).map((option) =>
+    return Array.from(dialog.querySelectorAll('.c-row')).map((option) =>
       option.textContent?.trim(),
     );
   }
@@ -441,11 +448,11 @@ describe('Home', () => {
     enterEditing(el, fixture);
     const dialog = openAdd(el, fixture);
     expect(optionNames(dialog)).toEqual(['Supermercado', 'Transporte', 'Ocio', 'Esporádicos']);
-    const first = dialog.querySelector<HTMLElement>('.shortcut-add__option')!;
-    const icon = first.querySelector<HTMLElement>('.shortcut-add__icon')!;
+    const first = dialog.querySelector<HTMLElement>('.c-row')!;
+    const icon = first.querySelector<HTMLElement>('.c-icon-badge')!;
     expect(icon.querySelector('dn-icon')?.innerHTML).toContain('M7 3v6a2.5 2.5 0 0 0 5 0V3');
     expect(icon.getAttribute('style')).toContain('--dn-sys-color-category-2');
-    expect(dialog.querySelector('a.shortcut-add__link')).not.toBeNull();
+    expect(dialog.querySelector('a.c-option-list__link')).not.toBeNull();
   });
 
   it('filters the available categories without case or accents', () => {
@@ -465,16 +472,20 @@ describe('Home', () => {
     const { el, fixture } = render('ready', data);
     enterEditing(el, fixture);
     const dialog = openAdd(el, fixture);
-    expect(dialog.querySelector('.shortcut-add__empty')?.textContent?.trim()).toBe(
-      'No hay categorías',
-    );
-    expect(dialog.querySelector('a.shortcut-add__link')).not.toBeNull();
+    expect(
+      dialog
+        .querySelector('.c-option-list > .c-message:not(.c-message--error)')
+        ?.textContent?.trim(),
+    ).toBe('No hay categorías');
+    expect(dialog.querySelector('a.c-option-list__link')).not.toBeNull();
 
     typeQuery(el, fixture, 'zzz');
-    expect(el.querySelector('dialog[open] .shortcut-add__empty')?.textContent?.trim()).toBe(
-      'No hay resultados',
-    );
-    expect(el.querySelector('dialog[open] a.shortcut-add__link')).not.toBeNull();
+    expect(
+      el
+        .querySelector('dialog[open] .c-option-list > .c-message:not(.c-message--error)')
+        ?.textContent?.trim(),
+    ).toBe('No hay resultados');
+    expect(el.querySelector('dialog[open] a.c-option-list__link')).not.toBeNull();
   });
 
   it('links to create a category with the trimmed search as its name', () => {
@@ -483,10 +494,10 @@ describe('Home', () => {
     const { el, fixture } = render('ready', data);
     enterEditing(el, fixture);
     openAdd(el, fixture);
-    const link = el.querySelector<HTMLAnchorElement>('dialog[open] a.shortcut-add__link')!;
+    const link = el.querySelector<HTMLAnchorElement>('dialog[open] a.c-option-list__link')!;
     expect(link.getAttribute('href')).toBe('/categories/new?from=home');
     expect(link.textContent?.trim()).toBe('Créala');
-    expect(el.querySelector('dialog[open] .shortcut-add__create')?.textContent).toContain(
+    expect(el.querySelector('dialog[open] .c-message--hint')?.textContent).toContain(
       '¿No existe la categoría que buscas?',
     );
 
@@ -507,16 +518,16 @@ describe('Home', () => {
     const { el, fixture, store } = render('ready', data);
     enterEditing(el, fixture);
     openAdd(el, fixture);
-    const option = Array.from(
-      el.querySelectorAll<HTMLButtonElement>('dialog[open] .shortcut-add__option'),
-    ).find((button) => button.textContent?.trim() === 'Supermercado')!;
+    const option = Array.from(el.querySelectorAll<HTMLButtonElement>('dialog[open] .c-row')).find(
+      (button) => button.textContent?.trim() === 'Supermercado',
+    )!;
     option.click();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(store.addShortcut).toHaveBeenCalledWith('groceries');
     expect(el.querySelector('dialog[open]')).toBeNull();
-    const rows = Array.from(el.querySelectorAll('li.home__item .category-card__name')).map((name) =>
-      name.textContent?.trim(),
+    const rows = Array.from(el.querySelectorAll('li.shortcut-list__item .category-card__name')).map(
+      (name) => name.textContent?.trim(),
     );
     expect(rows).toEqual(['Piso', 'Supermercado']);
     expect(el.querySelector('[role="alert"]')).toBeNull();
@@ -528,7 +539,7 @@ describe('Home', () => {
     const { el, fixture, store } = render('ready', data, {}, { addResult: false });
     enterEditing(el, fixture);
     openAdd(el, fixture);
-    el.querySelector<HTMLButtonElement>('dialog[open] .shortcut-add__option')!.click();
+    el.querySelector<HTMLButtonElement>('dialog[open] .c-row')!.click();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(store.addShortcut).toHaveBeenCalled();
@@ -544,7 +555,7 @@ describe('Home', () => {
     const { el, fixture } = render('ready', data, {}, { addResult: new Error('x') });
     enterEditing(el, fixture);
     openAdd(el, fixture);
-    el.querySelector<HTMLButtonElement>('dialog[open] .shortcut-add__option')!.click();
+    el.querySelector<HTMLButtonElement>('dialog[open] .c-row')!.click();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(el.querySelector('dialog[open]')).not.toBeNull();

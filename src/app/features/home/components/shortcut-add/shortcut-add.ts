@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MAX_SHORTCUTS, type Category } from '../../../data/models';
-import { Button } from '../../../shared/button/button';
-import { Dialog } from '../../../shared/dialog/dialog';
-import { Field } from '../../../shared/field/field';
-import { Icon } from '../../../shared/icon/icon';
-import { CategoryColorPipe } from '../../../shared/category-color/category-color.pipe';
-
-const LONG_PRESS_MS = 450;
-const PAGE_SIZE = 5;
+import { MAX_SHORTCUTS, type Category } from '../../../../data/models';
+import { Button } from '../../../../shared/button/button';
+import { Dialog } from '../../../../shared/dialog/dialog';
+import { Field } from '../../../../shared/field/field';
+import { Icon } from '../../../../shared/icon/icon';
+import { createLongPress } from '../../../../shared/long-press/long-press';
+import { Pager } from '../../../../shared/pager/pager';
+import { createPagination } from '../../../../shared/pagination/pagination';
+import { CategoryColorPipe } from '../../../../shared/category-color/category-color.pipe';
 
 @Component({
   selector: 'dn-shortcut-add',
-  imports: [Button, Dialog, Field, Icon, RouterLink, CategoryColorPipe],
+  imports: [Button, Dialog, Field, Icon, Pager, RouterLink, CategoryColorPipe],
   styleUrl: './shortcut-add.scss',
   templateUrl: './shortcut-add.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,17 +32,12 @@ export class ShortcutAdd {
 
   protected readonly selected = signal<readonly string[]>([]);
   protected readonly selecting = computed(() => this.selected().length > 0);
-  private readonly requestedPage = signal(0);
-  protected readonly pageCount = computed(() =>
-    Math.max(1, Math.ceil(this.options().length / PAGE_SIZE)),
-  );
-  protected readonly page = computed(() => Math.min(this.requestedPage(), this.pageCount() - 1));
-  protected readonly visibleOptions = computed(() =>
-    this.options().slice(this.page() * PAGE_SIZE, (this.page() + 1) * PAGE_SIZE),
+  protected readonly pagination = createPagination(this.options);
+  protected readonly visibleOptions = computed(
+    () => this.pagination.pages()[this.pagination.page()],
   );
 
-  private pressTimer: ReturnType<typeof setTimeout> | null = null;
-  private pressed = false;
+  private readonly longPress = createLongPress();
 
   protected readonly hasQuery = computed(() => this.query().trim() !== '');
   protected readonly createParams = computed(() => {
@@ -51,7 +46,7 @@ export class ShortcutAdd {
   });
 
   protected onQuery(event: Event): void {
-    this.requestedPage.set(0);
+    this.pagination.goTo(0);
     this.queryChange.emit((event.target as HTMLInputElement).value);
   }
 
@@ -60,28 +55,15 @@ export class ShortcutAdd {
   }
 
   protected startPress(id: string): void {
-    this.cancelPress();
-    this.pressed = false;
-    if (this.slots() < 2) {
-      return;
-    }
-    this.pressTimer = setTimeout(() => {
-      this.pressTimer = null;
-      this.pressed = true;
-      this.toggle(id);
-    }, LONG_PRESS_MS);
+    this.longPress.start(() => this.toggle(id), this.slots() >= 2);
   }
 
   protected cancelPress(): void {
-    if (this.pressTimer !== null) {
-      clearTimeout(this.pressTimer);
-      this.pressTimer = null;
-    }
+    this.longPress.cancel();
   }
 
   protected choose(id: string): void {
-    if (this.pressed) {
-      this.pressed = false;
+    if (this.longPress.consume()) {
       return;
     }
     if (this.selecting()) {
@@ -89,10 +71,6 @@ export class ShortcutAdd {
       return;
     }
     this.add.emit(id);
-  }
-
-  protected goToPage(offset: number): void {
-    this.requestedPage.set(Math.min(Math.max(this.page() + offset, 0), this.pageCount() - 1));
   }
 
   protected clearSelection(): void {

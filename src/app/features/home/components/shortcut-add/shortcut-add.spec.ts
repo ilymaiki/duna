@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { createDefaultData } from '../../../data/storage/default-data';
+import { createDefaultData } from '../../../../data/storage/default-data';
 import { ShortcutAdd } from './shortcut-add';
 
 const proto = HTMLDialogElement.prototype;
@@ -48,8 +48,7 @@ describe('ShortcutAdd', () => {
       const many: string[][] = [];
       fixture.componentInstance.add.subscribe((id) => single.push(id));
       fixture.componentInstance.addMany.subscribe((ids) => many.push(ids));
-      const options = () =>
-        Array.from(el.querySelectorAll<HTMLButtonElement>('.shortcut-add__option'));
+      const options = () => Array.from(el.querySelectorAll<HTMLButtonElement>('.c-row'));
       longPress(options()[0]);
       fixture.detectChanges();
       options()[2].click();
@@ -57,7 +56,7 @@ describe('ShortcutAdd', () => {
       expect(single).toEqual([]);
       expect(options()[0].getAttribute('aria-pressed')).toBe('true');
       expect(options()[1].getAttribute('aria-pressed')).toBe('false');
-      const confirm = el.querySelector<HTMLButtonElement>('.shortcut-add__actions button')!;
+      const confirm = el.querySelector<HTMLButtonElement>('.c-actions button')!;
       expect(confirm.textContent?.trim()).toBe('Añadir (2)');
       confirm.click();
       expect(many).toEqual([[categories[0].id, categories[2].id]]);
@@ -72,12 +71,12 @@ describe('ShortcutAdd', () => {
       const { el, fixture } = render();
       fixture.componentRef.setInput('options', categories.slice(0, 2));
       fixture.detectChanges();
-      const option = el.querySelector<HTMLButtonElement>('.shortcut-add__option')!;
+      const option = el.querySelector<HTMLButtonElement>('.c-row')!;
       longPress(option);
       fixture.detectChanges();
       option.click();
       fixture.detectChanges();
-      expect(el.querySelector('.shortcut-add__actions--hidden')).not.toBeNull();
+      expect(el.querySelector('.c-option-list__layer--hidden .c-actions')).not.toBeNull();
     } finally {
       vi.useRealTimers();
     }
@@ -93,11 +92,8 @@ describe('ShortcutAdd', () => {
     fixture.componentRef.setInput('options', many);
     fixture.detectChanges();
     const names = () =>
-      Array.from(el.querySelectorAll('.shortcut-add__name')).map((name) =>
-        name.textContent?.trim(),
-      );
-    const arrows = () =>
-      Array.from(el.querySelectorAll<HTMLButtonElement>('.shortcut-add__pager button'));
+      Array.from(el.querySelectorAll('.c-row__title')).map((name) => name.textContent?.trim());
+    const arrows = () => Array.from(el.querySelectorAll<HTMLButtonElement>('.c-pager button'));
     expect(names()).toHaveLength(5);
     expect(arrows()[0].disabled).toBe(true);
     arrows()[1].click();
@@ -113,7 +109,7 @@ describe('ShortcutAdd', () => {
     const { el, fixture } = render();
     fixture.componentRef.setInput('options', categories.slice(0, 5));
     fixture.detectChanges();
-    expect(el.querySelector('.shortcut-add__pager')).toBeNull();
+    expect(el.querySelector('.c-pager')).toBeNull();
   });
 
   it('does not select more options than free slots', () => {
@@ -123,16 +119,13 @@ describe('ShortcutAdd', () => {
       fixture.componentRef.setInput('options', categories.slice(0, 3));
       fixture.componentRef.setInput('slots', 2);
       fixture.detectChanges();
-      const options = () =>
-        Array.from(el.querySelectorAll<HTMLButtonElement>('.shortcut-add__option'));
+      const options = () => Array.from(el.querySelectorAll<HTMLButtonElement>('.c-row'));
       longPress(options()[0]);
       fixture.detectChanges();
       options()[1].click();
       options()[2].click();
       fixture.detectChanges();
-      expect(el.querySelector('.shortcut-add__actions button')?.textContent?.trim()).toBe(
-        'Añadir (2)',
-      );
+      expect(el.querySelector('.c-actions button')?.textContent?.trim()).toBe('Añadir (2)');
     } finally {
       vi.useRealTimers();
     }
@@ -145,16 +138,16 @@ describe('ShortcutAdd', () => {
     expect(dialog.querySelector('input[type="search"]')?.getAttribute('placeholder')).toBe(
       'Buscar categoría',
     );
-    expect(dialog.querySelector('a.shortcut-add__link')?.textContent?.trim()).toBe('Créala');
+    expect(dialog.querySelector('a.c-option-list__link')?.textContent?.trim()).toBe('Créala');
   });
 
   it('lists the options with their icon and name', () => {
     const { el, fixture } = render();
     fixture.componentRef.setInput('options', categories.slice(0, 2));
     fixture.detectChanges();
-    const options = Array.from(el.querySelectorAll<HTMLButtonElement>('.shortcut-add__option'));
+    const options = Array.from(el.querySelectorAll<HTMLButtonElement>('.c-row'));
     expect(options.map((option) => option.textContent?.trim())).toEqual(['Piso', 'Supermercado']);
-    const icon = options[1].querySelector<HTMLElement>('.shortcut-add__icon')!;
+    const icon = options[1].querySelector<HTMLElement>('.c-icon-badge')!;
     expect(icon.querySelector('dn-icon')).not.toBeNull();
     expect(icon.getAttribute('style')).toContain('--dn-sys-color-category-2');
   });
@@ -165,7 +158,7 @@ describe('ShortcutAdd', () => {
     fixture.detectChanges();
     const added: string[] = [];
     fixture.componentInstance.add.subscribe((id) => added.push(id));
-    el.querySelector<HTMLButtonElement>('.shortcut-add__option')!.click();
+    el.querySelector<HTMLButtonElement>('.c-row')!.click();
     expect(added).toEqual([categories[0].id]);
   });
 
@@ -181,15 +174,19 @@ describe('ShortcutAdd', () => {
 
   it('shows no categories without a query and no results with one', () => {
     const { el, fixture } = render();
-    expect(el.querySelector('.shortcut-add__empty')?.textContent?.trim()).toBe('No hay categorías');
+    expect(
+      el.querySelector('.c-option-list > .c-message:not(.c-message--error)')?.textContent?.trim(),
+    ).toBe('No hay categorías');
     fixture.componentRef.setInput('query', 'ocio');
     fixture.detectChanges();
-    expect(el.querySelector('.shortcut-add__empty')?.textContent?.trim()).toBe('No hay resultados');
+    expect(
+      el.querySelector('.c-option-list > .c-message:not(.c-message--error)')?.textContent?.trim(),
+    ).toBe('No hay resultados');
   });
 
   it('links to create a category with the trimmed query only when there is one', () => {
     const { el, fixture } = render();
-    const link = el.querySelector<HTMLAnchorElement>('.shortcut-add__link')!;
+    const link = el.querySelector<HTMLAnchorElement>('.c-option-list__link')!;
     expect(link.getAttribute('href')).toBe('/categories/new?from=home');
     fixture.componentRef.setInput('query', '  ocio  ');
     fixture.detectChanges();
@@ -212,7 +209,7 @@ describe('ShortcutAdd', () => {
     fixture.componentRef.setInput('options', [categories[0]]);
     fixture.componentRef.setInput('saving', true);
     fixture.detectChanges();
-    expect(el.querySelector<HTMLButtonElement>('.shortcut-add__option')?.disabled).toBe(true);
+    expect(el.querySelector<HTMLButtonElement>('.c-row')?.disabled).toBe(true);
   });
 
   it('forwards the dialog close event', () => {

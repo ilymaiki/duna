@@ -1,0 +1,56 @@
+<header class="c-card c-card--featured g--margin-block-end-2">
+  <div class="month-card">
+    <h1 class="c-heading c-heading--section g--color-text-secondary">{{ title() }}</h1>
+    @if (total(); as totalText) {
+      <div
+        class="month-card__stats"
+        [class.month-card__stats--budget]="budget()"
+        [class.month-card__stats--tall]="!today() && budget()"
+        [style.--month-card-total-chars]="totalText.length"
+        [style.--month-card-remaining-chars]="budget()?.amount?.length ?? 0"
+      >
+        <div class="month-card__stat">
+          <p class="g--margin-0 g--color-text-secondary g--font-size-3">Gastado este mes</p>
+          <p class="month-card__total">{{ totalText }}</p>
+          @if (today(); as todayText) {
+            <p class="month-card__note">Hoy: {{ todayText }}</p>
+          }
+        </div>
+        @if (budget(); as left) {
+          <div
+            class="month-card__stat month-card__stat--end"
+            [class.month-card__stat--over]="left.over"
+          >
+            <p class="g--margin-0 g--color-text-secondary g--font-size-3">{{ left.label }}</p>
+            <p class="month-card__remaining">{{ left.amount }}</p>
+            <p class="month-card__note">de {{ left.limit }} de límites</p>
+          </div>
+        }
+      </div>
+      @if (budget() === null) {
+        <p class="month-card__note">Pon un límite a una categoría para ver lo que te queda.</p>
+      }
+      <div class="c-progress c-progress--segmented g--margin-block-start-2" aria-hidden="true">
+        @for (segment of segments(); track segment.id) {
+          <div
+            class="c-progress__segment"
+            [style.inline-size.%]="segment.permille / 10"
+            [style.--progress-segment-color]="segment.color | categoryColor"
+          ></div>
+        }
+      </div>
+      @if (segments().length > 0) {
+        <ul class="month-card__legend">
+          @for (segment of segments(); track segment.id) {
+            <li
+              class="month-card__legend-item"
+              [style.--month-card-legend-color]="segment.color | categoryColor"
+            >
+              {{ segment.name }}
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+</header>

@@ -1,5 +1,5 @@
 import { shortcutCards } from './shortcut-cards';
-import type { CategorySummary } from './month-summary';
+import type { CategorySummary } from '../../../../data/categories/month-summary';
 
 function summary(id: string): CategorySummary {
   return {

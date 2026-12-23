@@ -1,4 +1,4 @@
-import { createDefaultData } from '../../data/storage/default-data';
+import { createDefaultData } from '../../../../data/storage/default-data';
 import { availableForShortcut } from './shortcut-options';
 
 function available(shortcuts: string[], query: string): string[] {

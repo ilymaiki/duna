@@ -1,0 +1,101 @@
+:host {
+  display: block;
+}
+
+@keyframes shortcut-added-in {
+  0% {
+    block-size: 0;
+    margin-block-start: calc(-1 * var(--dn-sys-space-2));
+    opacity: var(--dn-sys-opacity-0);
+  }
+
+  55% {
+    block-size: auto;
+    margin-block-start: 0;
+    opacity: var(--dn-sys-opacity-0);
+  }
+
+  100% {
+    opacity: var(--dn-sys-opacity-10);
+  }
+}
+
+.shortcut-list {
+  &__item--added {
+    overflow: hidden;
+    interpolate-size: allow-keywords;
+    animation: shortcut-added-in calc(var(--dn-sys-duration-6) * 0.8) var(--dn-sys-easing-out)
+      var(--dn-sys-duration-2) backwards;
+  }
+
+  &__item {
+    --shortcut-list-control-shift: var(--dn-sys-space-3);
+
+    --shortcut-list-privateState-control-opacity: var(--dn-sys-opacity-0);
+    --shortcut-list-privateState-control-shift: var(--shortcut-list-control-shift);
+
+    position: relative;
+
+    &--editing {
+      --shortcut-list-privateState-control-opacity: var(--dn-sys-opacity-10);
+      --shortcut-list-privateState-control-shift: 0px;
+    }
+  }
+
+  &__link {
+    display: block;
+    border-radius: var(--dn-sys-radius-6);
+    color: inherit;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: var(--dn-sys-space-1) solid var(--dn-sys-color-accent);
+      outline-offset: var(--dn-sys-space-1);
+    }
+
+    &:active {
+      transform: scale(var(--dn-sys-scale-7));
+    }
+  }
+
+  &__handle,
+  &__remove {
+    position: absolute;
+    inset-block-start: 50%;
+    opacity: var(--shortcut-list-privateState-control-opacity);
+    transition:
+      opacity var(--dn-sys-duration-4) var(--dn-sys-easing-standard),
+      transform var(--dn-sys-duration-4) var(--dn-sys-easing-standard);
+  }
+
+  &__handle {
+    inset-inline-start: var(--dn-sys-space-1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--dn-sys-size-12);
+    block-size: var(--dn-sys-size-12);
+    padding: 0;
+    border: 0;
+    border-radius: var(--dn-sys-radius-full);
+    background: transparent;
+    color: var(--dn-sys-color-text-secondary);
+    cursor: grab;
+    touch-action: none;
+    transform: translate(calc(-1 * var(--shortcut-list-privateState-control-shift)), -50%);
+
+    &:focus-visible {
+      outline: var(--dn-sys-space-1) solid var(--dn-sys-color-accent);
+      outline-offset: calc(-1 * var(--dn-sys-space-1));
+    }
+  }
+
+  &__remove {
+    inset-inline-end: var(--dn-sys-space-1);
+    transform: translate(var(--shortcut-list-privateState-control-shift), -50%);
+
+    .cdk-drag-preview > & {
+      display: none;
+    }
+  }
+}

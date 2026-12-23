@@ -1,5 +1,5 @@
-import { categoryNameKey } from '../../data/categories/categories';
-import type { Category } from '../../data/models';
+import { categoryNameKey } from '../../../../data/categories/categories';
+import type { Category } from '../../../../data/models';
 
 export function availableForShortcut(
   categories: Category[],

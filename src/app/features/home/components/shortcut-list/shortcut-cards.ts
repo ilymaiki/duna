@@ -1,4 +1,4 @@
-import type { CategorySummary } from './month-summary';
+import type { CategorySummary } from '../../../../data/categories/month-summary';
 
 export function shortcutCards(
   categories: CategorySummary[],

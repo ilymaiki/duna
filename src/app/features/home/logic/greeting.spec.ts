@@ -60,6 +60,8 @@ describe('greetingTemplates', () => {
     expect(greetingTemplates(context({ now: new Date(2026, 10, 28, 10) }))).toContain(end);
     expect(greetingTemplates(context({ now: new Date(2027, 1, 26, 10) }))).toContain(end);
     expect(greetingTemplates(context({ now: new Date(2027, 1, 25, 10) }))).not.toContain(end);
+    expect(greetingTemplates(context({ now: new Date(2028, 1, 27, 10) }))).toContain(end);
+    expect(greetingTemplates(context({ now: new Date(2028, 1, 26, 10) }))).not.toContain(end);
   });
 
   it('talks about the worst limit status only', () => {

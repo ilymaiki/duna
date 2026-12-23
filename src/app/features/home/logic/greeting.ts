@@ -1,5 +1,47 @@
-import { easterEggPhrases } from './greeting-easter-eggs';
-import type { LimitStatus } from './month-summary';
+import { daysInMonth, weekdayIndex } from '../../../data/values/dates/date';
+import type { LimitStatus } from '../../../data/categories/limits';
+
+export interface EasterEggGroup {
+  names: readonly string[];
+  phrases: readonly string[];
+}
+
+export const EASTER_EGGS: readonly EasterEggGroup[] = [
+  {
+    names: ['ilymaiki'],
+    phrases: ['Usuario equivocado', 'Me da que no eres el verdadero {n}', 'Eyyy'],
+  },
+
+  {
+    names: ['nekan', 'neklock'],
+    phrases: ['Hola papu', 'Te quiero papu'],
+  },
+
+  {
+    names: ['nepro', 'nepro_todo'],
+    phrases: ['Qué marica tú', 'Hola, Neprete', 'Instálate ilyOs va', 'Rodando por la safor'],
+  },
+
+  {
+    names: ['elmachote97'],
+    phrases: ['¿Crees que llegaremos a vernos en aquella playa?', 'Suerte en la carrera papu'],
+  },
+
+  {
+    names: ['vicvenpet', 'vensis'],
+    phrases: ['Hola tetico', '¿Algún día volveremos al Etvan?'],
+  },
+];
+
+export function normalizeEasterEggName(name: string): string {
+  return name.trim().replace(/^@+/, '').toLowerCase();
+}
+
+export function easterEggPhrases(name: string): readonly string[] {
+  const key = normalizeEasterEggName(name);
+  const group = EASTER_EGGS.find((g) => g.names.includes(key));
+  return group?.phrases ?? [];
+}
 
 export interface GreetingContext {
   name: string;
@@ -32,10 +74,6 @@ const LIMIT_EXCEEDED = ['Ojo, {n}: te pasaste'];
 const LIMIT_NEAR = ['{n}, límite justo'];
 const LIMITS_OK = ['Todo en orden, {n}'];
 
-function daysInMonth(date: Date): number {
-  return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-}
-
 export function greetingTemplates(context: GreetingContext): string[] {
   const { now, limitStatuses } = context;
   const templates = [...ALWAYS];
@@ -45,13 +83,13 @@ export function greetingTemplates(context: GreetingContext): string[] {
   else if (hour >= 13 && hour < 21) templates.push(...AFTERNOON);
   else templates.push(...NIGHT);
 
-  const weekday = now.getDay();
-  if (weekday === 5) templates.push(...FRIDAY);
-  if (weekday === 6 || weekday === 0) templates.push(...WEEKEND);
+  const weekday = weekdayIndex(now);
+  if (weekday === 4) templates.push(...FRIDAY);
+  if (weekday >= 5) templates.push(...WEEKEND);
 
   const day = now.getDate();
   if (day <= 3) templates.push(...MONTH_START);
-  if (day > daysInMonth(now) - 3) templates.push(...MONTH_END);
+  if (day > daysInMonth(now.getFullYear(), now.getMonth() + 1) - 3) templates.push(...MONTH_END);
 
   if (limitStatuses.includes('danger')) templates.push(...LIMIT_EXCEEDED);
   else if (limitStatuses.includes('warning')) templates.push(...LIMIT_NEAR);
@@ -79,7 +117,6 @@ export function pickGreeting(context: GreetingContext, roll: number, firstVisit 
   return fillGreeting(templates[index], context);
 }
 
-// Greetings longer than this do not fit in one line at the usual size: the home page shows them smaller.
 export const LONG_GREETING_LENGTH = 24;
 
 export function isLongGreeting(text: string): boolean {
