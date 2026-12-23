@@ -7,8 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "android": "node raw/scripts/iniciar-dev.mjs",
-    "android:stop": "node raw/scripts/cerrar-dev.mjs"
+    "android": "node scripts/android-start.mjs",
+    "android:stop": "node scripts/android-stop.mjs"
   },
 
   "private": true,

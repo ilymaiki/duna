@@ -30,6 +30,16 @@ npm start      # http://localhost:4200
 npm test
 ```
 
+To try it on a phone connected by USB, with live reload (Linux and Windows):
+
+```bash
+npm run android        # starts the server, installs the app and opens it
+npm run android:stop   # closes the app and the server
+```
+
+It needs USB debugging enabled on the phone and the Android SDK (it comes with Android Studio). With several
+phones connected: `npm run android -- --target <id>`.
+
 To build the APK you also need Android Studio with the Android SDK:
 
 ```bash
